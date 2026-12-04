@@ -692,6 +692,66 @@
       measurementId: "G-X8PBJNPDHD"
     };
 
+    /* =====================================================================
+     * SOUND ENGINE (WEB AUDIO API)
+     * ===================================================================== */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, offset, dur, type = 'triangle', peak = 0.16) {
+        try {
+          const c = getCtx();
+          if (!c || !enabled) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, c.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(peak, c.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + offset + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + offset);
+          osc.stop(c.currentTime + offset + dur + 0.02);
+        } catch (e) {}
+      }
+
+      return {
+        toggleUI: () => {
+          enabled = !enabled;
+          const btn = document.getElementById('btn-sound-race');
+          if (btn) btn.textContent = enabled ? '🔊' : '🔇';
+        },
+        correct: () => {
+          tone(523.25, 0, 0.12, 'triangle', 0.18);
+          tone(659.25, 0.10, 0.14, 'triangle', 0.18);
+          tone(783.99, 0.20, 0.22, 'triangle', 0.20);
+        },
+        nitro: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => tone(hz, i * 0.07, 0.20, 'triangle', 0.20));
+        },
+        wrong: () => {
+          tone(250, 0, 0.14, 'sawtooth', 0.10);
+          tone(195, 0.12, 0.20, 'sawtooth', 0.10);
+        },
+        win: () => {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((hz, i) => tone(hz, i * 0.10, 0.28, 'triangle', 0.20));
+        }
+      };
+    })();
+
     const SparkleFirestore = (() => {
       let db = null;
       let enabled = false;

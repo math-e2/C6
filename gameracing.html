@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>X-RACING – The Race To Find X | SPARKLE Toán 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Firebase JS SDK v10.14.1 Compat (App + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&family=STIX+Two+Text:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #7DD3FC;
+      --sky-bot: #BAE6FD;
+      --grass-light: #A3E635;
+      --grass-mid: #65A30D;
+      --road-asphalt: #52525B;
+      --road-curb: #F59E0B;
+      --brand-navy: #0F172A;
+      --brand-gold: #FACC15;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .math-font {
+      font-family: 'STIX Two Text', Georgia, serif;
+      font-weight: 700;
+    }
+
+    /* Nút 3D phong cách Cartoon Racing */
+    .race-btn {
+      position: relative;
+      border-radius: 16px;
+      font-weight: 800;
+      transition: transform 110ms ease, box-shadow 110ms ease, filter 140ms ease;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .race-btn:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+    .race-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      color: #271500;
+      box-shadow: 0 5px 0 #B45309, 0 10px 20px rgba(0, 0, 0, 0.32);
+      border: 2px solid #FEF9C3;
+    }
+    .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 #B45309; }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+      color: #052E16;
+      box-shadow: 0 5px 0 #14532D, 0 10px 20px rgba(0, 0, 0, 0.32);
+      border: 2px solid #DCFCE7;
+    }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #14532D; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #075985, 0 10px 20px rgba(0, 0, 0, 0.32);
+      border: 2px solid #E0F2FE;
+    }
+    .btn-sky:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+
+    .btn-rose {
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #881337, 0 10px 20px rgba(0, 0, 0, 0.32);
+      border: 2px solid #FFE4E6;
+    }
+    .btn-rose:active:not(:disabled) { box-shadow: 0 1px 0 #881337; }
+
+    /* 4 Ô đáp án A, B, C, D */
+    .opt-card {
+      border-radius: 20px;
+      min-height: 76px;
+      padding: 14px 18px;
+      font-weight: 800;
+      font-size: clamp(20px, 2.3vw, 26px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 110ms ease, box-shadow 110ms ease, opacity 180ms ease;
+      cursor: pointer;
+    }
+    .opt-card:active:not(:disabled) { transform: translateY(4px); }
+    .opt-A { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%); box-shadow: 0 6px 0 #9F1239; border: 2px solid #FECDD3; color: #fff; }
+    .opt-B { background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%); box-shadow: 0 6px 0 #075985; border: 2px solid #BAE6FD; color: #fff; }
+    .opt-C { background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%); box-shadow: 0 6px 0 #92400E; border: 2px solid #FEF3C7; color: #271500; }
+    .opt-D { background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%); box-shadow: 0 6px 0 #166534; border: 2px solid #DCFCE7; color: #052E16; }
+
+    /* Khung bản đồ đường đua 2D */
+    .track-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      max-height: 76vh;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      background: #84CC16;
+    }
+
+    #race-canvas, #teacher-race-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shakeErr 300ms ease; }
+
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      #view-teacher { display: block !important; }
+      .print-clean { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #CBD5E1 !important; }
+    }
+  </style>
+</head>
+<body class="p-2.5 sm:p-4">
+  <!-- =====================================================================
+       TOP GLOBAL NAVIGATION BAR
+       ===================================================================== -->
+  <header class="no-print max-w-[1440px] mx-auto mb-3 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="AppShell.goHome()" class="flex items-center gap-2.5 text-left group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-xl flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          🏁
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-base sm:text-lg tracking-tight text-amber-400">SPARKLE</span>
+            <span class="text-xs font-black px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-300">X-RACING</span>
+          </div>
+          <p class="text-[11px] text-slate-300 font-semibold">Toán 6 • Tìm số chưa biết <span class="italic font-serif">x</span></p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Chỉ báo trạng thái Firestore & chế độ đồng bộ -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="AppShell.openModal('modal-howto')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition">
+        📘 How To Play
+      </button>
+      <button type="button" onclick="AppShell.openGlobalLeaderboard()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 transition">
+        🏆 Leaderboard
+      </button>
+      <button type="button" id="sound-btn" onclick="SoundFX.toggleUI()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition">
+        🔊 Âm thanh: Bật
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto">
+    <!-- ===================================================================
+         1. HOME SCREEN (TRANG CHỦ)
+         =================================================================== -->
+    <section id="view-home" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-pop">
+      <!-- Khối minh họa đường đua Serpentine Cartoon bên trái -->
+      <div class="lg:col-span-7 bg-slate-900/80 border border-slate-700/80 rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+            SPARKLE – HỆ THỐNG BÀI GIẢNG TOÁN 6
+          </span>
+          <span class="text-xs font-bold text-slate-400">Bản đồ 5 Vòng • 13 Câu hỏi • 20 Chặng đường</span>
+        </div>
+
+        <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-inner bg-sky-300">
+          <svg viewBox="0 0 800 500" class="w-full h-full block" aria-label="Minh họa đường đua X-RACING">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#60A5FA" />
+                <stop offset="100%" stop-color="#BAE6FD" />
+              </linearGradient>
+              <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A3E635" />
+                <stop offset="100%" stop-color="#4D7C0F" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#skyGrad)" />
+            <g fill="#FFFFFF" opacity="0.9">
+              <circle cx="130" cy="70" r="24" /><circle cx="155" cy="65" r="30" /><circle cx="185" cy="72" r="22" />
+              <circle cx="630" cy="62" r="22" /><circle cx="658" cy="56" r="28" /><circle cx="685" cy="64" r="20" />
+            </g>
+            <polygon points="80,210 180,65 280,210" fill="#4D7C0F" />
+            <polygon points="180,210 270,90 360,210" fill="#65A30D" />
+            <polygon points="560,220 665,80 770,220" fill="#3F6212" />
+            <path d="M0,185 Q220,130 430,175 T800,155 L800,500 L0,500 Z" fill="url(#hillGrad)" />
+            <ellipse cx="695" cy="270" rx="58" ry="26" fill="#38BDF8" stroke="#E0F2FE" stroke-width="3" />
+            <path d="M 85,130 L 85,365 C 85,435 190,435 190,365 L 190,175 C 190,105 315,105 315,175 L 315,345 C 315,415 455,415 455,345 L 455,140 C 455,70 595,70 595,140 L 595,365"
+                  fill="none" stroke="#F59E0B" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 85,130 L 85,365 C 85,435 190,435 190,365 L 190,175 C 190,105 315,105 315,175 L 315,345 C 315,415 455,415 455,345 L 455,140 C 455,70 595,70 595,140 L 595,365"
+                  fill="none" stroke="#52525B" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 85,130 L 85,365 C 85,435 190,435 190,365 L 190,175 C 190,105 315,105 315,175 L 315,345 C 315,415 455,415 455,345 L 455,140 C 455,70 595,70 595,140 L 595,365"
+                  fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="12 12" stroke-linecap="round" />
+            <g transform="translate(32, 65)">
+              <rect x="0" y="0" width="106" height="44" rx="10" fill="#EA580C" stroke="#FFF" stroke-width="3" />
+              <text x="53" y="29" text-anchor="middle" fill="#FFF" font-weight="900" font-size="20">START</text>
+            </g>
+            <g transform="translate(532, 345)">
+              <circle cx="62" cy="46" r="46" fill="#FFFFFF" stroke="#F59E0B" stroke-width="4" />
+              <text x="62" y="45" text-anchor="middle" font-size="38">🏆</text>
+              <text x="62" y="76" text-anchor="middle" fill="#1E293B" font-weight="900" font-size="16">FINISH</text>
+            </g>
+            <g transform="translate(230, 52)">
+              <rect x="10" y="18" width="66" height="22" rx="10" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.5" />
+              <circle cx="42" cy="15" r="13" fill="#2563EB" />
+              <circle cx="45" cy="14" r="9" fill="#FDE68A" />
+              <circle cx="24" cy="40" r="9" fill="#18181B" stroke="#CBD5E1" stroke-width="2.5" />
+              <circle cx="62" cy="40" r="9" fill="#18181B" stroke="#CBD5E1" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-2.5">
+            <div class="text-lg">⚡</div>
+            <div class="text-xs font-extrabold text-amber-300">Nitro Boost</div>
+            <div class="text-[11px] text-slate-300">Đúng 3 câu liên tiếp</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-2.5">
+            <div class="text-lg">🌈</div>
+            <div class="text-xs font-extrabold text-sky-300">Magic Shortcut</div>
+            <div class="text-[11px] text-slate-300">Vượt cầu đường tắt</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-2.5">
+            <div class="text-lg">📊</div>
+            <div class="text-xs font-extrabold text-emerald-300">Live Analytics</div>
+            <div class="text-[11px] text-slate-300">Báo cáo năng lực Toán 6</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khối điều hướng chọn vai trò bên phải -->
+      <div class="lg:col-span-5 bg-slate-900/85 border border-slate-700/80 rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xl">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-black uppercase">
+            <span>🏎️</span> Educational Multiplayer Racing
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+            X-RACING <span class="block text-amber-400 text-2xl sm:text-3xl mt-1">THE RACE TO FIND X</span>
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Chinh phục 5 vòng đua tìm số chưa biết <span class="italic font-serif font-bold text-white">x</span> (Cộng, Trừ, Nhân, Chia &amp; Thử thách tổng hợp). Tăng tốc bằng kiến thức Toán học và về đích đầu tiên!
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <button type="button" onclick="AppShell.showStudentJoin()" class="race-btn btn-amber w-full py-4 px-5 text-lg sm:text-xl flex items-center justify-center gap-3">
+            <span>🎮</span>
+            <span>PLAY GAME (HỌC SINH)</span>
+          </button>
+
+          <button type="button" onclick="AppShell.showTeacherDashboard()" class="race-btn btn-sky w-full py-4 px-5 text-base sm:text-lg flex items-center justify-center gap-3">
+            <span>👩‍🏫</span>
+            <span>TEACHER DASHBOARD (GIÁO VIÊN)</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button type="button" onclick="AppShell.openModal('modal-howto')" class="race-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 py-3 px-4 text-sm text-slate-100">
+              📖 HOW TO PLAY
+            </button>
+            <button type="button" onclick="AppShell.openGlobalLeaderboard()" class="race-btn btn-amber py-3 px-4 text-sm text-amber-300">
+              🏆 LEADERBOARD
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. STUDENT JOIN VIEW (NHẬP MÃ PHÒNG, TÊN & CHỌN XE)
+         =================================================================== -->
+    <section id="view-student-join" class="hidden max-w-2xl mx-auto w-full bg-slate-900/90 border border-slate-700 rounded-3xl p-6 sm:p-8 flex-col gap-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase text-amber-400">Student Lobby</span>
+          <h2 class="text-2xl font-black text-white">Tham Gia Đường Đua X-RACING</h2>
+        </div>
+        <button type="button" onclick="AppShell.goHome()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+          ← Quay lại
+        </button>
+      </div>
+
+      <div id="join-error-box" class="hidden rounded-2xl bg-rose-500/20 border border-rose-400 p-3.5 text-sm font-bold text-rose-200"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="join-room-code" class="block text-xs font-bold text-slate-300 mb-1.5">1. Mã phòng (do giáo viên cấp):</label>
+          <input id="join-room-code" type="text" maxlength="8" placeholder="VD: XR1024" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border-2 border-slate-600 focus:border-amber-400 text-white font-black text-lg uppercase tracking-widest outline-none" />
+        </div>
+        <div>
+          <label for="join-student-name" class="block text-xs font-bold text-slate-300 mb-1.5">2. Họ và tên học sinh:</label>
+          <input id="join-student-name" type="text" maxlength="24" placeholder="Nhập tên của em..." class="w-full px-4 py-3 rounded-2xl bg-slate-950 border-2 border-slate-600 focus:border-amber-400 text-white font-extrabold text-lg outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold text-slate-300 mb-2">3. Chọn chiếc xe đua yêu thích:</div>
+        <div id="car-picker-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="StudentClient.joinRace()" class="race-btn btn-emerald py-4 px-5 text-base sm:text-lg">
+          🏁 JOIN RACE (VÀO PHÒNG)
+        </button>
+        <button type="button" onclick="StudentClient.quickDemoRace()" class="race-btn btn-amber py-4 px-5 text-base sm:text-lg">
+          ⚡ CHƠI THỬ NGAY (SOLO DEMO)
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. STUDENT RACE VIEW (BẢN ĐỒ ĐƯỜNG ĐUA + CÂU HỎI + LIVE LEADERBOARD)
+         =================================================================== -->
+    <section id="view-student-race" class="hidden flex-col gap-3">
+      <!-- Thanh HUD cá nhân -->
+      <div class="bg-slate-900/90 border border-slate-700 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div class="flex items-center gap-3">
+          <span id="stu-hud-car" class="text-2xl">🏎️</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="stu-hud-name" class="font-black text-white text-sm sm:text-base">Học sinh</span>
+              <span id="stu-hud-room" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300">Phòng: ---</span>
+            </div>
+            <div id="stu-hud-round" class="text-xs font-bold text-sky-300">Vòng 1 – ADDITION</div>
+          </div>
+        </div>
+
+        <!-- Vật phẩm & Chỉ số -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="badge-nitro" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold text-slate-300">
+            🔥 Combo: <span id="stu-combo-val">0</span>/3
+          </div>
+          <div id="badge-shield" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/40 text-xs font-extrabold text-sky-300">
+            🛡️ Shield: <span id="stu-shield-val">1</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-xs font-black text-amber-300">
+            ⭐ Điểm: <span id="stu-score-val">0.0</span>/10
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-xs font-black text-emerald-300">
+            🏁 Tiến độ: <span id="stu-progress-val">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung Bản đồ đường đua chính + Bảng xếp hạng thu gọn góc phải -->
+      <div class="track-viewport">
+        <canvas id="race-canvas"></canvas>
+
+        <!-- Bảng xếp hạng thu gọn góc phải bản đồ -->
+        <div class="absolute top-3 right-3 w-52 sm:w-64 bg-slate-950/85 backdrop-blur-md border border-amber-400/40 rounded-2xl p-2.5 shadow-xl">
+          <div class="flex items-center justify-between text-[11px] font-black text-amber-300 uppercase mb-1.5 px-1">
+            <span>🏆 Live Ranking</span>
+            <span id="live-racer-count">0 tay đua</span>
+          </div>
+          <div id="mini-leaderboard-list" class="space-y-1 max-h-44 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Thông báo sự kiện tăng tốc / vượt xe / vật phẩm -->
+        <div id="track-event-toast" class="hidden absolute top-3 left-3 max-w-xs sm:max-w-md bg-slate-950/90 border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-amber-200 shadow-2xl animate-pop"></div>
+
+        <!-- Màn hình chờ / Tạm dừng phủ trên bản đồ -->
+        <div id="race-waiting-overlay" class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center gap-4">
+          <div class="text-5xl animate-bounce">🏁</div>
+          <h3 id="waiting-title" class="text-xl sm:text-3xl font-black text-white">Đang chờ giáo viên bấm START RACE...</h3>
+          <p id="waiting-sub" class="text-sm text-slate-300 max-w-md">Xe của em đã sẵn sàng tại vạch xuất phát START. Hãy chuẩn bị tinh thần giải nhanh các bài toán tìm x!</p>
+          <button type="button" id="btn-self-start-demo" onclick="StudentClient.startDemoRaceNow()" class="hidden race-btn btn-emerald px-7 py-3.5 text-base">
+            🚦 BẮT ĐẦU ĐUA NGAY
+          </button>
+        </div>
+
+        <!-- Nút mở câu hỏi tiếp theo tại đáy bản đồ -->
+        <div id="next-checkpoint-bar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-slate-950/90 border-2 border-amber-400 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-2xl">
+          <div class="text-left">
+            <div class="text-[11px] font-extrabold uppercase text-amber-300">Chặng tiếp theo sẵn sàng</div>
+            <div id="cp-prompt-label" class="text-xs sm:text-sm font-bold text-white">Giải câu hỏi tìm x để tăng tốc xe!</div>
+          </div>
+          <button type="button" onclick="StudentClient.openCurrentQuestion()" class="race-btn btn-amber px-5 py-2.5 text-sm shrink-0">
+            ⚡ Giải câu hỏi
+          </button>
+        </div>
+      </div>
+
+      <!-- MODAL CÂU HỎI TOÁN HỌC TÌM X (TRUNG TÂM MÀN HÌNH) -->
+      <div id="question-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-5">
+        <div class="w-full max-w-3xl bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-5 sm:p-7 flex flex-col gap-4 shadow-2xl animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="qm-round-badge" class="px-3 py-1 rounded-full bg-sky-500/25 border border-sky-400/50 text-sky-300 text-xs font-extrabold">
+                Vòng 1 – ADDITION
+              </span>
+              <span id="qm-qnum-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">
+                Câu 1 / 13
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-300">Thời gian:</span>
+              <span id="qm-timer-text" class="font-black text-lg text-amber-300 tabular-nums">15s</span>
+            </div>
+          </div>
+
+          <!-- Thanh đếm ngược 15 giây -->
+          <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+            <div id="qm-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+          </div>
+
+          <!-- Đề bài Tìm x -->
+          <div class="bg-white text-slate-900 rounded-2xl p-6 sm:p-8 text-center border-2 border-slate-200 shadow-inner">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Tìm số chưa biết x:</div>
+            <div id="qm-equation" class="math-font text-3xl sm:text-5xl text-slate-950">x + 5 = 12</div>
+          </div>
+
+          <!-- Thông báo CORRECT / INCORRECT -->
+          <div id="qm-feedback" class="hidden rounded-2xl p-3.5 text-center font-black text-base sm:text-lg"></div>
+
+          <!-- 4 Đáp án A, B, C, D -->
+          <div id="qm-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. WINNER CELEBRATION SCREEN (MÀN HÌNH CHIẾN THẮNG & KẾT QUẢ HỌC TẬP)
+         =================================================================== -->
+    <section id="view-winner" class="hidden bg-slate-900/90 border-2 border-amber-400/60 rounded-3xl p-5 sm:p-8 flex-col items-center text-center gap-6 shadow-2xl animate-pop">
+      <div>
+        <span class="px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest">
+          🎆 WINNER CELEBRATION • TỔNG KẾT CUỘC ĐUA
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white mt-2">CHÚC MỪNG CÁC TAY ĐUA XUẤT SẮC!</h2>
+      </div>
+
+      <div id="winner-podium" class="grid grid-cols-3 gap-3 sm:gap-6 items-end w-full max-w-3xl pt-2"></div>
+
+      <div class="w-full max-w-4xl bg-slate-950/75 border border-slate-700 rounded-2xl p-4 sm:p-5 text-left">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm sm:text-base font-black text-amber-300 uppercase">📊 Bảng Kết Quả Năng Lực Học Tập (Theo Điểm Số &amp; Số Câu Đúng)</h3>
+          <span class="text-xs text-slate-400 font-semibold">Đánh giá độc lập với thứ hạng tốc độ</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-300">
+                <th class="py-2.5 px-3">Học sinh</th>
+                <th class="py-2.5 px-3">Đúng</th>
+                <th class="py-2.5 px-3">Sai</th>
+                <th class="py-2.5 px-3">Bỏ trống</th>
+                <th class="py-2.5 px-3">Độ chính xác</th>
+                <th class="py-2.5 px-3">Điểm (Thang 10)</th>
+              </tr>
+            </thead>
+            <tbody id="winner-academic-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="AppShell.playAgainFromWinner()" class="race-btn btn-amber px-6 py-3.5 text-sm sm:text-base">
+          🔁 PLAY AGAIN
+        </button>
+        <button type="button" onclick="AppShell.showTeacherDashboard()" class="race-btn btn-sky px-6 py-3.5 text-sm sm:text-base">
+          📊 VIEW CLASS RESULTS
+        </button>
+        <button type="button" onclick="AppShell.goHome()" class="race-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 px-6 py-3.5 text-sm sm:text-base text-white">
+          🏠 RETURN TO DASHBOARD
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. TEACHER DASHBOARD (QUẢN LÝ PHÒNG, BẢN ĐỒ LIVE, KẾT QUẢ & BÁO CÁO)
+         =================================================================== -->
+    <section id="view-teacher" class="hidden flex-col gap-4 animate-pop">
+      <div class="no-print bg-slate-900/90 border border-slate-700 rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase text-sky-400">Teacher Control Center</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Bảng Điều Khiển &amp; Phân Tích Lớp Học X-RACING</h2>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="td-room-status-pill" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-black">
+              CHƯA MỞ PHÒNG
+            </span>
+            <button type="button" onclick="AppShell.goHome()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+              ← Trang chủ
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Tên lớp:</label>
+            <input id="td-class-name" type="text" value="6A1" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Tên bài học:</label>
+            <input id="td-lesson-name" type="text" value="Tìm x – 5 Vòng Tăng Tốc" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Số câu hỏi (mặc định 13):</label>
+            <input id="td-q-count" type="number" min="5" max="25" value="13" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Thời gian mỗi câu (giây):</label>
+            <input id="td-q-time" type="number" min="8" max="60" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white outline-none focus:border-sky-400" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+              <input id="td-check-dup" type="checkbox" checked class="rounded text-amber-400" />
+              <span>Chống trùng tên HS</span>
+            </label>
+            <div class="text-xs font-black text-amber-300">
+              Mã phòng: <span id="td-room-code-display" class="text-base tracking-widest bg-slate-950 px-2.5 py-0.5 rounded border border-amber-400/50">------</span>
+            </div>
+          </div>
+          <div>
+            <button type="button" onclick="TeacherDashboard.createAndOpenRoom()" class="race-btn btn-amber w-full py-2.5 px-3 text-xs sm:text-sm">
+              ➕ Tạo &amp; Mở Phòng
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-td-start" onclick="TeacherDashboard.startRace()" disabled class="race-btn btn-emerald px-4 py-2 text-xs sm:text-sm">
+              🚦 START RACE
+            </button>
+            <button type="button" id="btn-td-pause" onclick="TeacherDashboard.pauseGame()" disabled class="race-btn bg-amber-500/25 border border-amber-400 text-amber-200 px-4 py-2 text-xs sm:text-sm">
+              ⏸️ PAUSE GAME
+            </button>
+            <button type="button" id="btn-td-resume" onclick="TeacherDashboard.resumeGame()" disabled class="race-btn btn-sky px-4 py-2 text-xs sm:text-sm">
+              ▶️ RESUME GAME
+            </button>
+            <button type="button" id="btn-td-end" onclick="TeacherDashboard.endGame()" disabled class="race-btn btn-rose px-4 py-2 text-xs sm:text-sm">
+              🏁 END GAME
+            </button>
+            <button type="button" id="btn-td-again" onclick="TeacherDashboard.playAgain()" disabled class="race-btn bg-slate-800 border border-slate-600 text-white px-4 py-2 text-xs sm:text-sm">
+              🔁 PLAY AGAIN
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="TeacherDashboard.simulateDemoClass()" class="px-3 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/50 text-xs font-extrabold text-purple-200 transition">
+              🧪 Nạp lớp Demo (6 HS mô phỏng)
+            </button>
+            <button type="button" onclick="ExportEngine.exportExcel()" class="px-3 py-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/50 text-xs font-extrabold text-emerald-200 transition">
+              📗 EXPORT EXCEL (.xlsx)
+            </button>
+            <button type="button" onclick="ExportEngine.exportCSV()" class="px-3 py-2 rounded-xl bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/50 text-xs font-extrabold text-sky-200 transition">
+              📄 EXPORT CSV
+            </button>
+            <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 transition">
+              🖨️ PRINT REPORT
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-clean bg-slate-900/90 border border-slate-700 rounded-3xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">📈 LIVE CLASS PERFORMANCE</h3>
+          <span class="text-xs text-slate-400">Cập nhật tự động ngay khi học sinh gửi đáp án</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs text-slate-400 font-bold">HS tham gia</div>
+            <div id="kpi-joined" class="text-2xl font-black text-white mt-1">0</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs text-slate-400 font-bold">Đang chơi</div>
+            <div id="kpi-playing" class="text-2xl font-black text-sky-400 mt-1">0</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs text-slate-400 font-bold">Đã hoàn thành</div>
+            <div id="kpi-finished" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs text-slate-400 font-bold">Tổng câu đã trả lời</div>
+            <div id="kpi-total-ans" class="text-2xl font-black text-purple-300 mt-1">0</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs text-slate-400 font-bold">Tỷ lệ chính xác TB</div>
+            <div id="kpi-accuracy" class="text-2xl font-black text-amber-300 mt-1">0%</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs text-slate-400 font-bold">Điểm TB lớp</div>
+            <div id="kpi-avg-score" class="text-2xl font-black text-emerald-300 mt-1">0.0/10</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 bg-slate-900/90 border border-slate-700 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black uppercase text-sky-300">🗺️ Bản Đồ Đường Đua Realtime (Giám Sát Toàn Lớp)</h3>
+            <span class="text-xs text-slate-400">Hiển thị vị trí xe, tiến độ &amp; trạng thái trả lời</span>
+          </div>
+          <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-slate-700 bg-lime-600">
+            <canvas id="teacher-race-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-slate-900/90 border border-slate-700 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black uppercase text-amber-300">⚡ LIVE ANSWER FEED</h3>
+            <span id="feed-count-badge" class="text-xs font-bold text-slate-400">0 lượt</span>
+          </div>
+          <div id="live-answer-feed" class="flex-1 max-h-[380px] overflow-y-auto space-y-2 pr-1 text-xs">
+            <div class="text-slate-400 italic py-8 text-center">Chưa có câu trả lời nào được ghi nhận trong phòng này.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 print-clean bg-slate-900/90 border border-slate-700 rounded-3xl p-4 sm:p-5 flex flex-col gap-3 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-black uppercase text-white">👩‍🎓 Kết Quả Chi Tiết Từng Học Sinh</h3>
+            <div class="no-print flex flex-wrap items-center gap-2">
+              <input id="td-search-student" oninput="TeacherDashboard.renderAnalytics()" type="text" placeholder="Tìm học sinh..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-600 text-xs text-white outline-none" />
+              <select id="td-sort-by" onchange="TeacherDashboard.renderAnalytics()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-600 text-xs text-white outline-none">
+                <option value="score">Sắp xếp: Điểm cao nhất</option>
+                <option value="accuracy">Sắp xếp: Độ chính xác</option>
+                <option value="incorrect">Sắp xếp: Số câu sai</option>
+                <option value="time">Sắp xếp: Thời gian hoàn thành</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 cursor-pointer bg-rose-500/15 border border-rose-400/40 px-2.5 py-1.5 rounded-xl">
+                <input id="td-filter-support" onchange="TeacherDashboard.renderAnalytics()" type="checkbox" />
+                <span>Cần hỗ trợ</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-300">
+                  <th class="py-2.5 px-2">Học sinh</th>
+                  <th class="py-2.5 px-2">Trạng thái</th>
+                  <th class="py-2.5 px-2">Đúng</th>
+                  <th class="py-2.5 px-2">Sai</th>
+                  <th class="py-2.5 px-2">Bỏ trống</th>
+                  <th class="py-2.5 px-2">Điểm</th>
+                  <th class="py-2.5 px-2">Chính xác</th>
+                  <th class="py-2.5 px-2">Cảnh báo</th>
+                </tr>
+              </thead>
+              <tbody id="td-students-tbody" class="divide-y divide-slate-800">
+                <tr><td colspan="8" class="py-6 text-center text-slate-400">Chưa có học sinh tham gia phòng.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 print-clean bg-slate-900/90 border border-slate-700 rounded-3xl p-4 sm:p-5 flex flex-col gap-3 shadow-xl">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-black uppercase text-emerald-300">📊 Phân Tích Dạng Toán</h3>
+            <select id="td-skill-scope" onchange="TeacherDashboard.renderAnalytics()" class="no-print px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-600 text-xs text-white outline-none">
+              <option value="all">Toàn lớp</option>
+            </select>
+          </div>
+          <p class="text-xs text-slate-400">Tỷ lệ làm đúng theo 4 phép toán tìm <span class="italic font-serif">x</span>:</p>
+          <div id="skill-bars-container" class="space-y-3.5 pt-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODALS: HOW TO PLAY, STUDENT DETAIL REPORT, BACKEND CONFIG, LEADERBOARD
+       ===================================================================== -->
+  <div id="modal-howto" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="max-w-xl w-full bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 space-y-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-amber-300">📘 HƯỚNG DẪN CHƠI X-RACING</h3>
+        <button type="button" onclick="AppShell.closeModal('modal-howto')" class="w-9 h-9 rounded-xl bg-slate-800 text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-sm text-slate-200 leading-relaxed">
+        <p><strong>1. Mục tiêu:</strong> Giải đúng 13 câu hỏi Toán lớp 6 chủ đề <em>Tìm x</em> qua 5 vòng đua để đưa xe về vạch <strong>FINISH</strong>.</p>
+        <p><strong>2. Cơ chế di chuyển:</strong> Trả lời đúng giúp xe tăng tốc tiến lên; trả lời sai hoặc hết 15 giây xe đứng yên (không bị lùi lại).</p>
+        <p><strong>3. Vật phẩm hỗ trợ:</strong></p>
+        <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-300">
+          <li><strong>🔥 NITRO BOOST:</strong> Trả lời đúng 3 câu liên tiếp để bứt tốc mạnh mẽ.</li>
+          <li><strong>⭐ GOLDEN STAR:</strong> Trả lời đúng nhanh dưới 5 giây nhận thêm điểm thưởng.</li>
+          <li><strong>🌈 MAGIC SHORTCUT:</strong> Mở cầu đường tắt khi vượt qua chặng đặc biệt.</li>
+          <li><strong>🛡️ SHIELD:</strong> Bảo vệ xe khỏi chướng ngại vật trên đường.</li>
+        </ul>
+      </div>
+      <button type="button" onclick="AppShell.closeModal('modal-howto')" class="race-btn btn-amber w-full py-3 text-sm">Đã hiểu, sẵn sàng đua!</button>
+    </div>
+  </div>
+
+  <div id="modal-student-detail" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="max-w-3xl w-full max-h-[88vh] overflow-y-auto bg-slate-900 border-2 border-sky-400 rounded-3xl p-6 space-y-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-extrabold text-sky-400 uppercase">Hồ sơ năng lực học sinh</span>
+          <h3 id="sd-title" class="text-xl font-black text-white">Chi tiết học sinh</h3>
+        </div>
+        <button type="button" onclick="AppShell.closeModal('modal-student-detail')" class="w-9 h-9 rounded-xl bg-slate-800 text-white font-bold">✕</button>
+      </div>
+      <div id="sd-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-700 text-amber-300">
+              <th class="py-2 px-2">Câu</th>
+              <th class="py-2 px-2">Dạng toán</th>
+              <th class="py-2 px-2">Đề bài</th>
+              <th class="py-2 px-2">Đáp án HS</th>
+              <th class="py-2 px-2">Đáp án đúng</th>
+              <th class="py-2 px-2">Kết quả</th>
+              <th class="py-2 px-2">Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="sd-history-tbody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-backend-config" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-slate-900 border border-slate-600 rounded-3xl p-6 space-y-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-emerald-300">🔥 Thông Tin Kết Nối Firebase Firestore</h3>
+        <button type="button" onclick="AppShell.closeModal('modal-backend-config')" class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Dự án Firebase <code>gamec6-1ca83</code> đã được nhúng sẵn trong module <code>SparkleFirestore</code>. Khi Firestore Database đã được tạo trên Firebase Console, dữ liệu phòng chơi, học sinh và lịch sử câu trả lời sẽ được đồng bộ realtime; nếu chưa mở phòng Firestore hoặc đang chạy cục bộ, hệ thống tự động hỗ trợ chạy thử mượt mà qua bộ nhớ phiên/BroadcastChannel.
+      </p>
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs font-mono text-slate-300 space-y-1">
+        <div>projectId: <span class="text-amber-300">gamec6-1ca83</span></div>
+        <div>authDomain: <span class="text-amber-300">gamec6-1ca83.firebaseapp.com</span></div>
+        <div>collections: <span class="text-emerald-300">xracing_rooms, xracing_students, xracing_answers</span></div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="AppShell.closeModal('modal-backend-config')" class="race-btn btn-sky px-4 py-2 text-xs">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-leaderboard" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 space-y-4 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-amber-300">🏆 BẢNG XẾP HẠNG TRỰC TIẾP</h3>
+        <button type="button" onclick="AppShell.closeModal('modal-leaderboard')" class="w-9 h-9 rounded-xl bg-slate-800 text-white font-bold">✕</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-300">
+              <th class="py-2 px-2">Hạng</th>
+              <th class="py-2 px-2">Học sinh</th>
+              <th class="py-2 px-2">Đúng / Sai</th>
+              <th class="py-2 px-2">Điểm</th>
+              <th class="py-2 px-2">Hoàn thành</th>
+              <th class="py-2 px-2">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="global-lb-tbody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+     * MODULE 0: SOUND ENGINE
+     * ========================================================================= */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function play(freq, off, dur, type = 'triangle', peak = 0.14) {
+        const c = getCtx();
+        if (!c || !enabled) return;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + off);
+        g.gain.setValueAtTime(0.001, c.currentTime + off);
+        g.gain.exponentialRampToValueAtTime(peak, c.currentTime + off + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + off + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(c.currentTime + off);
+        osc.stop(c.currentTime + off + dur + 0.02);
+      }
+      return {
+        toggleUI: () => {
+          enabled = !enabled;
+          document.getElementById('sound-btn').textContent = enabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+        },
+        correct: () => { play(523.25, 0, 0.1); play(659.25, 0.08, 0.12); play(783.99, 0.16, 0.22); },
+        wrong: () => { play(240, 0, 0.14, 'sawtooth', 0.1); play(185, 0.12, 0.2, 'sawtooth', 0.1); },
+        nitro: () => { [440, 587.33, 880, 1174.66].forEach((hz, i) => play(hz, i * 0.06, 0.2)); },
+        finish: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((hz, i) => play(hz, i * 0.09, 0.28)); }
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE FIRESTORE: SPARKLE FIRESTORE (PROJECT: gamec6-1ca83)
+     * ========================================================================= */
+    const SparkleFirestore = (() => {
+      // Cấu hình Firebase Web App của dự án gamec6-1ca83
+      const firebaseConfig = {
+        apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+        authDomain: "gamec6-1ca83.firebaseapp.com",
+        projectId: "gamec6-1ca83",
+        storageBucket: "gamec6-1ca83.firebasestorage.app",
+        messagingSenderId: "730994948854",
+        appId: "1:730994948854:web:ae45e5bf90193bd1408ad7",
+        measurementId: "G-X8PBJNPDHD"
+      };
+
+      let db = null;
+      let initialized = false;
+      let onlineAvailable = false;
+
+      function init() {
+        try {
+          if (!window.firebase || !firebaseConfig.apiKey) return false;
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.firestore();
+          initialized = true;
+          onlineAvailable = true;
+          return true;
+        } catch (err) {
+          console.warn('SparkleFirestore init fallback to local/demo:', err);
+          onlineAvailable = false;
+          return false;
+        }
+      }
+
+      function markFallback(reasonErr) {
+        onlineAvailable = false;
+        if (reasonErr) console.debug('Firestore fallback:', reasonErr.code || reasonErr.message);
+      }
+
+      async function saveRoom(roomObj) {
+        if (!initialized || !db || !roomObj || !roomObj.room_id) return false;
+        try {
+          await db.collection('xracing_rooms').doc(roomObj.room_id).set({
+            room_id: roomObj.room_id,
+            class_name: roomObj.class_name,
+            lesson_name: roomObj.lesson_name,
+            status: roomObj.status,
+            question_count: roomObj.question_count,
+            time_per_question: roomObj.time_per_question,
+            prevent_duplicate_names: Boolean(roomObj.prevent_duplicate_names),
+            updated_at: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          onlineAvailable = true;
+          return true;
+        } catch (err) {
+          markFallback(err);
+          return false;
+        }
+      }
+
+      async function fetchRoom(roomCode) {
+        if (!initialized || !db || !roomCode) return null;
+        try {
+          const doc = await db.collection('xracing_rooms').doc(roomCode.toUpperCase()).get();
+          onlineAvailable = true;
+          return doc.exists ? doc.data() : null;
+        } catch (err) {
+          markFallback(err);
+          return null;
+        }
+      }
+
+      async function upsertStudent(roomCode, studentObj) {
+        if (!initialized || !db || !roomCode || !studentObj || !studentObj.student_id) return false;
+        try {
+          const docId = `${roomCode.toUpperCase()}_${studentObj.student_id}`;
+          await db.collection('xracing_students').doc(docId).set({
+            ...studentObj,
+            room_id: roomCode.toUpperCase(),
+            updated_at: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          onlineAvailable = true;
+          return true;
+        } catch (err) {
+          markFallback(err);
+          return false;
+        }
+      }
+
+      async function recordAnswer(roomCode, answerObj, studentObj) {
+        if (!initialized || !db || !roomCode || !answerObj) return false;
+        try {
+          const code = roomCode.toUpperCase();
+          await db.collection('xracing_answers').doc(answerObj.id).set({
+            ...answerObj,
+            room_id: code,
+            answered_at_server: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          if (studentObj) {
+            await upsertStudent(code, studentObj);
+          }
+          onlineAvailable = true;
+          return true;
+        } catch (err) {
+          markFallback(err);
+          return false;
+        }
+      }
+
+      function subscribeRoom(roomCode, callbacks = {}) {
+        if (!initialized || !db || !roomCode) return () => {};
+        const code = roomCode.toUpperCase();
+        const unsubs = [];
+
+        try {
+          unsubs.push(
+            db.collection('xracing_rooms').doc(code).onSnapshot(
+              (snap) => {
+                if (snap.exists && callbacks.onRoom) callbacks.onRoom(snap.data());
+              },
+              (err) => markFallback(err)
+            )
+          );
+
+          unsubs.push(
+            db.collection('xracing_students').where('room_id', '==', code).onSnapshot(
+              (snap) => {
+                const map = {};
+                snap.forEach((d) => {
+                  const data = d.data();
+                  if (data && data.student_id) map[data.student_id] = data;
+                });
+                if (callbacks.onStudents) callbacks.onStudents(map);
+              },
+              (err) => markFallback(err)
+            )
+          );
+
+          unsubs.push(
+            db.collection('xracing_answers').where('room_id', '==', code).onSnapshot(
+              (snap) => {
+                const list = [];
+                snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => String(a.answered_at || '').localeCompare(String(b.answered_at || '')));
+                if (callbacks.onAnswers) callbacks.onAnswers(list);
+              },
+              (err) => markFallback(err)
+            )
+          );
+        } catch (err) {
+          markFallback(err);
+        }
+
+        return () => {
+          unsubs.forEach((fn) => {
+            try { fn(); } catch (e) {}
+          });
+        };
+      }
+
+      init();
+      return {
+        init,
+        saveRoom,
+        fetchRoom,
+        upsertStudent,
+        recordAnswer,
+        subscribeRoom,
+        isOnline: () => onlineAvailable
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 4: QUESTION ENGINE (TOÁN LỚP 6 – TÌM X QUA 5 VÒNG)
+     * ========================================================================= */
+    const QuestionEngine = (() => {
+      const ROUNDS = [
+        { round: 1, key: 'addition', title: 'Vòng 1 – ADDITION', label: 'Phép cộng (x + a = b)' },
+        { round: 2, key: 'subtraction', title: 'Vòng 2 – SUBTRACTION', label: 'Phép trừ (x - a = b)' },
+        { round: 3, key: 'multiplication', title: 'Vòng 3 – MULTIPLICATION', label: 'Phép nhân (a × x = b)' },
+        { round: 4, key: 'division', title: 'Vòng 4 – DIVISION', label: 'Phép chia (x : a = b)' },
+        { round: 5, key: 'mixed', title: 'Vòng 5 – FINAL CHALLENGE', label: 'Thử thách tổng hợp' }
+      ];
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function buildSingleQuestion(index, totalCount) {
+        const ratio = index / Math.max(1, totalCount);
+        const roundIdx = ratio < 0.23 ? 0 : ratio < 0.46 ? 1 : ratio < 0.69 ? 2 : ratio < 0.85 ? 3 : 4;
+        const roundMeta = ROUNDS[roundIdx];
+        const opType = roundMeta.key === 'mixed'
+          ? ['addition', 'subtraction', 'multiplication', 'division'][index % 4]
+          : roundMeta.key;
+
+        let text = '';
+        let correctVal = 0;
+
+        if (opType === 'addition') {
+          const x = randInt(3, 25);
+          const a = randInt(4, 24);
+          text = `x + ${a} = ${x + a}`;
+          correctVal = x;
+        } else if (opType === 'subtraction') {
+          const x = randInt(10, 38);
+          const a = randInt(3, 18);
+          text = `x - ${a} = ${x - a}`;
+          correctVal = x;
+        } else if (opType === 'multiplication') {
+          const a = randInt(2, 9);
+          const x = randInt(3, 15);
+          text = `${a} × x = ${a * x}`;
+          correctVal = x;
+        } else {
+          const a = randInt(2, 8);
+          const b = randInt(3, 14);
+          text = `x : ${a} = ${b}`;
+          correctVal = a * b;
+        }
+
+        const distractorSet = new Set();
+        const candidateOffsets = [1, -1, 2, -2, 3, -3, 4, -4, 5, 10];
+        let guard = 0;
+        while (distractorSet.size < 3 && guard < 60) {
+          guard++;
+          const cand = correctVal + candidateOffsets[Math.floor(Math.random() * candidateOffsets.length)];
+          if (cand >= 0 && cand !== correctVal) distractorSet.add(cand);
+        }
+        while (distractorSet.size < 3) {
+          distractorSet.add(correctVal + distractorSet.size + 6);
+        }
+
+        const rawChoices = [correctVal, ...Array.from(distractorSet)];
+        for (let i = rawChoices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [rawChoices[i], rawChoices[j]] = [rawChoices[j], rawChoices[i]];
+        }
+
+        const letters = ['A', 'B', 'C', 'D'];
+        return {
+          question_id: `Q${String(index + 1).padStart(2, '0')}`,
+          index: index + 1,
+          round: roundMeta.round,
+          round_title: roundMeta.title,
+          question_type: opType,
+          difficulty: roundMeta.round >= 4 ? 'Vận dụng' : 'Cơ bản',
+          question_text: text,
+          correct_answer: String(correctVal),
+          options: rawChoices.map((val, idx) => ({ letter: letters[idx], value: String(val), label: `x = ${val}` })),
+          is_shortcut_gate: (index + 1) === 8
+        };
+      }
+
+      function generateDeck(count = 13) {
+        return Array.from({ length: count }, (_, idx) => buildSingleQuestion(idx, count));
+      }
+
+      return { generateDeck, ROUNDS };
+    })();
+
+    /* =========================================================================
+     * MODULE 2: RACE MAP ENGINE (2D CARTOON SERPENTINE TRACK + SMOOTH CARS)
+     * ========================================================================= */
+    const RaceMapEngine = (() => {
+      const WAYPOINTS = [
+        { x: 0.08, y: 0.25 }, { x: 0.08, y: 0.52 }, { x: 0.08, y: 0.78 }, { x: 0.14, y: 0.87 },
+        { x: 0.21, y: 0.78 }, { x: 0.21, y: 0.48 }, { x: 0.21, y: 0.26 }, { x: 0.29, y: 0.18 },
+        { x: 0.37, y: 0.26 }, { x: 0.37, y: 0.56 }, { x: 0.37, y: 0.76 }, { x: 0.46, y: 0.84 },
+        { x: 0.55, y: 0.76 }, { x: 0.55, y: 0.46 }, { x: 0.55, y: 0.21 }, { x: 0.65, y: 0.13 },
+        { x: 0.75, y: 0.21 }, { x: 0.75, y: 0.50 }, { x: 0.75, y: 0.74 }, { x: 0.86, y: 0.82 }
+      ];
+
+      const particles = [];
+      const fireworks = [];
+
+      function getPointAtProgress(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        const scaled = clamped * (WAYPOINTS.length - 1);
+        const idx = Math.floor(scaled);
+        const t = scaled - idx;
+        const p0 = WAYPOINTS[idx];
+        const p1 = WAYPOINTS[Math.min(WAYPOINTS.length - 1, idx + 1)];
+        return {
+          x: p0.x + (p1.x - p0.x) * t,
+          y: p0.y + (p1.y - p0.y) * t,
+          angle: Math.atan2(p1.y - p0.y, p1.x - p0.x)
+        };
+      }
+
+      function spawnParticle(nx, ny, color, kind = 'smoke') {
+        particles.push({
+          nx, ny,
+          vx: (Math.random() - 0.5) * 0.002,
+          vy: (Math.random() - 0.5) * 0.002 - 0.0008,
+          life: 1,
+          size: kind === 'nitro' ? 7 : 4.5,
+          color
+        });
+      }
+
+      function triggerFireworks() {
+        const cols = ['#FACC15', '#FB7185', '#38BDF8', '#4ADE80', '#C084FC'];
+        for (let b = 0; b < 5; b++) {
+          const cx = 0.2 + Math.random() * 0.6;
+          const cy = 0.2 + Math.random() * 0.4;
+          const col = cols[b % cols.length];
+          for (let i = 0; i < 28; i++) {
+            const ang = (Math.PI * 2 * i) / 28;
+            const spd = 0.002 + Math.random() * 0.004;
+            fireworks.push({ nx: cx, ny: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: col });
+          }
+        }
+      }
+
+      function drawMapBackground(ctx, W, H, timeMs) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.28);
+        sky.addColorStop(0, '#60A5FA');
+        sky.addColorStop(1, '#BAE6FD');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H * 0.28);
+
+        const cloudDrift = ((timeMs * 0.008) % (W + 160)) - 80;
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        [cloudDrift, (cloudDrift + W * 0.48) % (W + 160) - 80].forEach((cx, i) => {
+          const cy = H * (0.07 + i * 0.03);
+          ctx.beginPath();
+          ctx.arc(cx, cy, W * 0.022, 0, Math.PI * 2);
+          ctx.arc(cx + W * 0.02, cy - H * 0.01, W * 0.028, 0, Math.PI * 2);
+          ctx.arc(cx + W * 0.042, cy, W * 0.02, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#4D7C0F';
+        ctx.beginPath();
+        ctx.moveTo(W * 0.05, H * 0.24); ctx.lineTo(W * 0.16, H * 0.05); ctx.lineTo(W * 0.28, H * 0.24);
+        ctx.fill();
+
+        ctx.fillStyle = '#3F6212';
+        ctx.beginPath();
+        ctx.moveTo(W * 0.72, H * 0.24); ctx.lineTo(W * 0.84, H * 0.06); ctx.lineTo(W * 0.96, H * 0.24);
+        ctx.fill();
+
+        const grass = ctx.createLinearGradient(0, H * 0.16, 0, H);
+        grass.addColorStop(0, '#A3E635');
+        grass.addColorStop(1, '#65A30D');
+        ctx.fillStyle = grass;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.21);
+        ctx.quadraticCurveTo(W * 0.32, H * 0.13, W * 0.62, H * 0.19);
+        ctx.quadraticCurveTo(W * 0.85, H * 0.23, W, H * 0.17);
+        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FDE68A';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.28, H * 0.93, W * 0.11, H * 0.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#38BDF8';
+        ctx.strokeStyle = '#E0F2FE';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(W * 0.90, H * 0.36, W * 0.065, H * 0.055, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(W * 0.65, H * 0.09, W * 0.028, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.arc(W * 0.65, H * 0.09, W * 0.016, Math.PI, 0);
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = Math.max(10, W * 0.015);
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.55, H * 0.46); ctx.lineTo(W * 0.75, H * 0.46);
+        ctx.stroke();
+        ctx.restore();
+
+        const roadWidth = Math.max(36, W * 0.056);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = roadWidth + 14;
+        ctx.beginPath();
+        WAYPOINTS.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x * W, pt.y * H) : ctx.lineTo(pt.x * W, pt.y * H)));
+        ctx.stroke();
+
+        ctx.strokeStyle = '#52525B';
+        ctx.lineWidth = roadWidth;
+        ctx.beginPath();
+        WAYPOINTS.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x * W, pt.y * H) : ctx.lineTo(pt.x * W, pt.y * H)));
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 12]);
+        ctx.beginPath();
+        WAYPOINTS.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x * W, pt.y * H) : ctx.lineTo(pt.x * W, pt.y * H)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = `800 ${Math.max(10, Math.round(W * 0.011))}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.62)';
+        ctx.textAlign = 'center';
+        WAYPOINTS.forEach((pt, idx) => ctx.fillText(String(idx + 1), pt.x * W, pt.y * H + 4));
+
+        const trees = [
+          { x: 0.14, y: 0.45 }, { x: 0.14, y: 0.65 }, { x: 0.29, y: 0.42 },
+          { x: 0.46, y: 0.35 }, { x: 0.46, y: 0.62 }, { x: 0.65, y: 0.34 },
+          { x: 0.65, y: 0.64 }, { x: 0.87, y: 0.56 }
+        ];
+        trees.forEach((tr) => {
+          const tx = tr.x * W, ty = tr.y * H;
+          ctx.fillStyle = '#78350F';
+          ctx.fillRect(tx - 3, ty, 6, 12);
+          ctx.fillStyle = '#15803D';
+          ctx.beginPath();
+          ctx.arc(tx, ty - 4, 13, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const markers = [
+          { wp: 4, label: 'CP1', bg: '#0284C7' },
+          { wp: 8, label: 'CP2', bg: '#0284C7' },
+          { wp: 12, label: 'CP3 ⚡BOOST', bg: '#D97706' },
+          { wp: 16, label: 'CP4 🌈', bg: '#7C3AED' },
+          { wp: 18, label: 'CP5', bg: '#0284C7' }
+        ];
+        markers.forEach((m) => {
+          const pt = WAYPOINTS[m.wp];
+          const mx = pt.x * W, my = pt.y * H - roadWidth * 0.68;
+          ctx.fillStyle = m.bg;
+          ctx.beginPath();
+          ctx.roundRect(mx - 28, my - 12, 56, 20, 8);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 10px "Be Vietnam Pro", sans-serif';
+          ctx.fillText(m.label, mx, my + 2);
+        });
+
+        const st = WAYPOINTS[0];
+        ctx.fillStyle = '#EA580C';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(st.x * W - 44, st.y * H - 52, 88, 30, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 14px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('START', st.x * W, st.y * H - 32);
+
+        const fn = WAYPOINTS[WAYPOINTS.length - 1];
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(fn.x * W + 34, fn.y * H, 34, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.font = '26px serif';
+        ctx.fillText('🏆', fn.x * W + 34, fn.y * H + 2);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '900 11px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('FINISH', fn.x * W + 34, fn.y * H + 22);
+      }
+
+      function drawCarsAndEffects(ctx, W, H, racers) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.nx += p.vx; p.ny += p.vy; p.life -= 0.035;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.nx * W, p.ny * H, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const placed = [];
+        racers.forEach((racer) => {
+          const pos = getPointAtProgress(racer.visualProgress);
+          let px = pos.x * W;
+          let py = pos.y * H;
+
+          let overlapCount = 0;
+          for (const prev of placed) {
+            if (Math.hypot(px - prev.px, py - prev.py) < 34) overlapCount++;
+          }
+          if (overlapCount > 0) {
+            const offsetAngle = (overlapCount % 2 === 0 ? 1 : -1) * Math.ceil(overlapCount / 2) * 14;
+            px += Math.cos(pos.angle + Math.PI / 2) * offsetAngle;
+            py += Math.sin(pos.angle + Math.PI / 2) * offsetAngle;
+          }
+          placed.push({ px, py });
+
+          if (racer.nitroActive && Math.random() < 0.65) {
+            spawnParticle(px / W, py / H, '#F97316', 'nitro');
+          } else if (Math.abs(racer.targetProgress - racer.visualProgress) > 0.002 && Math.random() < 0.4) {
+            spawnParticle(px / W, py / H, 'rgba(255,255,255,0.75)', 'smoke');
+          }
+
+          if (racer.shieldCount > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#38BDF8';
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(px, py, 24, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.fillStyle = racer.carColor || '#EF4444';
+          ctx.strokeStyle = racer.isMe ? '#FACC15' : '#0F172A';
+          ctx.lineWidth = racer.isMe ? 3 : 2;
+          ctx.beginPath();
+          ctx.roundRect(-18, -10, 36, 20, 8);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#09090B';
+          ctx.beginPath();
+          ctx.arc(-11, 10, 5.5, 0, Math.PI * 2);
+          ctx.arc(11, 10, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = '15px serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(racer.carEmoji || '🏎️', 0, 3);
+          ctx.restore();
+
+          const label = racer.isMe ? `${racer.name} (Em)` : racer.name;
+          ctx.font = '800 11.5px "Be Vietnam Pro", sans-serif';
+          const textW = ctx.measureText(label).width;
+          const badgeW = textW + 14;
+          const badgeY = py - 29 - overlapCount * 6;
+
+          ctx.fillStyle = racer.isMe ? '#FACC15' : 'rgba(15, 23, 42, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(px - badgeW / 2, badgeY - 11, badgeW, 18, 7);
+          ctx.fill();
+
+          ctx.fillStyle = racer.isMe ? '#0F172A' : '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, px, badgeY + 2);
+        });
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
+          fw.nx += fw.vx; fw.ny += fw.vy; fw.vy += 0.00012; fw.life -= 0.018;
+          if (fw.life <= 0) { fireworks.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = fw.life;
+          ctx.fillStyle = fw.color;
+          ctx.beginPath();
+          ctx.arc(fw.nx * W, fw.ny * H, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      return { drawMapBackground, drawCarsAndEffects, triggerFireworks };
+    })();
+
+    /* =========================================================================
+     * MODULE 3 & 5 & 6: PLAYER MANAGEMENT, SCORE ENGINE & LEADERBOARD ENGINE
+     * ========================================================================= */
+    const CAR_OPTIONS = [
+      { id: 'red_racer', name: 'Tia Chớp Đỏ', emoji: '🏎️', color: '#EF4444' },
+      { id: 'blue_jet', name: 'Cá Mập Xanh', emoji: '🚙', color: '#0284C7' },
+      { id: 'gold_star', name: 'Ngôi Sao Vàng', emoji: '🚕', color: '#F59E0B' },
+      { id: 'green_dino', name: 'Khủng Long Xanh', emoji: '🚜', color: '#16A34A' },
+      { id: 'purple_ufo', name: 'Phi Thuyền Tím', emoji: '🛸', color: '#9333EA' },
+      { id: 'pink_fox', name: 'Cáo Hồng Tốc Độ', emoji: '🦊', color: '#EC4899' }
+    ];
+
+    const ScoreEngine = (() => {
+      function computeScaledScore(correctCount, bonusPoints, totalQuestions) {
+        const base = (correctCount / Math.max(1, totalQuestions)) * 10;
+        return Math.min(10, Math.round((base + bonusPoints) * 10) / 10);
+      }
+      return { computeScaledScore };
+    })();
+
+    const LeaderboardEngine = (() => {
+      function sortRacers(racers) {
+        return [...racers].sort((a, b) => {
+          if (b.progress !== a.progress) return b.progress - a.progress;
+          if (b.score !== a.score) return b.score - a.score;
+          return (a.finished_at || Infinity) - (b.finished_at || Infinity);
+        });
+      }
+      return { sortRacers };
+    })();
+
+    /* =========================================================================
+     * MODULE 7: REALTIME SYNCHRONIZATION (FIRESTORE + BROADCASTCHANNEL)
+     * ========================================================================= */
+    const RealtimeSync = (() => {
+      let channel = null;
+      let currentRoomCode = '';
+      let unsubFirestore = null;
+      const listeners = [];
+
+      function connectRoom(roomCode, callbacks = {}) {
+        if (!roomCode) return;
+        const normalized = roomCode.toUpperCase().trim();
+        if (channel && currentRoomCode === normalized) return;
+        if (channel) channel.close();
+        if (unsubFirestore) unsubFirestore();
+
+        currentRoomCode = normalized;
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel(`sparkle_x_racing_${normalized}`);
+          channel.onmessage = (ev) => {
+            if (ev && ev.data) listeners.forEach((fn) => fn(ev.data));
+          };
+        }
+
+        unsubFirestore = SparkleFirestore.subscribeRoom(normalized, callbacks);
+      }
+
+      function broadcast(eventObj) {
+        if (channel) channel.postMessage(eventObj);
+      }
+
+      function onMessage(fn) {
+        listeners.push(fn);
+      }
+
+      return { connectRoom, broadcast, onMessage };
+    })();
+
+    /* =========================================================================
+     * MODULE 1: SHARED ROOM STATE & SNAPSHOT
+     * ========================================================================= */
+    const RoomStore = {
+      room: null,
+      students: {},
+      answers: [],
+      demoBotTimer: null
+    };
+
+    function persistRoomSnapshot() {
+      if (!RoomStore.room) return;
+      try {
+        localStorage.setItem(`xr_room_${RoomStore.room.room_id}`, JSON.stringify({
+          room: RoomStore.room,
+          students: RoomStore.students,
+          answers: RoomStore.answers
+        }));
+      } catch (e) {}
+    }
+
+    function loadRoomSnapshot(roomCode) {
+      try {
+        const raw = localStorage.getItem(`xr_room_${roomCode.toUpperCase()}`);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function bindRoomRealtimeCallbacks(code) {
+      RealtimeSync.connectRoom(code, {
+        onRoom: (remoteRoom) => {
+          if (!RoomStore.room) return;
+          RoomStore.room.status = remoteRoom.status;
+          RoomStore.room.class_name = remoteRoom.class_name || RoomStore.room.class_name;
+          RoomStore.room.lesson_name = remoteRoom.lesson_name || RoomStore.room.lesson_name;
+          if (remoteRoom.status === 'RACING') {
+            Object.values(RoomStore.students).forEach((s) => {
+              if (s.status === 'WAITING') s.status = 'PLAYING';
+            });
+          }
+          persistRoomSnapshot();
+          StudentClient.updateStudentHUD();
+          StudentClient.updateRaceOverlays();
+          TeacherDashboard.syncControlButtons();
+          TeacherDashboard.renderAnalytics();
+        },
+        onStudents: (remoteMap) => {
+          RoomStore.students = { ...RoomStore.students, ...remoteMap };
+          persistRoomSnapshot();
+          StudentClient.updateStudentHUD();
+          TeacherDashboard.renderAnalytics();
+        },
+        onAnswers: (remoteList) => {
+          const seen = new Set(RoomStore.answers.map((a) => a.id));
+          remoteList.forEach((item) => {
+            if (!seen.has(item.id)) {
+              RoomStore.answers.push(item);
+              seen.add(item.id);
+            }
+          });
+          persistRoomSnapshot();
+          TeacherDashboard.renderAnalytics();
+        }
+      });
+    }
+
+    /* =========================================================================
+     * MODULE 3B: STUDENT CLIENT
+     * ========================================================================= */
+    const StudentClient = (() => {
+      let selectedCar = CAR_OPTIONS[0];
+      let myStudentId = sessionStorage.getItem('xr_student_id') || '';
+      let activeRoomCode = sessionStorage.getItem('xr_room_code') || '';
+      let qTimerInterval = null;
+      let qStartTimestamp = 0;
+      let currentQObj = null;
+      let questionAnsweredLock = false;
+
+      function renderCarPicker() {
+        const grid = document.getElementById('car-picker-grid');
+        grid.innerHTML = CAR_OPTIONS.map((c) => {
+          const sel = c.id === selectedCar.id;
+          return `
+            <button type="button" onclick="StudentClient.pickCar('${c.id}')"
+              class="p-3 rounded-2xl border-2 transition flex flex-col items-center gap-1 ${
+                sel ? 'border-amber-400 bg-amber-400/20 scale-105' : 'border-slate-700 bg-slate-950/60 hover:bg-slate-800'
+              }">
+              <span class="text-3xl">${c.emoji}</span>
+              <span class="text-xs font-extrabold text-white">${c.name}</span>
+            </button>`;
+        }).join('');
+      }
+
+      function pickCar(id) {
+        const found = CAR_OPTIONS.find((c) => c.id === id);
+        if (found) {
+          selectedCar = found;
+          renderCarPicker();
+        }
+      }
+
+      function showJoinError(msg) {
+        const box = document.getElementById('join-error-box');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      async function joinRace() {
+        const code = document.getElementById('join-room-code').value.trim().toUpperCase();
+        const name = document.getElementById('join-student-name').value.trim();
+        document.getElementById('join-error-box').classList.add('hidden');
+
+        if (!code) return showJoinError('Vui lòng nhập Mã phòng do giáo viên cung cấp (hoặc bấm Chơi thử ngay).');
+        if (!name) return showJoinError('Vui lòng nhập họ và tên của em.');
+
+        const snap = loadRoomSnapshot(code);
+        const remoteRoom = await SparkleFirestore.fetchRoom(code);
+
+        if (snap && snap.room) {
+          RoomStore.room = snap.room;
+          RoomStore.students = snap.students || {};
+          RoomStore.answers = snap.answers || [];
+        } else if (!RoomStore.room || RoomStore.room.room_id !== code) {
+          RoomStore.room = {
+            room_id: code,
+            class_name: (remoteRoom && remoteRoom.class_name) || 'Toán 6',
+            lesson_name: (remoteRoom && remoteRoom.lesson_name) || 'Tìm x – X-RACING',
+            status: (remoteRoom && remoteRoom.status) || 'WAITING',
+            question_count: (remoteRoom && remoteRoom.question_count) || 13,
+            time_per_question: (remoteRoom && remoteRoom.time_per_question) || 15,
+            prevent_duplicate_names: remoteRoom ? Boolean(remoteRoom.prevent_duplicate_names) : true,
+            deck: QuestionEngine.generateDeck((remoteRoom && remoteRoom.question_count) || 13),
+            is_solo_demo: false
+          };
+          RoomStore.students = {};
+          RoomStore.answers = [];
+        }
+
+        if (RoomStore.room.prevent_duplicate_names) {
+          const dup = Object.values(RoomStore.students).find(
+            (s) => s.student_name.toLowerCase() === name.toLowerCase() && s.student_id !== myStudentId
+          );
+          if (dup) {
+            return showJoinError(`Tên "${name}" đã có trong phòng! Vui lòng thêm tên đệm hoặc chữ cái cuối.`);
+          }
+        }
+
+        if (!myStudentId) {
+          myStudentId = 'STU_' + Math.random().toString(36).slice(2, 9).toUpperCase();
+        }
+        activeRoomCode = code;
+        sessionStorage.setItem('xr_student_id', myStudentId);
+        sessionStorage.setItem('xr_room_code', activeRoomCode);
+
+        const existing = RoomStore.students[myStudentId];
+        const studentRecord = existing || {
+          student_id: myStudentId,
+          student_name: name,
+          car_id: selectedCar.id,
+          car_emoji: selectedCar.emoji,
+          car_color: selectedCar.color,
+          status: RoomStore.room.status === 'RACING' ? 'PLAYING' : 'WAITING',
+          current_q_index: 0,
+          correct_count: 0,
+          incorrect_count: 0,
+          timeout_count: 0,
+          consecutive_wrong: 0,
+          streak: 0,
+          bonus_points: 0,
+          shield_count: 1,
+          nitro_active: false,
+          progress: 0,
+          score: 0,
+          total_time: 0,
+          finished_at: null
+        };
+        studentRecord.student_name = name;
+        studentRecord.car_emoji = selectedCar.emoji;
+        studentRecord.car_color = selectedCar.color;
+
+        RoomStore.students[myStudentId] = studentRecord;
+        persistRoomSnapshot();
+
+        bindRoomRealtimeCallbacks(code);
+        await SparkleFirestore.upsertStudent(code, studentRecord);
+        RealtimeSync.broadcast({ type: 'STUDENT_JOINED', room_id: code, student: studentRecord });
+
+        enterRaceView();
+      }
+
+      function quickDemoRace() {
+        const name = document.getElementById('join-student-name').value.trim() || 'Tay Đua Toán 6';
+        const code = 'DEMO6A';
+        myStudentId = 'STU_' + Math.random().toString(36).slice(2, 9).toUpperCase();
+        activeRoomCode = code;
+        sessionStorage.setItem('xr_student_id', myStudentId);
+        sessionStorage.setItem('xr_room_code', activeRoomCode);
+
+        RoomStore.room = {
+          room_id: code,
+          class_name: 'Lớp Demo 6A',
+          lesson_name: 'Tìm x cơ bản (5 Vòng)',
+          status: 'WAITING',
+          question_count: 13,
+          time_per_question: 15,
+          prevent_duplicate_names: false,
+          deck: QuestionEngine.generateDeck(13),
+          is_solo_demo: true
+        };
+        RoomStore.students = {};
+        RoomStore.answers = [];
+
+        RoomStore.students[myStudentId] = {
+          student_id: myStudentId,
+          student_name: name,
+          car_id: selectedCar.id,
+          car_emoji: selectedCar.emoji,
+          car_color: selectedCar.color,
+          status: 'WAITING',
+          current_q_index: 0,
+          correct_count: 0,
+          incorrect_count: 0,
+          timeout_count: 0,
+          consecutive_wrong: 0,
+          streak: 0,
+          bonus_points: 0,
+          shield_count: 1,
+          nitro_active: false,
+          progress: 0,
+          score: 0,
+          total_time: 0,
+          finished_at: null
+        };
+
+        RealtimeSync.connectRoom(code);
+        enterRaceView();
+      }
+
+      function startDemoRaceNow() {
+        if (!RoomStore.room) return;
+        RoomStore.room.status = 'RACING';
+        Object.values(RoomStore.students).forEach((s) => {
+          if (s.status === 'WAITING') s.status = 'PLAYING';
+        });
+        updateRaceOverlays();
+        openCurrentQuestion();
+      }
+
+      function enterRaceView() {
+        AppShell.hideAllViews();
+        const view = document.getElementById('view-student-race');
+        view.classList.remove('hidden');
+        view.classList.add('flex');
+
+        const me = RoomStore.students[myStudentId];
+        document.getElementById('stu-hud-car').textContent = me.car_emoji;
+        document.getElementById('stu-hud-name').textContent = me.student_name;
+        document.getElementById('stu-hud-room').textContent = `Phòng: ${activeRoomCode}`;
+
+        updateStudentHUD();
+        updateRaceOverlays();
+        AppShell.startAnimationLoop();
+      }
+
+      function updateRaceOverlays() {
+        const room = RoomStore.room;
+        const me = RoomStore.students[myStudentId];
+        if (!room || !me) return;
+
+        const waitOverlay = document.getElementById('race-waiting-overlay');
+        const cpBar = document.getElementById('next-checkpoint-bar');
+        const selfStartBtn = document.getElementById('btn-self-start-demo');
+
+        if (room.status === 'WAITING') {
+          waitOverlay.classList.remove('hidden');
+          waitOverlay.classList.add('flex');
+          document.getElementById('waiting-title').textContent = room.is_solo_demo
+            ? 'Sẵn sàng trên vạch xuất phát!'
+            : 'Đang chờ giáo viên bấm START RACE...';
+          selfStartBtn.classList.toggle('hidden', !room.is_solo_demo);
+          cpBar.classList.add('hidden');
+        } else if (room.status === 'PAUSED') {
+          waitOverlay.classList.remove('hidden');
+          waitOverlay.classList.add('flex');
+          document.getElementById('waiting-title').textContent = '⏸️ Giáo viên đang tạm dừng cuộc đua';
+          selfStartBtn.classList.add('hidden');
+          cpBar.classList.add('hidden');
+        } else if (room.status === 'RACING') {
+          waitOverlay.classList.add('hidden');
+          waitOverlay.classList.remove('flex');
+          if (me.status !== 'FINISHED' && document.getElementById('question-modal').classList.contains('hidden')) {
+            cpBar.classList.remove('hidden');
+          } else {
+            cpBar.classList.add('hidden');
+          }
+        } else if (room.status === 'ENDED') {
+          waitOverlay.classList.add('hidden');
+          cpBar.classList.add('hidden');
+          AppShell.showWinnerCelebration();
+        }
+      }
+
+      function updateStudentHUD() {
+        const me = RoomStore.students[myStudentId];
+        const room = RoomStore.room;
+        if (!me || !room) return;
+
+        const qIdx = Math.min(me.current_q_index, room.deck.length - 1);
+        const qMeta = room.deck[qIdx];
+        document.getElementById('stu-hud-round').textContent = `${qMeta.round_title} • Câu ${Math.min(me.current_q_index + 1, room.deck.length)}/${room.deck.length}`;
+        document.getElementById('stu-combo-val').textContent = me.streak;
+        document.getElementById('stu-shield-val').textContent = me.shield_count;
+        document.getElementById('stu-score-val').textContent = me.score.toFixed(1);
+        document.getElementById('stu-progress-val').textContent = `${Math.round(me.progress * 100)}%`;
+
+        const nitroBadge = document.getElementById('badge-nitro');
+        nitroBadge.className = me.nitro_active
+          ? 'px-2.5 py-1 rounded-xl bg-orange-500/30 border border-orange-400 text-xs font-extrabold text-orange-200 animate-pulse'
+          : 'px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold text-slate-300';
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('track-event-toast');
+        el.innerHTML = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function openCurrentQuestion() {
+        const room = RoomStore.room;
+        const me = RoomStore.students[myStudentId];
+        if (!room || !me || room.status !== 'RACING' || me.status === 'FINISHED') return;
+
+        questionAnsweredLock = false;
+        currentQObj = room.deck[me.current_q_index];
+        if (!currentQObj) return;
+
+        me.status = 'ANSWERING';
+        persistRoomSnapshot();
+        SparkleFirestore.upsertStudent(room.room_id, me);
+        RealtimeSync.broadcast({ type: 'STUDENT_STATUS', room_id: room.room_id, student_id: me.student_id, status: 'ANSWERING' });
+
+        document.getElementById('next-checkpoint-bar').classList.add('hidden');
+        document.getElementById('question-modal').classList.remove('hidden');
+
+        document.getElementById('qm-round-badge').textContent = currentQObj.round_title;
+        document.getElementById('qm-qnum-badge').textContent = `Câu ${currentQObj.index} / ${room.deck.length}`;
+        document.getElementById('qm-equation').textContent = currentQObj.question_text;
+        document.getElementById('qm-feedback').classList.add('hidden');
+
+        document.getElementById('qm-options').innerHTML = currentQObj.options.map((opt) => `
+          <button type="button" onclick="StudentClient.submitOption('${opt.letter}', '${opt.value}')" class="opt-card opt-${opt.letter}">
+            <span class="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center text-base font-black shrink-0">${opt.letter}</span>
+            <span class="math-font">${opt.label}</span>
+          </button>
+        `).join('');
+
+        const limit = room.time_per_question || 15;
+        qStartTimestamp = performance.now();
+        updateQuestionTimerUI(limit, limit);
+
+        clearInterval(qTimerInterval);
+        qTimerInterval = setInterval(() => {
+          if (RoomStore.room.status !== 'RACING') return;
+          const elapsed = (performance.now() - qStartTimestamp) / 1000;
+          const rem = Math.max(0, limit - elapsed);
+          updateQuestionTimerUI(rem, limit);
+          if (rem <= 0) {
+            clearInterval(qTimerInterval);
+            handleAnswerOutcome(null, true);
+          }
+        }, 100);
+      }
+
+      function updateQuestionTimerUI(rem, total) {
+        document.getElementById('qm-timer-text').textContent = `${Math.ceil(rem)}s`;
+        document.getElementById('qm-timer-bar').style.width = `${(rem / total) * 100}%`;
+      }
+
+      function submitOption(letter, val) {
+        if (questionAnsweredLock) return;
+        clearInterval(qTimerInterval);
+        handleAnswerOutcome(val, false);
+      }
+
+      async function handleAnswerOutcome(selectedVal, isTimeout) {
+        if (questionAnsweredLock) return;
+        questionAnsweredLock = true;
+
+        const room = RoomStore.room;
+        const me = RoomStore.students[myStudentId];
+        const q = currentQObj;
+        const limit = room.time_per_question || 15;
+        const respTime = Math.min(limit, Math.max(1, Math.round((performance.now() - qStartTimestamp) / 1000)));
+        const isCorrect = !isTimeout && selectedVal === q.correct_answer;
+
+        const fb = document.getElementById('qm-feedback');
+        fb.classList.remove('hidden');
+
+        if (isCorrect) {
+          SoundFX.correct();
+          me.correct_count += 1;
+          me.streak += 1;
+          me.consecutive_wrong = 0;
+
+          let eventMsgs = [];
+          if (respTime <= 5) {
+            me.bonus_points += 0.15;
+            eventMsgs.push('⭐ GOLDEN STAR (+tốc độ)');
+          }
+          if (me.streak > 0 && me.streak % 3 === 0) {
+            me.nitro_active = true;
+            SoundFX.nitro();
+            eventMsgs.push('🔥 NITRO BOOST KÍCH HOẠT!');
+          } else {
+            me.nitro_active = false;
+          }
+
+          let extraStep = me.nitro_active ? 0.35 : 0;
+          if (q.is_shortcut_gate) {
+            extraStep += 0.45;
+            eventMsgs.push('🌈 MAGIC SHORTCUT! Vượt cầu đường tắt!');
+          }
+
+          me.current_q_index += 1;
+          const baseStep = 1 / room.deck.length;
+          me.progress = Math.min(1, me.progress + baseStep + extraStep * baseStep);
+          me.score = ScoreEngine.computeScaledScore(me.correct_count, me.bonus_points, room.deck.length);
+          me.status = me.current_q_index >= room.deck.length ? 'FINISHED' : 'CORRECT';
+          if (me.status === 'FINISHED') {
+            me.progress = 1;
+            me.finished_at = Date.now();
+            SoundFX.finish();
+            RaceMapEngine.triggerFireworks();
+          }
+
+          fb.className = 'rounded-2xl p-3.5 text-center font-black text-base sm:text-lg bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200';
+          fb.innerHTML = `✅ CORRECT! Xe tăng tốc tiến lên! ${eventMsgs.join(' • ')}`;
+          if (eventMsgs.length > 0) showToast(eventMsgs.join(' • '));
+        } else {
+          SoundFX.wrong();
+          if (isTimeout) {
+            me.timeout_count += 1;
+            me.status = 'TIMEOUT';
+            fb.className = 'rounded-2xl p-3.5 text-center font-black text-base sm:text-lg bg-amber-500/25 border-2 border-amber-400 text-amber-200';
+            fb.textContent = '⏰ HẾT GIỜ! Xe giữ nguyên vị trí, chuẩn bị câu tiếp theo!';
+          } else {
+            me.incorrect_count += 1;
+            me.status = 'INCORRECT';
+            fb.className = 'rounded-2xl p-3.5 text-center font-black text-base sm:text-lg bg-rose-500/25 border-2 border-rose-400 text-rose-200 animate-shake';
+            fb.textContent = '❌ INCORRECT! Xe không tiến lên. Cố gắng ở câu sau nhé!';
+          }
+          me.streak = 0;
+          me.nitro_active = false;
+          me.consecutive_wrong += 1;
+          me.current_q_index += 1;
+          if (me.current_q_index >= room.deck.length) {
+            me.status = 'FINISHED';
+            me.finished_at = Date.now();
+          }
+        }
+
+        me.total_time += respTime;
+
+        const answerRecord = {
+          id: `ANS_${room.room_id}_${me.student_id}_${q.question_id}`,
+          room_id: room.room_id,
+          student_id: me.student_id,
+          student_name: me.student_name,
+          question_id: q.question_id,
+          question_type: q.question_type,
+          question_text: q.question_text,
+          selected_answer: isTimeout ? '(Hết giờ)' : selectedVal,
+          correct_answer: q.correct_answer,
+          is_correct: isCorrect,
+          is_timeout: isTimeout,
+          response_time: respTime,
+          score: me.score,
+          answered_at: new Date().toISOString()
+        };
+
+        if (!RoomStore.answers.some((a) => a.id === answerRecord.id)) {
+          RoomStore.answers.push(answerRecord);
+        }
+
+        persistRoomSnapshot();
+        if (!room.is_solo_demo) {
+          await SparkleFirestore.recordAnswer(room.room_id, answerRecord, me);
+        }
+        RealtimeSync.broadcast({ type: 'ANSWER_SUBMITTED', room_id: room.room_id, student: me, answer: answerRecord });
+
+        updateStudentHUD();
+
+        setTimeout(() => {
+          document.getElementById('question-modal').classList.add('hidden');
+          if (me.status === 'FINISHED') {
+            showToast('🏁 Chúc mừng em đã hoàn thành tất cả câu hỏi!');
+            if (room.is_solo_demo) {
+              room.status = 'ENDED';
+              AppShell.showWinnerCelebration();
+            }
+          } else {
+            updateRaceOverlays();
+          }
+        }, 1250);
+      }
+
+      renderCarPicker();
+      return {
+        pickCar,
+        joinRace,
+        quickDemoRace,
+        startDemoRaceNow,
+        openCurrentQuestion,
+        submitOption,
+        updateRaceOverlays,
+        updateStudentHUD,
+        getMyId: () => myStudentId
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 8 & 9: TEACHER DASHBOARD & REPORT ENGINE
+     * ========================================================================= */
+    const TeacherDashboard = (() => {
+      async function createAndOpenRoom() {
+        const className = document.getElementById('td-class-name').value.trim() || 'Toán 6';
+        const lessonName = document.getElementById('td-lesson-name').value.trim() || 'Tìm x';
+        const qCount = Math.min(25, Math.max(5, parseInt(document.getElementById('td-q-count').value, 10) || 13));
+        const qTime = Math.min(60, Math.max(8, parseInt(document.getElementById('td-q-time').value, 10) || 15));
+        const checkDup = document.getElementById('td-check-dup').checked;
+
+        const code = 'XR' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('td-room-code-display').textContent = code;
+
+        RoomStore.room = {
+          room_id: code,
+          class_name: className,
+          lesson_name: lessonName,
+          status: 'WAITING',
+          question_count: qCount,
+          time_per_question: qTime,
+          prevent_duplicate_names: checkDup,
+          deck: QuestionEngine.generateDeck(qCount),
+          is_solo_demo: false
+        };
+        RoomStore.students = {};
+        RoomStore.answers = [];
+
+        persistRoomSnapshot();
+        bindRoomRealtimeCallbacks(code);
+        await SparkleFirestore.saveRoom(RoomStore.room);
+        RealtimeSync.broadcast({ type: 'ROOM_UPDATED', room: RoomStore.room });
+
+        syncControlButtons();
+        renderAnalytics();
+      }
+
+      function syncControlButtons() {
+        const st = RoomStore.room ? RoomStore.room.status : 'NONE';
+        document.getElementById('td-room-status-pill').textContent = st === 'NONE' ? 'CHƯA MỞ PHÒNG' : `TRẠNG THÁI: ${st}`;
+        document.getElementById('btn-td-start').disabled = st !== 'WAITING';
+        document.getElementById('btn-td-pause').disabled = st !== 'RACING';
+        document.getElementById('btn-td-resume').disabled = st !== 'PAUSED';
+        document.getElementById('btn-td-end').disabled = !(st === 'RACING' || st === 'PAUSED');
+        document.getElementById('btn-td-again').disabled = st !== 'ENDED';
+      }
+
+      async function setRoomStatus(newStatus) {
+        if (!RoomStore.room) return;
+        RoomStore.room.status = newStatus;
+        if (newStatus === 'RACING') {
+          Object.values(RoomStore.students).forEach((s) => {
+            if (s.status === 'WAITING') s.status = 'PLAYING';
+          });
+        }
+        persistRoomSnapshot();
+        await SparkleFirestore.saveRoom(RoomStore.room);
+        RealtimeSync.broadcast({ type: 'ROOM_STATUS', room_id: RoomStore.room.room_id, status: newStatus });
+        syncControlButtons();
+        renderAnalytics();
+      }
+
+      function startRace() { setRoomStatus('RACING'); }
+      function pauseGame() { setRoomStatus('PAUSED'); }
+      function resumeGame() { setRoomStatus('RACING'); }
+      function endGame() {
+        clearInterval(RoomStore.demoBotTimer);
+        setRoomStatus('ENDED');
+      }
+
+      async function playAgain() {
+        if (!RoomStore.room) return;
+        RoomStore.room.status = 'WAITING';
+        RoomStore.room.deck = QuestionEngine.generateDeck(RoomStore.room.question_count);
+        RoomStore.answers = [];
+        Object.values(RoomStore.students).forEach((s) => {
+          s.status = 'WAITING';
+          s.current_q_index = 0;
+          s.correct_count = 0;
+          s.incorrect_count = 0;
+          s.timeout_count = 0;
+          s.consecutive_wrong = 0;
+          s.streak = 0;
+          s.bonus_points = 0;
+          s.progress = 0;
+          s.score = 0;
+          s.total_time = 0;
+          s.finished_at = null;
+        });
+        persistRoomSnapshot();
+        await SparkleFirestore.saveRoom(RoomStore.room);
+        for (const s of Object.values(RoomStore.students)) {
+          await SparkleFirestore.upsertStudent(RoomStore.room.room_id, s);
+        }
+        RealtimeSync.broadcast({ type: 'ROOM_RESET', room: RoomStore.room, students: RoomStore.students });
+        syncControlButtons();
+        renderAnalytics();
+      }
+
+      function simulateDemoClass() {
+        if (!RoomStore.room) createAndOpenRoom();
+        const sampleNames = ['Minh Anh', 'Gia Bảo', 'Khánh Linh', 'Tuấn Kiệt', 'Hà My', 'Đức Huy'];
+        sampleNames.forEach((nm, idx) => {
+          const sid = `DEMO_STU_${idx + 1}`;
+          const car = CAR_OPTIONS[idx % CAR_OPTIONS.length];
+          RoomStore.students[sid] = {
+            student_id: sid, student_name: nm, car_id: car.id, car_emoji: car.emoji, car_color: car.color,
+            status: 'RACING', current_q_index: 0, correct_count: 0, incorrect_count: 0, timeout_count: 0,
+            consecutive_wrong: 0, streak: 0, bonus_points: 0, shield_count: 1, nitro_active: false,
+            progress: 0, score: 0, total_time: 0, finished_at: null
+          };
+        });
+        startRace();
+        clearInterval(RoomStore.demoBotTimer);
+        RoomStore.demoBotTimer = setInterval(() => {
+          if (!RoomStore.room || RoomStore.room.status !== 'RACING') return;
+          const activeDemos = Object.values(RoomStore.students).filter(
+            (s) => s.student_id.startsWith('DEMO_STU_') && s.status !== 'FINISHED'
+          );
+          if (activeDemos.length === 0) { clearInterval(RoomStore.demoBotTimer); return; }
+          const stu = activeDemos[Math.floor(Math.random() * activeDemos.length)];
+          const q = RoomStore.room.deck[stu.current_q_index];
+          if (!q) return;
+          const ok = Math.random() < (stu.student_id === 'DEMO_STU_4' ? 0.35 : 0.78);
+          const respTime = Math.floor(3 + Math.random() * 9);
+          if (ok) {
+            stu.correct_count += 1; stu.streak += 1; stu.consecutive_wrong = 0;
+            stu.nitro_active = stu.streak % 3 === 0;
+            stu.progress = Math.min(1, stu.progress + (1 / RoomStore.room.deck.length));
+          } else {
+            stu.incorrect_count += 1; stu.streak = 0; stu.nitro_active = false; stu.consecutive_wrong += 1;
+          }
+          stu.current_q_index += 1;
+          stu.total_time += respTime;
+          stu.score = ScoreEngine.computeScaledScore(stu.correct_count, 0, RoomStore.room.deck.length);
+          stu.status = stu.current_q_index >= RoomStore.room.deck.length ? 'FINISHED' : (ok ? 'CORRECT' : 'INCORRECT');
+          if (stu.status === 'FINISHED') stu.progress = 1;
+
+          RoomStore.answers.push({
+            id: `ANS_${RoomStore.room.room_id}_${stu.student_id}_${q.question_id}`,
+            room_id: RoomStore.room.room_id, student_id: stu.student_id, student_name: stu.student_name,
+            question_id: q.question_id, question_type: q.question_type, question_text: q.question_text,
+            selected_answer: ok ? q.correct_answer : q.options.find((o) => o.value !== q.correct_answer).value,
+            correct_answer: q.correct_answer, is_correct: ok, is_timeout: false,
+            response_time: respTime, score: stu.score, answered_at: new Date().toISOString()
+          });
+          persistRoomSnapshot();
+          renderAnalytics();
+        }, 1600);
+      }
+
+      function renderAnalytics() {
+        const students = Object.values(RoomStore.students);
+        const totalJoined = students.length;
+        const finishedCount = students.filter((s) => s.status === 'FINISHED').length;
+        const playingCount = Math.max(0, totalJoined - finishedCount);
+        const totalAns = RoomStore.answers.length;
+        const totalCorrect = RoomStore.answers.filter((a) => a.is_correct).length;
+        const avgAcc = totalAns > 0 ? Math.round((totalCorrect / totalAns) * 100) : 0;
+        const avgScore = totalJoined > 0 ? (students.reduce((acc, s) => acc + s.score, 0) / totalJoined).toFixed(1) : '0.0';
+
+        document.getElementById('kpi-joined').textContent = totalJoined;
+        document.getElementById('kpi-playing').textContent = playingCount;
+        document.getElementById('kpi-finished').textContent = finishedCount;
+        document.getElementById('kpi-total-ans').textContent = totalAns;
+        document.getElementById('kpi-accuracy').textContent = `${avgAcc}%`;
+        document.getElementById('kpi-avg-score').textContent = `${avgScore}/10`;
+
+        const feedBox = document.getElementById('live-answer-feed');
+        document.getElementById('feed-count-badge').textContent = `${totalAns} lượt`;
+        if (totalAns > 0) {
+          const recent = [...RoomStore.answers].reverse().slice(0, 25);
+          feedBox.innerHTML = recent.map((a) => `
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border ${a.is_correct ? 'border-emerald-500/40' : 'border-rose-500/40'} flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-white truncate">${a.student_name} • <span class="text-slate-400">${a.question_id}</span></div>
+                <div class="text-[11px] text-slate-300 truncate">${a.question_text} → Chọn: <strong>${a.selected_answer}</strong></div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="px-2 py-0.5 rounded font-black text-[10px] ${a.is_correct ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                  ${a.is_correct ? 'ĐÚNG' : a.is_timeout ? 'HẾT GIỜ' : 'SAI'}
+                </span>
+                <div class="text-[10px] text-slate-400 mt-0.5">${a.response_time}s</div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const query = (document.getElementById('td-search-student').value || '').toLowerCase();
+        const sortBy = document.getElementById('td-sort-by').value;
+        const onlySupport = document.getElementById('td-filter-support').checked;
+
+        let filtered = students.filter((s) => s.student_name.toLowerCase().includes(query));
+        if (onlySupport) {
+          filtered = filtered.filter((s) => {
+            const tot = s.correct_count + s.incorrect_count + s.timeout_count;
+            const acc = tot > 0 ? (s.correct_count / tot) * 100 : 100;
+            return acc < 70 || s.consecutive_wrong >= 3;
+          });
+        }
+
+        filtered.sort((a, b) => {
+          const totA = a.correct_count + a.incorrect_count + a.timeout_count;
+          const totB = b.correct_count + b.incorrect_count + b.timeout_count;
+          if (sortBy === 'accuracy') return (totB ? b.correct_count / totB : 0) - (totA ? a.correct_count / totA : 0);
+          if (sortBy === 'incorrect') return b.incorrect_count - a.incorrect_count;
+          if (sortBy === 'time') return (a.total_time || 9999) - (b.total_time || 9999);
+          return b.score - a.score;
+        });
+
+        const tbody = document.getElementById('td-students-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Không có học sinh phù hợp bộ lọc.</td></tr>`;
+        } else {
+          tbody.innerHTML = filtered.map((s) => {
+            const tot = s.correct_count + s.incorrect_count + s.timeout_count;
+            const acc = tot > 0 ? Math.round((s.correct_count / tot) * 100) : 0;
+            let alertBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">Tốt (≥70%)</span>`;
+            if (tot > 0 && acc < 50) alertBadge = `<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 text-[11px] font-extrabold">Đỏ (&lt;50%)</span>`;
+            else if (tot > 0 && acc < 70) alertBadge = `<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[11px] font-extrabold">Cam (50-69%)</span>`;
+            if (s.consecutive_wrong >= 3) alertBadge += ` <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">NEEDS TEACHER SUPPORT</span>`;
+
+            return `
+              <tr onclick="TeacherDashboard.openStudentDetail('${s.student_id}')" class="hover:bg-slate-800/70 cursor-pointer transition">
+                <td class="py-2.5 px-2 font-extrabold text-white">${s.car_emoji} ${s.student_name}</td>
+                <td class="py-2.5 px-2 text-xs font-bold text-sky-300">${s.status}</td>
+                <td class="py-2.5 px-2 font-bold text-emerald-400">${s.correct_count}</td>
+                <td class="py-2.5 px-2 font-bold text-rose-400">${s.incorrect_count}</td>
+                <td class="py-2.5 px-2 text-slate-300">${s.timeout_count}</td>
+                <td class="py-2.5 px-2 font-black text-amber-300">${s.score.toFixed(1)}</td>
+                <td class="py-2.5 px-2 font-bold">${acc}%</td>
+                <td class="py-2.5 px-2">${alertBadge}</td>
+              </tr>`;
+          }).join('');
+        }
+
+        const scopeSel = document.getElementById('td-skill-scope');
+        const curScope = scopeSel.value;
+        scopeSel.innerHTML = `<option value="all">Toàn lớp</option>` + students.map((s) => `<option value="${s.student_id}">${s.student_name}</option>`).join('');
+        if ([...scopeSel.options].some((o) => o.value === curScope)) scopeSel.value = curScope;
+
+        const scopedAnswers = scopeSel.value === 'all' ? RoomStore.answers : RoomStore.answers.filter((a) => a.student_id === scopeSel.value);
+        const skillDefs = [
+          { key: 'addition', label: 'Phép cộng (x + a = b)', color: 'bg-sky-400' },
+          { key: 'subtraction', label: 'Phép trừ (x - a = b)', color: 'bg-amber-400' },
+          { key: 'multiplication', label: 'Phép nhân (a × x = b)', color: 'bg-purple-400' },
+          { key: 'division', label: 'Phép chia (x : a = b)', color: 'bg-emerald-400' }
+        ];
+
+        document.getElementById('skill-bars-container').innerHTML = skillDefs.map((sk) => {
+          const list = scopedAnswers.filter((a) => a.question_type === sk.key);
+          const ok = list.filter((a) => a.is_correct).length;
+          const pct = list.length > 0 ? Math.round((ok / list.length) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-slate-200">${sk.label}</span>
+                <span class="text-amber-300">${ok}/${list.length} (${pct}%)</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
+                <div class="h-full ${sk.color} transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function openStudentDetail(studentId) {
+        const stu = RoomStore.students[studentId];
+        if (!stu) return;
+        const history = RoomStore.answers.filter((a) => a.student_id === studentId);
+        const tot = stu.correct_count + stu.incorrect_count + stu.timeout_count;
+        const acc = tot > 0 ? Math.round((stu.correct_count / tot) * 100) : 0;
+
+        document.getElementById('sd-title').textContent = `${stu.car_emoji} ${stu.student_name} (${stu.student_id})`;
+        document.getElementById('sd-summary-cards').innerHTML = `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><div class="text-slate-400">Điểm số</div><div class="text-lg font-black text-amber-300">${stu.score.toFixed(1)}/10</div></div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><div class="text-slate-400">Độ chính xác</div><div class="text-lg font-black text-emerald-300">${acc}%</div></div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><div class="text-slate-400">Đúng / Sai / Trống</div><div class="text-lg font-black text-white">${stu.correct_count} / ${stu.incorrect_count} / ${stu.timeout_count}</div></div>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800"><div class="text-slate-400">Tổng thời gian</div><div class="text-lg font-black text-sky-300">${stu.total_time} giây</div></div>
+        `;
+
+        document.getElementById('sd-history-tbody').innerHTML = history.length === 0
+          ? `<tr><td colspan="7" class="py-4 text-center text-slate-400">Học sinh chưa trả lời câu hỏi nào.</td></tr>`
+          : history.map((h) => `
+              <tr>
+                <td class="py-2 px-2 font-bold">${h.question_id}</td>
+                <td class="py-2 px-2 text-xs text-slate-300">${h.question_type}</td>
+                <td class="py-2 px-2 math-font">${h.question_text}</td>
+                <td class="py-2 px-2 font-bold">${h.selected_answer}</td>
+                <td class="py-2 px-2 font-bold text-emerald-300">${h.correct_answer}</td>
+                <td class="py-2 px-2 font-black ${h.is_correct ? 'text-emerald-400' : 'text-rose-400'}">${h.is_correct ? 'Đúng' : h.is_timeout ? 'Hết giờ' : 'Sai'}</td>
+                <td class="py-2 px-2 text-slate-300">${h.response_time} giây</td>
+              </tr>`).join('');
+        AppShell.openModal('modal-student-detail');
+      }
+
+      return {
+        createAndOpenRoom,
+        startRace,
+        pauseGame,
+        resumeGame,
+        endGame,
+        playAgain,
+        simulateDemoClass,
+        renderAnalytics,
+        openStudentDetail,
+        syncControlButtons
+      };
+    })();
+
+    /* =========================================================================
+     * MODULE 10: EXPORT ENGINE (XUẤT EXCEL 4 SHEETS & CSV DỮ LIỆU THẬT)
+     * ========================================================================= */
+    const ExportEngine = (() => {
+      function getRealSheetsData() {
+        const room = RoomStore.room || { room_id: 'NONE', class_name: '', lesson_name: '', question_count: 13 };
+        const students = Object.values(RoomStore.students);
+        const totalAns = RoomStore.answers.length;
+        const totalOk = RoomStore.answers.filter((a) => a.is_correct).length;
+        const avgAcc = totalAns > 0 ? Math.round((totalOk / totalAns) * 100) : 0;
+        const avgScore = students.length > 0 ? Number((students.reduce((acc, s) => acc + s.score, 0) / students.length).toFixed(2)) : 0;
+
+        return {
+          classSummary: [
+            ['Mã phòng', room.room_id], ['Tên lớp', room.class_name], ['Bài học', room.lesson_name],
+            ['Tổng số học sinh', students.length], ['Tổng số câu hỏi', room.question_count],
+            ['Điểm trung bình lớp (Thang 10)', avgScore], ['Độ chính xác trung bình (%)', avgAcc]
+          ],
+          studentResults: [
+            ['Mã HS', 'Họ và tên', 'Số câu đúng', 'Số câu sai', 'Bỏ trống / Hết giờ', 'Độ chính xác (%)', 'Điểm (Thang 10)', 'Thời gian (giây)', 'Trạng thái'],
+            ...students.map((s) => {
+              const tot = s.correct_count + s.incorrect_count + s.timeout_count;
+              const acc = tot > 0 ? Number(((s.correct_count / tot) * 100).toFixed(2)) : 0;
+              return [s.student_id, s.student_name, s.correct_count, s.incorrect_count, s.timeout_count, acc, s.score, s.total_time, s.status];
+            })
+          ],
+          questionHistory: [
+            ['ID Bản ghi', 'Mã phòng', 'Mã HS', 'Tên học sinh', 'Câu hỏi', 'Dạng toán', 'Đề bài', 'Đáp án HS', 'Đáp án đúng', 'Kết quả', 'Thời gian (giây)', 'Thời điểm'],
+            ...RoomStore.answers.map((a) => [
+              a.id, a.room_id, a.student_id, a.student_name, a.question_id, a.question_type,
+              a.question_text, a.selected_answer, a.correct_answer,
+              a.is_correct ? 'Đúng' : a.is_timeout ? 'Hết giờ' : 'Sai', a.response_time, a.answered_at
+            ])
+          ],
+          skillAnalysis: [
+            ['Dạng toán', 'Tổng số lượt trả lời', 'Số câu đúng', 'Tỷ lệ chính xác (%)'],
+            ...['addition', 'subtraction', 'multiplication', 'division'].map((t) => {
+              const sub = RoomStore.answers.filter((a) => a.question_type === t);
+              const ok = sub.filter((a) => a.is_correct).length;
+              return [t, sub.length, ok, sub.length > 0 ? Number(((ok / sub.length) * 100).toFixed(2)) : 0];
+            })
+          ]
+        };
+      }
+
+      function exportExcel() {
+        const data = getRealSheetsData();
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data.classSummary), 'CLASS SUMMARY');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data.studentResults), 'STUDENT RESULTS');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data.questionHistory), 'QUESTION HISTORY');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data.skillAnalysis), 'SKILL ANALYSIS');
+          const code = (RoomStore.room && RoomStore.room.room_id) || 'XRACING';
+          XLSX.writeFile(wb, `SPARKLE_X_RACING_${code}.xlsx`);
+        } else {
+          exportCSV();
+        }
+      }
+
+      function exportCSV() {
+        const data = getRealSheetsData();
+        const csvLines = data.studentResults.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','));
+        const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const code = (RoomStore.room && RoomStore.room.room_id) || 'XRACING';
+        a.href = url;
+        a.download = `SPARKLE_X_RACING_${code}_RESULTS.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      return { exportExcel, exportCSV };
+    })();
+
+    /* =========================================================================
+     * MODULE 1B: APP SHELL & REALTIME RENDER LOOP
+     * ========================================================================= */
+    const AppShell = (() => {
+      let animLoopRunning = false;
+      const visualCars = {};
+
+      function hideAllViews() {
+        ['view-home', 'view-student-join', 'view-student-race', 'view-winner', 'view-teacher'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+      }
+
+      function goHome() {
+        hideAllViews();
+        document.getElementById('view-home').classList.remove('hidden');
+      }
+
+      function showStudentJoin() {
+        hideAllViews();
+        const v = document.getElementById('view-student-join');
+        v.classList.remove('hidden');
+        v.classList.add('flex');
+      }
+
+      function showTeacherDashboard() {
+        hideAllViews();
+        const v = document.getElementById('view-teacher');
+        v.classList.remove('hidden');
+        v.classList.add('flex');
+        TeacherDashboard.syncControlButtons();
+        TeacherDashboard.renderAnalytics();
+        startAnimationLoop();
+      }
+
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function openGlobalLeaderboard() {
+        const racers = LeaderboardEngine.sortRacers(Object.values(RoomStore.students));
+        const tbody = document.getElementById('global-lb-tbody');
+        tbody.innerHTML = racers.length === 0
+          ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có dữ liệu tay đua trong phòng hiện tại.</td></tr>`
+          : racers.map((r, i) => `
+              <tr>
+                <td class="py-2 px-2 font-black text-amber-300">#${i + 1}</td>
+                <td class="py-2 px-2 font-extrabold text-white">${r.car_emoji} ${r.student_name}</td>
+                <td class="py-2 px-2 font-bold"><span class="text-emerald-400">${r.correct_count}</span> / <span class="text-rose-400">${r.incorrect_count}</span></td>
+                <td class="py-2 px-2 font-black text-amber-300">${r.score.toFixed(1)}/10</td>
+                <td class="py-2 px-2 font-bold text-sky-300">${Math.round(r.progress * 100)}%</td>
+                <td class="py-2 px-2 text-xs text-slate-300">${r.status}</td>
+              </tr>`).join('');
+        openModal('modal-leaderboard');
+      }
+
+      function showWinnerCelebration() {
+        hideAllViews();
+        const win = document.getElementById('view-winner');
+        win.classList.remove('hidden');
+        win.classList.add('flex');
+
+        const sortedByRace = LeaderboardEngine.sortRacers(Object.values(RoomStore.students));
+        const podiumOrder = [
+          { r: sortedByRace[1], rank: 2, medal: '🥈 SILVER TROPHY', h: 'h-32 sm:h-36', bg: 'from-slate-300 to-slate-500 text-slate-950' },
+          { r: sortedByRace[0], rank: 1, medal: '🥇 GOLD TROPHY', h: 'h-44 sm:h-52', bg: 'from-amber-300 to-amber-500 text-amber-950' },
+          { r: sortedByRace[2], rank: 3, medal: '🥉 BRONZE TROPHY', h: 'h-24 sm:h-28', bg: 'from-orange-300 to-amber-700 text-amber-950' }
+        ];
+
+        document.getElementById('winner-podium').innerHTML = podiumOrder.map((slot) => {
+          if (!slot.r) return '<div></div>';
+          return `
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="text-4xl sm:text-5xl">${slot.r.car_emoji}</div>
+              <div class="font-black text-xs sm:text-sm text-white truncate max-w-full">${slot.r.student_name}</div>
+              <div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${slot.bg} flex flex-col items-center justify-center p-2 shadow-xl border-t-2 border-white">
+                <span class="font-black text-xs sm:text-sm">${slot.medal}</span>
+                <span class="font-black text-xl mt-1">#${slot.rank}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        const academicSorted = [...Object.values(RoomStore.students)].sort((a, b) => b.score - a.score || b.correct_count - a.correct_count);
+        document.getElementById('winner-academic-tbody').innerHTML = academicSorted.map((s) => {
+          const tot = s.correct_count + s.incorrect_count + s.timeout_count;
+          const acc = tot > 0 ? Math.round((s.correct_count / tot) * 100) : 0;
+          return `
+            <tr>
+              <td class="py-2.5 px-3 font-extrabold text-white">${s.car_emoji} ${s.student_name}</td>
+              <td class="py-2.5 px-3 font-bold text-emerald-400">${s.correct_count}</td>
+              <td class="py-2.5 px-3 font-bold text-rose-400">${s.incorrect_count}</td>
+              <td class="py-2.5 px-3 text-slate-300">${s.timeout_count}</td>
+              <td class="py-2.5 px-3 font-bold text-sky-300">${acc}%</td>
+              <td class="py-2.5 px-3 font-black text-amber-300">${s.score.toFixed(1)} / 10</td>
+            </tr>`;
+        }).join('');
+
+        SoundFX.finish();
+        RaceMapEngine.triggerFireworks();
+      }
+
+      function playAgainFromWinner() {
+        if (RoomStore.room && RoomStore.room.is_solo_demo) {
+          StudentClient.quickDemoRace();
+        } else {
+          TeacherDashboard.playAgain();
+          showTeacherDashboard();
+        }
+      }
+
+      function renderCanvasFrame(canvasId, timeMs) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || canvas.offsetParent === null) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.floor(rect.width * dpr);
+        const targetH = Math.floor(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const myId = StudentClient.getMyId();
+        const racers = LeaderboardEngine.sortRacers(Object.values(RoomStore.students)).map((s) => {
+          if (visualCars[s.student_id] === undefined) visualCars[s.student_id] = s.progress;
+          else visualCars[s.student_id] += (s.progress - visualCars[s.student_id]) * 0.08;
+          return {
+            name: s.student_name, carEmoji: s.car_emoji, carColor: s.car_color,
+            progress: s.progress, visualProgress: visualCars[s.student_id], targetProgress: s.progress,
+            nitroActive: s.nitro_active, shieldCount: s.shield_count, isMe: s.student_id === myId
+          };
+        });
+
+        RaceMapEngine.drawMapBackground(ctx, rect.width, rect.height, timeMs);
+        RaceMapEngine.drawCarsAndEffects(ctx, rect.width, rect.height, racers);
+
+        if (canvasId === 'race-canvas') {
+          document.getElementById('live-racer-count').textContent = `${racers.length} tay đua`;
+          const medals = ['🥇', '🥈', '🥉'];
+          document.getElementById('mini-leaderboard-list').innerHTML = racers.slice(0, 6).map((r, i) => `
+            <div class="flex items-center justify-between px-2 py-1 rounded-lg ${r.isMe ? 'bg-amber-400/25 text-amber-200 font-black' : 'bg-white/5 text-slate-200 font-semibold'}">
+              <span class="truncate">${medals[i] || `#${i + 1}`} ${r.carEmoji} ${r.name}</span>
+              <span class="text-amber-300 shrink-0 ml-1">${Math.round(r.progress * 100)}%</span>
+            </div>`).join('');
+        }
+      }
+
+      function startAnimationLoop() {
+        if (animLoopRunning) return;
+        animLoopRunning = true;
+        function tick(now) {
+          renderCanvasFrame('race-canvas', now);
+          renderCanvasFrame('teacher-race-canvas', now);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      RealtimeSync.onMessage((msg) => {
+        if (!msg || !msg.type) return;
+        if (msg.type === 'ROOM_UPDATED' && msg.room) {
+          RoomStore.room = msg.room;
+        } else if (msg.type === 'STUDENT_JOINED' && msg.student) {
+          RoomStore.students[msg.student.student_id] = msg.student;
+          TeacherDashboard.renderAnalytics();
+        } else if (msg.type === 'STUDENT_STATUS' && RoomStore.students[msg.student_id]) {
+          RoomStore.students[msg.student_id].status = msg.status;
+          TeacherDashboard.renderAnalytics();
+        } else if (msg.type === 'ANSWER_SUBMITTED' && msg.student && msg.answer) {
+          RoomStore.students[msg.student.student_id] = msg.student;
+          if (!RoomStore.answers.some((a) => a.id === msg.answer.id)) RoomStore.answers.push(msg.answer);
+          TeacherDashboard.renderAnalytics();
+        } else if (msg.type === 'ROOM_STATUS' && RoomStore.room) {
+          RoomStore.room.status = msg.status;
+          if (msg.status === 'RACING') {
+            Object.values(RoomStore.students).forEach((s) => { if (s.status === 'WAITING') s.status = 'PLAYING'; });
+          }
+          StudentClient.updateRaceOverlays();
+          TeacherDashboard.syncControlButtons();
+          TeacherDashboard.renderAnalytics();
+        } else if (msg.type === 'ROOM_RESET' && msg.room) {
+          RoomStore.room = msg.room;
+          RoomStore.students = msg.students || {};
+          RoomStore.answers = [];
+          StudentClient.updateStudentHUD();
+          StudentClient.updateRaceOverlays();
+          TeacherDashboard.syncControlButtons();
+          TeacherDashboard.renderAnalytics();
+        }
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const savedCode = sessionStorage.getItem('xr_room_code');
+        const savedStuId = sessionStorage.getItem('xr_student_id');
+        if (savedCode && savedStuId) {
+          const snap = loadRoomSnapshot(savedCode);
+          if (snap && snap.room && snap.room.status !== 'ENDED' && snap.students && snap.students[savedStuId]) {
+            RoomStore.room = snap.room;
+            RoomStore.students = snap.students;
+            RoomStore.answers = snap.answers || [];
+            bindRoomRealtimeCallbacks(savedCode);
+            document.getElementById('join-room-code').value = savedCode;
+            document.getElementById('join-student-name').value = snap.students[savedStuId].student_name;
+          }
+        }
+      });
+
+      return {
+        hideAllViews, goHome, showStudentJoin, showTeacherDashboard,
+        openModal, closeModal, openGlobalLeaderboard, showWinnerCelebration,
+        playAgainFromWinner, startAnimationLoop
+      };
+    })();
+  </script>
+</body>
+</html>

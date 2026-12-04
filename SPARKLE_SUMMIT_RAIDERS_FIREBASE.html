@@ -561,18 +561,20 @@
         <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Lượt cướp</div><div id="td-s-raids" class="text-xl font-black text-rose-300 mt-0.5">0</div></div>
       </div>
 
-      <!-- Bản đồ núi Realtime + Live Activity Feed -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 glass-panel p-3 flex flex-col gap-2 min-h-[660px] bg-emerald-950/40 border-amber-200/30">
-          <div class="text-xs font-black uppercase text-amber-300 px-1">🗺️ ADVENTURE WORLD • Hành trình chinh phục 5 vùng đất</div>
-          <div class="w-full h-[610px] relative overflow-hidden rounded-2xl">
-            <canvas id="td-mountain-canvas"></canvas>
+      <!-- BẢN ĐỒ ĐƯỜNG ĐUA DÀNH CHO GIÁO VIÊN -->
+      <div class="grid grid-cols-1 gap-4">
+        <div class="glass-panel p-3 sm:p-4 flex flex-col gap-3 min-h-[660px] bg-emerald-950/40 border-amber-200/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <div class="text-sm sm:text-base font-black uppercase text-amber-300">🗺️ ADVENTURE WORLD • Đường đua của cả lớp</div>
+              <div class="text-[11px] text-emerald-100/75 mt-1">Theo dõi vị trí các nhà thám hiểm trên cùng bản đồ với học sinh</div>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-slate-950/55 border border-amber-200/25 text-xs font-black text-amber-200">
+              👥 ĐANG THAM GIA: <span id="td-map-count">0</span> HỌC SINH
+            </div>
           </div>
-        </div>
-        <div class="lg:col-span-4 glass-panel p-4 flex flex-col gap-2.5">
-          <div class="text-xs font-black uppercase text-emerald-300 border-b border-white/15 pb-2">⚡ LIVE ACTIVITY FEED</div>
-          <div id="td-activity-feed" class="flex flex-col gap-2 max-h-[330px] overflow-y-auto pr-1 text-xs">
-            <div class="text-slate-400 italic text-center py-6">Chưa có hoạt động nào...</div>
+          <div class="w-full h-[610px] sm:h-[680px] relative overflow-hidden rounded-2xl">
+            <canvas id="td-mountain-canvas"></canvas>
           </div>
         </div>
       </div>
@@ -703,7 +705,7 @@
     'use strict';
 
     /* =====================================================================
-     * MODULE 0: BACKEND CONFIG & REALTIME SYNC (LOCAL / SUPABASE READY)
+     * MODULE 0: BACKEND CONFIG & FIREBASE REALTIME DATABASE
      * ===================================================================== */
     const BackendConfig = {
       mode: 'DEMO', // 'DEMO' (cục bộ/đa tab) hoặc 'REALTIME' (khi cấu hình Supabase thật)
@@ -1903,9 +1905,13 @@
           }))
         ].sort((a, b) => (a.ts < b.ts ? 1 : -1)).slice(0, 18);
 
-        feed.innerHTML = combined.length
-          ? combined.map((c) => `<div class="p-2.5 rounded-xl bg-slate-950/75 border border-white/10 font-semibold text-slate-200">${c.text}</div>`).join('')
-          : `<div class="text-slate-400 italic text-center py-6">Chưa có hoạt động nào...</div>`;
+        if (feed) {
+          feed.innerHTML = combined.length
+            ? combined.map((c) => `<div class="p-2.5 rounded-xl bg-slate-950/75 border border-white/10 font-semibold text-slate-200">${c.text}</div>`).join('')
+            : `<div class="text-slate-400 italic text-center py-6">Chưa có hoạt động nào...</div>`;
+        }
+        const mapCount = document.getElementById('td-map-count');
+        if (mapCount) mapCount.textContent = total;
 
         // Bảng học sinh
         const kw = (document.getElementById('td-search-input')?.value || '').trim().toLowerCase();
@@ -2075,7 +2081,7 @@
      * ===================================================================== */
     const AppShell = (() => {
       const params = new URLSearchParams(window.location.search);
-      const isTeacher = params.get('role') === 'teacher';
+      const isTeacher = params.get('role') === 'teacher' || !!params.get('teacher');
       const visualPos = {};
       let loopStarted = false;
 
@@ -2334,7 +2340,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gsta
 import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyByBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+  apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
   authDomain: "gamec6-1ca83.firebaseapp.com",
   databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "gamec6-1ca83",

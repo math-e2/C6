@@ -695,6 +695,7 @@
     const SparkleFirestore = (() => {
       let db = null;
       let enabled = false;
+      let lastError = null;
 
       function init() {
         try {
@@ -707,26 +708,34 @@
           }
         } catch (err) {
           enabled = false;
+          lastError = err && err.message ? err.message : String(err);
         }
         return enabled;
       }
 
       async function saveRoom(roomObj) {
-        if (!enabled || !db || !roomObj?.room_id) return;
+        if (!enabled || !db || !roomObj?.room_id) return false;
         try {
           await db.collection('xracing_rooms').doc(roomObj.room_id).set({
             ...roomObj,
             updated_at: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
-        } catch (e) {}
+          lastError = null;
+          return true;
+        } catch (e) {
+          lastError = e && e.code ? `${e.code}: ${e.message}` : String(e);
+          return false;
+        }
       }
 
       async function fetchRoom(roomId) {
         if (!enabled || !db || !roomId) return null;
         try {
           const doc = await db.collection('xracing_rooms').doc(roomId).get();
+          lastError = null;
           return doc.exists ? doc.data() : null;
         } catch (e) {
+          lastError = e && e.code ? `${e.code}: ${e.message}` : String(e);
           return null;
         }
       }
@@ -783,62 +792,14 @@
       }
 
       init();
-      return { isEnabled: () => enabled, saveRoom, fetchRoom, saveStudent, addAnswer, subscribeRoom };
-    })();
-
-    /* =====================================================================
-     * MODULE 1: SOUND ENGINE (WEB AUDIO API)
-     * ===================================================================== */
-    const SoundFX = (() => {
-      let enabled = true;
-      let ctx = null;
-
-      function getCtx() {
-        if (!ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) ctx = new AC();
-        }
-        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
-        return ctx;
-      }
-
-      function tone(freq, off, dur, type = 'triangle', peak = 0.16) {
-        const c = getCtx();
-        if (!c || !enabled) return;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, c.currentTime + off);
-        gain.gain.setValueAtTime(0.001, c.currentTime + off);
-        gain.gain.exponentialRampToValueAtTime(peak, c.currentTime + off + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + off + dur);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start(c.currentTime + off);
-        osc.stop(c.currentTime + off + dur + 0.02);
-      }
-
       return {
-        toggleUI: () => {
-          enabled = !enabled;
-          const b = document.getElementById('btn-sound-race');
-          if (b) b.textContent = enabled ? '🔊' : '🔇';
-        },
-        correct: () => {
-          tone(523.25, 0, 0.11);
-          tone(659.25, 0.09, 0.13);
-          tone(783.99, 0.18, 0.22);
-        },
-        nitro: () => {
-          [440, 587.33, 783.99, 1046.5].forEach((hz, i) => tone(hz, i * 0.07, 0.22, 'sawtooth', 0.12));
-        },
-        wrong: () => {
-          tone(250, 0, 0.15, 'sawtooth', 0.11);
-          tone(190, 0.13, 0.22, 'sawtooth', 0.11);
-        },
-        win: () => {
-          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((hz, i) => tone(hz, i * 0.1, 0.3));
-        }
+        isEnabled: () => enabled,
+        getLastError: () => lastError,
+        saveRoom,
+        fetchRoom,
+        saveStudent,
+        addAnswer,
+        subscribeRoom
       };
     })();
 
@@ -1295,6 +1256,10 @@
         const roomData = remoteRoom || (localSnap && localSnap.room);
 
         if (!roomData) {
+          const fbErr = SparkleFirestore.getLastError();
+          if (fbErr && fbErr.includes('permission-denied')) {
+            return showJoinError('⚠️ Firestore đang chặn quyền đọc/ghi (permission-denied). Giáo viên hãy mở tab Rules trong Firestore Console và Publish quyền cho xracing_rooms.');
+          }
           return showJoinError('❌ Không tìm thấy mã phòng này. Em hãy kiểm tra lại mã phòng với giáo viên nhé!');
         }
         if (roomData.status === 'ENDED') {
@@ -1674,7 +1639,12 @@
         document.getElementById('td-room-code-display').textContent = code;
         saveRoomSnapshot(code);
         bindRoomRealtimeCallbacks(code);
-        await SparkleFirestore.saveRoom(roomObj);
+        const savedOk = await SparkleFirestore.saveRoom(roomObj);
+        if (!savedOk) {
+          const errText = SparkleFirestore.getLastError() || 'Chưa kết nối được Firestore';
+          const pill = document.getElementById('td-room-status-pill');
+          if (pill) pill.textContent = `⚠️ LỖI FIRESTORE: ${errText}`;
+        }
         broadcastEvent('SYNC_ALL', { room: RoomStore.room, students: RoomStore.students, answers: RoomStore.answers });
 
         syncControlButtons();

@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SWEET CROSSING – Chế Độ Giáo Viên & Học Sinh | Toán 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #d9f99d 0%, #65a30d 45%, #1e3a1f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 12px;
+    }
+
+    .sweet-card {
+      background: rgba(20, 56, 36, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(254, 249, 195, 0.55);
+      border-radius: 24px;
+      box-shadow: 0 10px 0 rgba(12, 36, 23, 0.38), 0 20px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .sweet-btn {
+      border-radius: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 110ms ease, box-shadow 110ms ease, filter 130ms ease;
+    }
+    .sweet-btn:active:not(:disabled) { transform: translateY(3px); }
+    .sweet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-candy-gold {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #3b2300;
+      border: 2px solid #fef9c3;
+      box-shadow: 0 5px 0 #a16207;
+    }
+
+    .btn-candy-pink {
+      background: linear-gradient(180deg, #f9a8d4 0%, #ec4899 100%);
+      color: #ffffff;
+      border: 2px solid #fce7f3;
+      box-shadow: 0 5px 0 #9d174d;
+    }
+
+    .btn-candy-mint {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+      color: #052e16;
+      border: 2px solid #dcfce7;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .btn-candy-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 2px solid #ffe4e6;
+      box-shadow: 0 5px 0 #9f1239;
+    }
+
+    #arena-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 20px;
+      outline: 2px solid rgba(254, 249, 195, 0.5);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    .animate-shake { animation: shake 280ms ease; }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       CHẾ ĐỘ GIÁO VIÊN (TEACHER CONSOLE) - HIỆN KHI CÓ ?teacher=... HOẶC CHỌN GV
+       ===================================================================== -->
+  <div id="view-teacher" class="hidden max-w-[1520px] mx-auto flex flex-col gap-3.5 animate-pop">
+    <!-- THANH ĐIỀU HÀNH PHÒNG SWEET CROSSING -->
+    <div class="sweet-card p-4 sm:p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/15 pb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-300 text-amber-950 font-black text-xs uppercase">👩‍🏫 GIÁO VIÊN SWEET CROSSING</span>
+          <h1 class="text-lg sm:text-xl font-black text-white">Điều Hành Phòng &amp; Theo Dõi Chim Săn Nấm • Toán 6</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="tc-fb-badge" class="px-3 py-1 rounded-full bg-slate-950/85 border border-amber-300/50 text-xs font-extrabold text-amber-200">
+            🔄 Đang kết nối Firebase (gamec6-1ca83)...
+          </span>
+          <span id="tc-room-status-pill" class="px-3 py-1 rounded-full bg-slate-900 border border-emerald-400/50 text-xs font-black text-emerald-300">
+            CHƯA MỞ PHÒNG
+          </span>
+        </div>
+      </div>
+
+      <!-- XÁC THỰC TEACHER TOKEN & KẾT NỐI LẠI PHÒNG -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end bg-slate-950/50 p-3.5 rounded-2xl border border-white/10">
+        <div class="lg:col-span-5">
+          <label class="block text-[11px] font-bold text-amber-200 uppercase mb-1">🔑 Mã bảo mật Teacher Token (tự nhận từ ?teacher=...)</label>
+          <div class="flex gap-2">
+            <input id="tc-token-input" type="password" placeholder="Nhập teacherToken (VD: GV6A2)..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-xs font-bold text-white" />
+            <button type="button" onclick="TeacherMode.applyToken()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-black shrink-0">
+              Xác thực
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-bold text-sky-200 uppercase mb-1">📡 Kết nối lại phòng đang mở trên Firebase</label>
+          <div class="flex gap-2">
+            <input id="tc-reconnect-code" type="text" placeholder="VD: SC4821" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-xs font-black uppercase tracking-widest text-white" />
+            <button type="button" onclick="TeacherMode.reconnectRoom()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black shrink-0">
+              Vào lại phòng
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-bold text-pink-200 uppercase mb-1">🔗 Link game học sinh</label>
+          <input id="tc-student-url-input" type="text" value="" placeholder="Tự lấy URL hiện tại hoặc dán link HS..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-xs font-semibold text-white" />
+        </div>
+      </div>
+
+      <!-- TẠO PHÒNG MỚI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Tên lớp</label>
+          <input id="tc-class-input" type="text" value="Lớp 6A2" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Chủ đề ôn tập</label>
+          <input id="tc-topic-input" type="text" value="Phép tính số nguyên & Quy tắc bỏ ngoặc" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Số nấm trên bãi</label>
+          <select id="tc-mush-count" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white">
+            <option value="6">6 chiếc nấm</option>
+            <option value="8" selected>8 chiếc nấm</option>
+            <option value="12">12 chiếc nấm</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Mã phòng hiện tại</label>
+          <div id="tc-room-code-box" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-amber-400/50 text-center text-base font-black tracking-widest text-amber-300">
+            ------
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <button type="button" onclick="TeacherMode.createRoom()" class="sweet-btn btn-candy-gold w-full py-2.5 px-3 text-xs sm:text-sm">
+            ➕ Tạo Phòng Sweet
+          </button>
+          <button type="button" id="tc-btn-copy-link" onclick="TeacherMode.copyStudentLink()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-[11px] font-extrabold text-sky-200">
+            🔗 Sao chép mã &amp; link gửi HS
+          </button>
+        </div>
+      </div>
+
+      <!-- NÚT ĐIỀU KHIỂN TRẬN ĐẤU & XUẤT BÁO CÁO -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="tc-btn-start" onclick="TeacherMode.setRoomStatus('RACING')" disabled class="sweet-btn btn-candy-mint px-4 py-2 text-xs sm:text-sm">
+            ▶ Bắt đầu trận
+          </button>
+          <button type="button" id="tc-btn-pause" onclick="TeacherMode.setRoomStatus('PAUSED')" disabled class="sweet-btn bg-amber-500/30 border border-amber-400 px-3.5 py-2 text-xs sm:text-sm text-amber-100">
+            ⏸ Tạm dừng
+          </button>
+          <button type="button" id="tc-btn-resume" onclick="TeacherMode.setRoomStatus('RACING')" disabled class="sweet-btn bg-sky-500/30 border border-sky-400 px-3.5 py-2 text-xs sm:text-sm text-sky-100">
+            ⏯ Tiếp tục
+          </button>
+          <button type="button" id="tc-btn-end" onclick="TeacherMode.setRoomStatus('ENDED')" disabled class="sweet-btn btn-candy-rose px-4 py-2 text-xs sm:text-sm">
+            ⏹ Kết thúc trận
+          </button>
+          <button type="button" onclick="TeacherMode.addDemoStudent()" class="px-3 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-xs font-extrabold text-purple-200">
+            + Thêm HS mẫu
+          </button>
+          <button type="button" id="tc-btn-clear" onclick="TeacherMode.clearStudents()" disabled class="px-3 py-2 rounded-xl bg-rose-950/75 hover:bg-rose-900 border border-rose-500/40 text-xs font-extrabold text-rose-200">
+            🗑️ Xóa DS HS
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="TeacherMode.exportExcel()" class="px-3 py-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/60 text-xs font-extrabold text-emerald-200">
+            📥 Xuất Excel
+          </button>
+          <button type="button" onclick="TeacherMode.switchToStudentView()" class="px-3 py-2 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/60 text-xs font-extrabold text-pink-100">
+            🐦 Xem thử giao diện HS
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 THẺ TỔNG QUAN -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="sweet-card p-3.5 text-center">
+        <div class="text-[11px] text-emerald-200/80 uppercase font-bold">Tổng HS trong phòng</div>
+        <div id="tc-stat-total" class="text-2xl font-black text-white mt-0.5">0</div>
+      </div>
+      <div class="sweet-card p-3.5 text-center">
+        <div class="text-[11px] text-amber-200/80 uppercase font-bold">Tổng nấm đã ăn</div>
+        <div id="tc-stat-mush" class="text-2xl font-black text-amber-300 mt-0.5">0 🍄</div>
+      </div>
+      <div class="sweet-card p-3.5 text-center">
+        <div class="text-[11px] text-pink-200/80 uppercase font-bold">Đuôi dài nhất</div>
+        <div id="tc-stat-maxtail" class="text-2xl font-black text-pink-300 mt-0.5">0 nấc</div>
+      </div>
+      <div class="sweet-card p-3.5 text-center">
+        <div class="text-[11px] text-emerald-200/80 uppercase font-bold">Câu trả lời đã ghi</div>
+        <div id="tc-stat-ans" class="text-2xl font-black text-emerald-300 mt-0.5">0</div>
+      </div>
+    </div>
+
+    <!-- BẢNG XẾP HẠNG TRỰC TIẾP & NHẬT KÝ LÀM BÀI -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <div class="lg:col-span-7 sweet-card p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-white/15 pb-2">
+          <span class="text-xs sm:text-sm font-black uppercase text-amber-300">📊 Bảng Theo Dõi Chim Săn Nấm Trực Tiếp</span>
+          <span class="text-[11px] font-bold text-emerald-300">Realtime Firebase</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-white/15 text-[11px] uppercase text-emerald-200">
+                <th class="py-2 px-2">Hạng &amp; Học sinh</th>
+                <th class="py-2 px-2">Đuôi (nấc)</th>
+                <th class="py-2 px-2">Nấm đã ăn</th>
+                <th class="py-2 px-2">Điểm số</th>
+              </tr>
+            </thead>
+            <tbody id="tc-stu-tbody" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 sweet-card p-4 flex flex-col gap-3 max-h-[420px]">
+        <div class="flex items-center justify-between border-b border-white/15 pb-2">
+          <span class="text-xs sm:text-sm font-black uppercase text-amber-300">⚡ Nhật Ký Giải Toán Của Lớp</span>
+          <span class="text-[11px] font-bold text-pink-200">Số nguyên &amp; Bỏ ngoặc</span>
+        </div>
+        <div id="tc-feed-box" class="flex flex-col gap-2 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MÀN HÌNH 1 (HS): VÀO PHÒNG & CHỌN CHIM ĐỒNG HÀNH
+       ===================================================================== -->
+  <div id="view-join" class="max-w-xl mx-auto sweet-card p-5 sm:p-7 flex flex-col gap-5 animate-pop">
+    <div class="flex items-center justify-between gap-2 border-b border-amber-200/25 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1 rounded-full bg-pink-400 text-pink-950 font-black text-xs uppercase">🍄 SWEET CROSSING</span>
+        <span class="text-sm font-black text-amber-200">TOÁN 6 • SỐ NGUYÊN & BỎ NGOẶC</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="TeacherMode.openTeacherConsole()" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/50 text-[11px] font-black text-amber-200">
+          👩‍🏫 Giáo viên
+        </button>
+        <button type="button" id="btn-sound-toggle" onclick="SoundFX.toggle()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-amber-200/40 text-xs font-black text-amber-200">
+          🔊 SFX
+        </button>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <h1 class="text-2xl sm:text-3xl font-black text-white">🐦 Sweet Crossing: Chim Săn Nấm Số Nguyên</h1>
+      <p class="text-xs sm:text-sm text-emerald-100/85 mt-1">
+        Nhiều chiếc nấm xuất hiện trên bãi cỏ ô vuông — <b>chim tự chạy và chạm vào chiếc nấm nào thì câu hỏi số nguyên &amp; bỏ ngoặc của nấm đó sẽ bật lên</b>!
+      </p>
+      <div id="fb-status-badge" class="inline-block mt-2.5 px-3 py-1 rounded-full bg-slate-950/80 border border-amber-300/40 text-[11px] font-extrabold text-amber-200">
+        🔄 Đang kết nối Firebase (gamec6-1ca83)...
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3.5">
+      <div>
+        <label class="block text-xs font-extrabold uppercase text-amber-200 mb-1">1. Mã phòng (nhập mã giáo viên gửi cho lớp)</label>
+        <input id="join-room-input" type="text" maxlength="8" placeholder="VD: SC8920 (hoặc để trống chơi tự do)" class="w-full px-4 py-2.5 rounded-2xl bg-slate-950/85 border-2 border-amber-300/45 text-center text-lg font-black uppercase tracking-widest text-amber-300 focus:outline-none focus:border-amber-300" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold uppercase text-emerald-200 mb-1">2. Họ và tên của em</label>
+        <input id="join-name-input" type="text" maxlength="28" placeholder="Nhập tên (VD: Minh Anh 6A2)..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-950/85 border-2 border-emerald-300/45 text-base font-extrabold text-white focus:outline-none focus:border-emerald-300" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold uppercase text-pink-200 mb-1.5">3. Chọn chú chim đồng hành</label>
+        <div id="bird-picker" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <button type="button" id="btn-start-play" onclick="GameApp.startSession()" class="sweet-btn btn-candy-gold w-full py-3.5 text-base sm:text-lg mt-1">
+        🚀 BẮT ĐẦU SĂN NẤM SWEET CROSSING
+      </button>
+      <div id="join-error" class="hidden text-center text-xs font-extrabold text-rose-200 bg-rose-950/80 border border-rose-400/50 rounded-xl p-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MÀN HÌNH 2 (HS): BÃI NẤM 2.5D + CHIM TỰ CHẠY + CÂU HỎI KHI CHẠM NẤM
+       ===================================================================== -->
+  <div id="view-game" class="hidden max-w-[1480px] mx-auto flex flex-col gap-3">
+    <div class="sweet-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div id="hud-bird" class="w-11 h-11 rounded-2xl bg-amber-300/20 border-2 border-amber-300 flex items-center justify-center text-2xl">🐧</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hud-name" class="font-black text-sm sm:text-base text-white">Học sinh</span>
+            <span id="hud-room" class="px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-amber-300/40 text-[11px] font-black text-amber-300">TỰ DO</span>
+            <span id="hud-room-state" class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-[10px] font-black text-emerald-200">ĐANG CHƠI</span>
+          </div>
+          <div class="text-[11px] text-emerald-200/85 font-bold">Chạm nấm nào mở câu hỏi nấm đó • Đúng tăng đuôi, Sai rụng 1 nấc đuôi!</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-amber-300/40 text-center">
+          <div class="text-[10px] font-bold text-amber-200 uppercase">Độ Dài Đuôi</div>
+          <div id="hud-length" class="text-base sm:text-lg font-black text-amber-300">12 nấc</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-pink-300/40 text-center">
+          <div class="text-[10px] font-bold text-pink-200 uppercase">Nấm Đã Ăn</div>
+          <div id="hud-prey" class="text-base sm:text-lg font-black text-pink-300">0 🍄</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-emerald-300/40 text-center">
+          <div class="text-[10px] font-bold text-emerald-200 uppercase">Điểm Số</div>
+          <div id="hud-points" class="text-base sm:text-lg font-black text-emerald-300">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-auto-roam" onclick="GameApp.toggleAutoRoam()" class="px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-300 text-xs font-black text-emerald-200">
+          🐦 Tự chạy: BẬT
+        </button>
+        <button type="button" onclick="GameApp.respawnMushrooms()" class="px-3 py-2 rounded-xl bg-slate-950/80 border border-amber-200/40 text-xs font-black text-amber-200">
+          🍄 Thêm nấm
+        </button>
+        <button type="button" id="btn-hud-sound" onclick="SoundFX.toggle()" class="px-3 py-2 rounded-xl bg-slate-950/80 border border-amber-200/40 text-xs font-black text-amber-200">
+          🔊 SFX
+        </button>
+        <button type="button" onclick="GameApp.finishAndShowSummary()" class="sweet-btn btn-candy-pink px-3.5 py-2 text-xs sm:text-sm">
+          🏁 Tổng kết
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+      <div class="lg:col-span-7 sweet-card p-3 sm:p-4 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs sm:text-sm font-black uppercase text-amber-300">🍄 Bãi Nấm Sweet Crossing • Chạm Chiếc Nấm Nào Mở Câu Hỏi Đó</span>
+          <span id="hud-growth-tag" class="px-2.5 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/45 text-[11px] font-black text-amber-200">Đuôi: 12 nấc</span>
+        </div>
+
+        <div class="w-full h-[420px] sm:h-[490px] relative overflow-hidden rounded-2xl">
+          <canvas id="arena-canvas"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-1">
+          <div id="candy-count-info" class="font-extrabold text-amber-200">🍄 Đang có 8 chiếc nấm trên bản đồ — Chim chạm nấm nào mở câu hỏi nấm đó!</div>
+          <div id="sync-status-text" class="font-bold text-emerald-200">Sẵn sàng đồng bộ Firebase</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <div id="idle-roam-card" class="sweet-card p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-3 min-h-[290px]">
+          <div class="text-4xl animate-bounce">🐦🍄</div>
+          <div id="idle-roam-title" class="text-lg sm:text-xl font-black text-amber-300">Chú chim đang tự chạy trên bãi cỏ...</div>
+          <p class="text-xs sm:text-sm text-emerald-100/85 max-w-md">
+            Khi chim <b>chạm vào chiếc nấm nào</b>, câu hỏi <b>Phép tính số nguyên &amp; Quy tắc bỏ ngoặc</b> của nấm đó sẽ bật lên. Trả lời đúng nối thêm nấc đuôi; trả lời sai sẽ <b>rụng mất 1 nấc đuôi</b> (và không hiện đáp án)!
+          </p>
+          <button type="button" onclick="GameApp.steerToNearestMushroom()" class="sweet-btn btn-candy-gold px-4 py-2 text-xs sm:text-sm mt-1">
+            ⚡ Lao nhanh tới chiếc nấm gần nhất
+          </button>
+        </div>
+
+        <div id="question-box" class="hidden sweet-card p-4 sm:p-6 flex flex-col gap-4 animate-pop border-2 border-amber-300">
+          <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span id="q-mush-icon" class="text-2xl">🍄</span>
+              <span id="q-badge" class="px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-black">ĐÃ CHẠM NẤM</span>
+            </div>
+            <span id="q-topic" class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-300/40 text-xs font-extrabold text-pink-200">Quy tắc bỏ ngoặc</span>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-emerald-200/80 uppercase mb-1">Câu hỏi từ chiếc nấm vừa chạm:</div>
+            <div id="q-prompt" class="text-xl sm:text-2xl font-black text-white leading-snug bg-slate-950/65 p-4 rounded-2xl border border-amber-200/25">
+              Đang tải câu hỏi...
+            </div>
+          </div>
+
+          <form onsubmit="GameApp.submitTypedAnswer(event)" class="flex flex-col gap-3">
+            <label for="answer-input" class="text-xs font-extrabold uppercase text-amber-200">
+              Nhập đáp án số nguyên của em (VD: -12 hoặc 18):
+            </label>
+            <div class="flex gap-2">
+              <input id="answer-input" type="text" autocomplete="off" placeholder="Nhập đáp án..."
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950 border-2 border-amber-300/60 text-lg sm:text-xl font-black text-amber-300 focus:outline-none focus:border-pink-400" />
+              <button type="submit" id="btn-submit-ans" class="sweet-btn btn-candy-mint px-5 py-3 text-sm sm:text-base shrink-0">
+                Ăn Nấm! 🍄
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-emerald-100/80">
+              <span>Đúng → Thêm nấc đuôi &amp; +25đ • Sai → Mất 1 nấc đuôi</span>
+              <button type="button" onclick="GameApp.releaseMushroomAndContinue()" class="underline font-bold text-amber-200 hover:text-white">
+                Nhả nấm &amp; chạy tiếp
+              </button>
+            </div>
+          </form>
+
+          <div id="q-feedback" class="hidden p-3.5 rounded-2xl border text-xs sm:text-sm font-extrabold"></div>
+        </div>
+
+        <div class="sweet-card p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+            <span class="text-xs font-black uppercase text-amber-300">🏆 Bảng Xếp Hạng Trong Phòng</span>
+            <span id="lb-total" class="text-[11px] font-bold text-emerald-200">1 người chơi</span>
+          </div>
+          <div id="leaderboard-box" class="flex flex-col gap-1.5 max-h-[175px] overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MÀN HÌNH 3 (HS): TỔNG KẾT
+       ===================================================================== -->
+  <div id="view-summary" class="hidden max-w-2xl mx-auto sweet-card p-6 sm:p-8 text-center flex flex-col gap-5 animate-pop">
+    <div class="text-6xl">🐦🍄👑</div>
+    <div>
+      <h2 class="text-2xl sm:text-3xl font-black text-amber-300">TỔNG KẾT SWEET CROSSING</h2>
+      <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 font-bold">Hoàn thành phiên ôn tập phép tính số nguyên &amp; quy tắc bỏ ngoặc!</p>
+    </div>
+
+    <div id="sum-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+    <div class="bg-slate-950/75 rounded-2xl p-4 border border-amber-300/30 text-left">
+      <div class="text-xs font-black uppercase text-amber-300 mb-2">🥇 Bảng Xếp Hạng Trong Phòng</div>
+      <div id="sum-leaderboard" class="flex flex-col gap-2 text-sm"></div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-3">
+      <button type="button" onclick="GameApp.playAgain()" class="sweet-btn btn-candy-gold px-5 py-2.5 text-sm">
+        🔄 Chơi tiếp
+      </button>
+      <button type="button" onclick="location.reload()" class="sweet-btn btn-candy-mint px-5 py-2.5 text-sm">
+        🏠 Đổi tên / Mã phòng
+      </button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* ===================================================================
+     * 1. ÂM THANH PHẢN HỒI
+     * =================================================================== */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, delay, dur, type = 'triangle', vol = 0.15) {
+        try {
+          const c = getCtx();
+          if (!c || !enabled) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(0.001, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + dur + 0.03);
+        } catch (e) {}
+      }
+
+      return {
+        toggle: () => {
+          enabled = !enabled;
+          const label = enabled ? '🔊 SFX' : '🔇 Tắt';
+          const b1 = document.getElementById('btn-sound-toggle');
+          const b2 = document.getElementById('btn-hud-sound');
+          if (b1) b1.textContent = label;
+          if (b2) b2.textContent = label;
+          if (enabled) tone(659.25, 0, 0.12, 'sine', 0.12);
+        },
+        touchMushroom: () => {
+          tone(587.33, 0, 0.10, 'sine', 0.15);
+          tone(880.00, 0.08, 0.14, 'triangle', 0.15);
+        },
+        eatSuccess: () => {
+          [523.25, 659.25, 783.99, 1046.50].forEach((hz, i) => tone(hz, i * 0.07, 0.18, 'triangle', 0.17));
+        },
+        wrong: () => {
+          tone(250, 0, 0.14, 'sawtooth', 0.12);
+          tone(185, 0.12, 0.22, 'sawtooth', 0.12);
+        },
+        finish: () => {
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((hz, i) => tone(hz, i * 0.1, 0.25, 'triangle', 0.18));
+        }
+      };
+    })();
+
+    /* ===================================================================
+     * 2. NGÂN HÀNG CÂU HỎI: PHÉP TÍNH SỐ NGUYÊN & QUY TẮC BỎ NGOẶC
+     * =================================================================== */
+    const MathBank = (() => {
+      const BANK = [
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc và tính: −(15 − 8) + 4 = ?', ans: -3 },
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Tính nhanh: (24 − 17) − (24 + 3) = ?', ans: -20 },
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc và tính: 18 − (6 − 11 + 5) = ?', ans: 18 },
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Tính: −(−12 + 7) − (9 − 4) = ?', ans: 0 },
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc rồi tính: (35 − 14) − (15 − 14) = ?', ans: 20 },
+        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−8) + 15 − (−3) = ?', ans: 10 },
+        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−4) × 6 + 18 : (−3) = ?', ans: -30 },
+        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−5) × (−7) − 12 = ?', ans: 23 },
+        { topic: 'Phép tính số nguyên', prompt: 'Tính: 25 − (−3) × (−4) = ?', ans: 13 },
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Tính: −(10 + 5 − 2) + (13 − 6) = ?', ans: -6 },
+        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−48) : 8 + (−9) × (−2) = ?', ans: 12 },
+        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc và tính: 30 − [12 − (−5 + 2)] = ?', ans: 15 }
+      ];
+
+      let counter = 0;
+
+      function randomQuestion() {
+        counter++;
+        if (counter <= BANK.length) {
+          return BANK[(counter - 1) % BANK.length];
+        }
+        const a = Math.floor(Math.random() * 14) + 3;
+        const b = Math.floor(Math.random() * 11) + 2;
+        const c = Math.floor(Math.random() * 9) + 1;
+        if (counter % 2 === 0) {
+          return {
+            topic: 'Quy tắc bỏ ngoặc',
+            prompt: `Bỏ ngoặc và tính: −(${a} − ${b}) + ${c} = ?`,
+            ans: -(a - b) + c
+          };
+        }
+        return {
+          topic: 'Phép tính số nguyên',
+          prompt: `Tính: (−${a}) + ${b + c} − (−${c}) = ?`,
+          ans: (-a) + (b + c) + c
+        };
+      }
+
+      return { randomQuestion };
+    })();
+
+    /* ===================================================================
+     * 3. ĐỒ HỌA CHIM & CÁC CHIẾC NẤM
+     * =================================================================== */
+    const MUSHROOM_PALETTES = [
+      { cap: '#ef4444', capSpot: '#fca5a5', stem: '#fde68a', label: '🍄' },
+      { cap: '#7c3aed', capSpot: '#c4b5fd', stem: '#f3e8ff', label: '🪻' },
+      { cap: '#ea580c', capSpot: '#fde047', stem: '#ffedd5', label: '🍂' },
+      { cap: '#3b4cca', capSpot: '#93c5fd', stem: '#fef3c7', label: '🔵' },
+      { cap: '#78350f', capSpot: '#d97706', stem: '#fde68a', label: '🌰' }
+    ];
+
+    const BIRDS = [
+      { emoji: '🐧', label: 'Chim Cánh Cụt', headColor: '#6b4c7a', bellyColor: '#fffbeb', beakColor: '#f59e0b' },
+      { emoji: '🐤', label: 'Chim Vàng', headColor: '#eab308', bellyColor: '#fef9c3', beakColor: '#f97316' },
+      { emoji: '🐦', label: 'Chim Xanh', headColor: '#0284c7', bellyColor: '#e0f2fe', beakColor: '#f59e0b' },
+      { emoji: '🦉', label: 'Cú Mèo', headColor: '#78350f', bellyColor: '#fef3c7', beakColor: '#fbbf24' },
+      { emoji: '🕊️', label: 'Bồ Câu', headColor: '#64748b', bellyColor: '#ffffff', beakColor: '#f59e0b' }
+    ];
+
+    const State = {
+      room: null,
+      roomCode: '',
+      playerName: '',
+      bird: BIRDS[0],
+      myId: 'LOCAL_PLAYER',
+      players: {},
+      answers: [],
+      mushrooms: [],
+      mushroomCountSetting: 8,
+      touchedMushroom: null,
+      autoRoam: true,
+      score: 0,
+      mushroomsEaten: 0,
+      questionsSolved: 0,
+      tailLength: 12,
+      tailSegments: [],
+      particles: []
+    };
+
+    const MushroomArena = (() => {
+      const canvas = document.getElementById('arena-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let head = { x: 260, y: 210 };
+      let angle = -0.35;
+      let targetMushId = null;
+      let rafId = null;
+
+      function initBirdTail(W, H) {
+        head = { x: W * 0.45, y: H * 0.42 };
+        angle = -0.45;
+        State.tailSegments = [];
+        for (let i = 0; i < State.tailLength; i++) {
+          State.tailSegments.push({ x: head.x - i * 13, y: head.y + i * 4 });
+        }
+      }
+
+      function spawnMushrooms(W, H, count = State.mushroomCountSetting) {
+        State.mushrooms = [];
+        for (let i = 0; i < count; i++) {
+          const pal = MUSHROOM_PALETTES[i % MUSHROOM_PALETTES.length];
+          State.mushrooms.push({
+            id: `MUSH_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+            x: W * (0.14 + Math.random() * 0.72),
+            y: H * (0.16 + Math.random() * 0.68),
+            r: 20,
+            pal,
+            q: MathBank.randomQuestion(),
+            bobPhase: Math.random() * Math.PI * 2
+          });
+        }
+        updateMushroomInfoText();
+      }
+
+      function ensureOneNewMushroom(W, H) {
+        const pal = MUSHROOM_PALETTES[Math.floor(Math.random() * MUSHROOM_PALETTES.length)];
+        State.mushrooms.push({
+          id: `MUSH_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          x: W * (0.14 + Math.random() * 0.72),
+          y: H * (0.16 + Math.random() * 0.68),
+          r: 20,
+          pal,
+          q: MathBank.randomQuestion(),
+          bobPhase: Math.random() * Math.PI * 2
+        });
+        updateMushroomInfoText();
+      }
+
+      function updateMushroomInfoText() {
+        const el = document.getElementById('candy-count-info');
+        if (el) {
+          el.textContent = `🍄 Đang có ${State.mushrooms.length} chiếc nấm trên bản đồ — Chim chạm nấm nào mở câu hỏi nấm đó!`;
+        }
+      }
+
+      function spawnParticles(x, y, color, count = 24) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count;
+          const spd = 2 + Math.random() * 4;
+          State.particles.push({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 1.5,
+            r: 4 + Math.random() * 3.5,
+            color,
+            life: 1
+          });
+        }
+      }
+
+      function steerToNearest() {
+        if (!State.mushrooms.length) return;
+        let best = State.mushrooms[0];
+        let bestDist = Infinity;
+        State.mushrooms.forEach((m) => {
+          const d = Math.hypot(m.x - head.x, m.y - head.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = m;
+          }
+        });
+        targetMushId = best.id;
+      }
+
+      function drawCheckerLawn(ctx, W, H) {
+        const tile = 36;
+        for (let gx = 0; gx < Math.ceil(W / tile); gx++) {
+          for (let gy = 0; gy < Math.ceil(H / tile); gy++) {
+            ctx.fillStyle = (gx + gy) % 2 === 0 ? '#97c95c' : '#89bd4f';
+            ctx.fillRect(gx * tile, gy * tile, tile + 0.5, tile + 0.5);
+          }
+        }
+      }
+
+      function drawMushroomIcon(ctx, m, now) {
+        const yOff = Math.sin(now * 0.004 + m.bobPhase) * 3.5;
+        const x = m.x;
+        const y = m.y + yOff;
+        const isTouched = State.touchedMushroom?.id === m.id;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(20, 48, 24, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(x + 2, y + 18, 17, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isTouched) {
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(x, y, 27, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = m.pal.stem;
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(x - 9, y + 1, 18, 15, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = m.pal.cap;
+        ctx.beginPath();
+        ctx.ellipse(x, y - 2, 20, 13, 0, Math.PI, Math.PI * 2);
+        ctx.quadraticCurveTo(x + 21, y + 4, x, y + 4);
+        ctx.quadraticCurveTo(x - 21, y + 4, x - 20, y - 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = m.pal.capSpot;
+        ctx.beginPath();
+        ctx.arc(x - 8, y - 6, 3.2, 0, Math.PI * 2);
+        ctx.arc(x + 7, y - 5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#3b2314';
+        ctx.beginPath();
+        ctx.arc(x - 3.5, y + 8, 1.5, 0, Math.PI * 2);
+        ctx.arc(x + 3.5, y + 8, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBirdAndTail(ctx, W, H, now) {
+        const roomPaused = State.room?.status === 'PAUSED' || State.room?.status === 'ENDED';
+        if (State.autoRoam && !roomPaused && !State.touchedMushroom && State.mushrooms.length > 0) {
+          let target = State.mushrooms.find((m) => m.id === targetMushId);
+          if (!target) {
+            steerToNearest();
+            target = State.mushrooms[0];
+          }
+          if (target) {
+            const desiredAngle = Math.atan2(target.y - head.y, target.x - head.x);
+            let diff = desiredAngle - angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            angle += diff * 0.08;
+          }
+
+          const speed = 2.15;
+          head.x += Math.cos(angle) * speed;
+          head.y += Math.sin(angle) * speed;
+
+          if (head.x < 38) { head.x = 38; angle = 0.25; }
+          if (head.x > W - 38) { head.x = W - 38; angle = Math.PI - 0.25; }
+          if (head.y < 38) { head.y = 38; angle = 0.55; }
+          if (head.y > H - 38) { head.y = H - 38; angle = -0.55; }
+
+          const segRadius = Math.min(25, 12 + State.mushroomsEaten * 0.85);
+          const spacing = segRadius * 0.88;
+
+          if (!State.tailSegments.length) {
+            for (let i = 0; i < State.tailLength; i++) {
+              State.tailSegments.push({ x: head.x - i * spacing, y: head.y });
+            }
+          } else {
+            State.tailSegments = State.tailSegments.slice(0, State.tailLength);
+            State.tailSegments[0] = { x: head.x, y: head.y };
+            for (let i = 1; i < State.tailLength; i++) {
+              const prev = State.tailSegments[i - 1];
+              const cur = State.tailSegments[i] || { x: prev.x - spacing, y: prev.y };
+              const dx = prev.x - cur.x;
+              const dy = prev.y - cur.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              State.tailSegments[i] = {
+                x: prev.x - (dx / dist) * spacing,
+                y: prev.y - (dy / dist) * spacing
+              };
+            }
+          }
+
+          const hitRadius = segRadius + 16;
+          for (const m of State.mushrooms) {
+            if (Math.hypot(head.x - m.x, head.y - m.y) <= hitRadius) {
+              GameApp.onBirdTouchMushroom(m);
+              break;
+            }
+          }
+        }
+
+        const segRadius = Math.min(25, 12 + State.mushroomsEaten * 0.85);
+        const visibleCount = Math.min(State.tailSegments.length, State.tailLength);
+
+        for (let i = visibleCount - 1; i >= 1; i--) {
+          const s = State.tailSegments[i];
+          const r = Math.max(8, segRadius * (1 - i * 0.015));
+          ctx.save();
+          ctx.fillStyle = 'rgba(20, 48, 24, 0.22)';
+          ctx.beginPath();
+          ctx.arc(s.x + 2, s.y + 5, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = i % 2 === 0 ? '#fefce8' : '#f5f5dc';
+          ctx.strokeStyle = '#d9f99d';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const birdR = segRadius + 8;
+        const wingFlap = Math.sin(now * 0.012) * 5;
+        ctx.save();
+        ctx.translate(head.x, head.y);
+
+        ctx.fillStyle = 'rgba(20, 48, 24, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(2, birdR + 4, birdR * 0.95, birdR * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = State.bird.headColor;
+        ctx.beginPath();
+        ctx.ellipse(-birdR * 0.9, wingFlap * 0.5, birdR * 0.45, birdR * 0.28, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(birdR * 0.9, -wingFlap * 0.5, birdR * 0.45, birdR * 0.28, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = State.bird.headColor;
+        ctx.strokeStyle = '#fffbeb';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, birdR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = State.bird.bellyColor;
+        ctx.beginPath();
+        ctx.ellipse(0, birdR * 0.32, birdR * 0.72, birdR * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-birdR * 0.32, -birdR * 0.14, 2.6, 0, Math.PI * 2);
+        ctx.arc(birdR * 0.32, -birdR * 0.14, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = State.bird.beakColor;
+        ctx.beginPath();
+        ctx.arc(0, birdR * 0.08, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMinimap(ctx, W, H) {
+        const mw = 96;
+        const mh = 76;
+        const mx = W - mw - 12;
+        const my = 12;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(20, 56, 36, 0.55)';
+        ctx.strokeStyle = 'rgba(254, 249, 195, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        State.mushrooms.forEach((m) => {
+          ctx.fillStyle = m.pal.cap;
+          ctx.beginPath();
+          ctx.arc(mx + (m.x / W) * mw, my + (m.y / H) * mh, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(mx + (head.x / W) * mw, my + (head.y / H) * mh, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function tick(now) {
+        if (canvas && ctx && canvas.offsetParent !== null) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 40 && rect.height > 40) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+              canvas.width = Math.floor(rect.width * dpr);
+              canvas.height = Math.floor(rect.height * dpr);
+              if (!State.tailSegments.length) initBirdTail(rect.width, rect.height);
+              if (!State.mushrooms.length) spawnMushrooms(rect.width, rect.height, State.mushroomCountSetting);
+            }
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const W = rect.width;
+            const H = rect.height;
+
+            drawCheckerLawn(ctx, W, H);
+            State.mushrooms.forEach((m) => drawMushroomIcon(ctx, m, now));
+            drawBirdAndTail(ctx, W, H, now);
+            drawMinimap(ctx, W, H);
+
+            State.particles = State.particles.filter((p) => {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.12;
+              p.life -= 0.025;
+              if (p.life <= 0) return false;
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+              return true;
+            });
+            ctx.globalAlpha = 1;
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (canvas) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 40 && rect.height > 40) {
+            if (!State.tailSegments.length) initBirdTail(rect.width, rect.height);
+            if (!State.mushrooms.length) spawnMushrooms(rect.width, rect.height, State.mushroomCountSetting);
+          }
+        }
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      function respawnAll(customCount) {
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        spawnMushrooms(rect.width, rect.height, customCount || State.mushroomCountSetting);
+        steerToNearest();
+      }
+
+      function consumeMushroomAndSpawnNew(mushId, color) {
+        const idx = State.mushrooms.findIndex((m) => m.id === mushId);
+        if (idx >= 0) {
+          const eaten = State.mushrooms[idx];
+          spawnParticles(eaten.x, eaten.y, color || '#fde047', 26);
+          State.mushrooms.splice(idx, 1);
+        }
+        if (canvas) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          ensureOneNewMushroom(rect.width, rect.height);
+        }
+        steerToNearest();
+      }
+
+      return { start, respawnAll, steerToNearest, consumeMushroomAndSpawnNew };
+    })();
+
+    /* ===================================================================
+     * 4. CHẾ ĐỘ GIÁO VIÊN (TEACHER MODE) KẾT NỐI FIREBASE gamec6-1ca83
+     * =================================================================== */
+    const TeacherMode = (() => {
+      let currentCode = '';
+
+      function enableRoomButtons() {
+        ['tc-btn-start', 'tc-btn-pause', 'tc-btn-resume', 'tc-btn-end', 'tc-btn-clear'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = false;
+        });
+      }
+
+      function openTeacherConsole() {
+        document.getElementById('view-join')?.classList.add('hidden');
+        document.getElementById('view-game')?.classList.add('hidden');
+        document.getElementById('view-summary')?.classList.add('hidden');
+        document.getElementById('view-teacher')?.classList.remove('hidden');
+        renderDashboard();
+      }
+
+      function switchToStudentView() {
+        document.getElementById('view-teacher')?.classList.add('hidden');
+        document.getElementById('view-join')?.classList.remove('hidden');
+      }
+
+      async function applyToken() {
+        const tok = (document.getElementById('tc-token-input')?.value || '').trim();
+        if (!tok) { alert('Vui lòng nhập Teacher Token!'); return; }
+        sessionStorage.setItem('sc_teacher_token', tok);
+        if (window.FirebaseBridge) {
+          try {
+            await window.FirebaseBridge.setTeacherToken(tok);
+            alert('✅ Đã xác thực quyền Giáo viên với Firebase!');
+          } catch (e) {
+            alert('❌ Xác thực thất bại: ' + (e?.message || e));
+          }
+        }
+      }
+
+      async function createRoom() {
+        if (window.FirebaseBridge && !window.FirebaseBridge.isTeacher) {
+          alert('Hãy nhập Teacher Token hoặc mở URL có tham số ?teacher=MÃ_GV trước khi tạo phòng.');
+          document.getElementById('tc-token-input')?.focus();
+          return;
+        }
+        const code = 'SC' + Math.floor(1000 + Math.random() * 9000);
+        const className = (document.getElementById('tc-class-input')?.value || 'Lớp 6A2').trim();
+        const gameTitle = (document.getElementById('tc-topic-input')?.value || 'Phép tính số nguyên & Quy tắc bỏ ngoặc').trim();
+        const mushCount = parseInt(document.getElementById('tc-mush-count')?.value || '8', 10) || 8;
+
+        const roomObj = {
+          room_id: code,
+          game_mode: 'SWEET_CROSSING',
+          class_name: className,
+          game_title: gameTitle,
+          mushroom_count: mushCount,
+          status: 'WAITING',
+          created_at: Date.now()
+        };
+
+        currentCode = code;
+        State.room = roomObj;
+        State.roomCode = code;
+        State.students = {};
+        State.answers = [];
+
+        document.getElementById('tc-room-code-box').textContent = code;
+        document.getElementById('tc-reconnect-code').value = code;
+        sessionStorage.setItem('sc_last_room', code);
+
+        if (window.FirebaseBridge) {
+          try {
+            await window.FirebaseBridge.createRoom(roomObj);
+            window.FirebaseBridge.watchRoomFull(code, onRoomRealtime);
+          } catch (e) {
+            alert('❌ Không tạo được phòng trên Firebase: ' + (e?.code || e?.message || e));
+            return;
+          }
+        }
+
+        enableRoomButtons();
+        renderDashboard();
+      }
+
+      async function reconnectRoom() {
+        const code = (document.getElementById('tc-reconnect-code')?.value || '').trim().toUpperCase();
+        if (!code) { alert('Nhập mã phòng cần kết nối lại (VD: SC1234)'); return; }
+        if (!window.FirebaseBridge) return;
+        const snap = await window.FirebaseBridge.loadRoomFull(code);
+        if (!snap || !snap.meta) {
+          alert(`❌ Không tìm thấy phòng ${code} trên Firebase.`);
+          return;
+        }
+        currentCode = code;
+        State.room = snap.meta;
+        State.roomCode = code;
+        State.players = snap.students || {};
+        State.answers = snap.answers || [];
+        document.getElementById('tc-room-code-box').textContent = code;
+        sessionStorage.setItem('sc_last_room', code);
+        window.FirebaseBridge.watchRoomFull(code, onRoomRealtime);
+        enableRoomButtons();
+        renderDashboard();
+      }
+
+      function onRoomRealtime(data) {
+        if (!data) return;
+        if (data.meta) State.room = { ...(State.room || {}), ...data.meta };
+        if (data.students) State.players = data.students;
+        if (data.answers) State.answers = data.answers;
+
+        // Cập nhật trạng thái trận đấu cho màn hình học sinh nếu đang mở
+        const statePill = document.getElementById('hud-room-state');
+        if (statePill && State.room?.status) {
+          statePill.textContent = State.room.status;
+        }
+        renderDashboard();
+      }
+
+      async function setRoomStatus(status) {
+        if (!currentCode || !State.room) return;
+        State.room.status = status;
+        if (window.FirebaseBridge) {
+          await window.FirebaseBridge.updateRoomMeta(currentCode, State.room);
+        }
+        renderDashboard();
+      }
+
+      async function addDemoStudent() {
+        if (!currentCode) { alert('Hãy bấm "Tạo Phòng Sweet" trước!'); return; }
+        const idx = Object.keys(State.players).length + 1;
+        const id = `STU_DEMO_${idx}`;
+        const names = ['Minh Anh', 'Hoàng Nam', 'Bảo Ngọc', 'Gia Huy', 'Khánh Linh'];
+        const birds = ['🐧', '🐤', '🐦', '🦉', '🕊️'];
+        const rec = {
+          student_id: id,
+          student_name: names[(idx - 1) % names.length] + ` ${idx}`,
+          avatar: birds[(idx - 1) % birds.length],
+          points: idx * 25,
+          snake_length: 12 + idx * 2,
+          prey_eaten: idx,
+          updated_at: Date.now()
+        };
+        State.players[id] = rec;
+        if (window.FirebaseBridge) {
+          await window.FirebaseBridge.saveProgress(currentCode, rec);
+        }
+        renderDashboard();
+      }
+
+      async function clearStudents() {
+        if (!currentCode) return;
+        if (!confirm('Xóa toàn bộ danh sách học sinh & lịch sử câu trả lời của phòng này?')) return;
+        State.players = {};
+        State.answers = [];
+        if (window.FirebaseBridge) {
+          await window.FirebaseBridge.clearRoomData(currentCode);
+        }
+        renderDashboard();
+      }
+
+      function copyStudentLink() {
+        const custom = (document.getElementById('tc-student-url-input')?.value || '').trim();
+        const base = custom || (location.origin + location.pathname);
+        const u = new URL(base);
+        u.searchParams.delete('teacher');
+        if (currentCode) u.searchParams.set('room', currentCode);
+        const share = currentCode
+          ? `Mã phòng Sweet Crossing: ${currentCode} | Link học sinh: ${u.toString()}`
+          : u.toString();
+        navigator.clipboard?.writeText(share).catch(() => {});
+        const btn = document.getElementById('tc-btn-copy-link');
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✅ Đã sao chép mã & link!';
+          setTimeout(() => { btn.textContent = old; }, 2000);
+        }
+      }
+
+      function renderDashboard() {
+        const pill = document.getElementById('tc-room-status-pill');
+        if (pill) {
+          pill.textContent = currentCode ? `PHÒNG ${currentCode} • ${State.room?.status || 'WAITING'}` : 'CHƯA MỞ PHÒNG';
+        }
+
+        const list = Object.values(State.players || {}).sort((a, b) => (b.points || 0) - (a.points || 0));
+        const totalMush = list.reduce((acc, s) => acc + (s.prey_eaten || 0), 0);
+        const maxTail = list.reduce((m, s) => Math.max(m, s.snake_length || 0), 0);
+
+        document.getElementById('tc-stat-total').textContent = list.length;
+        document.getElementById('tc-stat-mush').textContent = `${totalMush} 🍄`;
+        document.getElementById('tc-stat-maxtail').textContent = `${maxTail} nấc`;
+        document.getElementById('tc-stat-ans').textContent = (State.answers || []).length;
+
+        const tbody = document.getElementById('tc-stu-tbody');
+        const medals = ['🥇', '🥈', '🥉'];
+        if (tbody) {
+          tbody.innerHTML = list.length
+            ? list.map((p, i) => `
+                <tr>
+                  <td class="py-2 px-2 font-extrabold text-white">${medals[i] || `#${i + 1}`} ${p.avatar || '🐧'} ${p.student_name}</td>
+                  <td class="py-2 px-2 font-bold text-amber-300">${p.snake_length || 12} nấc</td>
+                  <td class="py-2 px-2 font-bold text-pink-300">${p.prey_eaten || 0} 🍄</td>
+                  <td class="py-2 px-2 font-black text-emerald-300">${p.points || 0}đ</td>
+                </tr>
+              `).join('')
+            : `<tr><td colspan="4" class="py-4 text-center text-slate-400 italic">Chưa có học sinh tham gia phòng.</td></tr>`;
+        }
+
+        const feed = document.getElementById('tc-feed-box');
+        if (feed) {
+          const logs = [...(State.answers || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0)).slice(0, 20);
+          feed.innerHTML = logs.length
+            ? logs.map((a) => `
+                <div class="p-2.5 rounded-xl bg-slate-950/75 border border-white/10 font-semibold text-slate-200">
+                  ✅ <b>${a.student_name}</b> giải đúng (${a.chapterLabel}): <span class="text-amber-300">${a.question_text}</span> → <b>${a.selected_answer}</b> (+${a.academic_score}đ)
+                </div>
+              `).join('')
+            : `<div class="text-slate-400 italic text-center py-6">Chưa có lượt giải nấm nào...</div>`;
+        }
+      }
+
+      function exportExcel() {
+        if (!window.XLSX) return;
+        const list = Object.values(State.players || {}).map((p, idx) => ({
+          'STT': idx + 1,
+          'Họ tên': p.student_name,
+          'Độ dài đuôi (nấc)': p.snake_length || 12,
+          'Nấm đã ăn': p.prey_eaten || 0,
+          'Điểm số': p.points || 0
+        }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.length ? list : [{ 'Thông báo': 'Chưa có dữ liệu' }]), 'SWEET CROSSING');
+        XLSX.writeFile(wb, `SweetCrossing_${currentCode || 'ROOM'}.xlsx`);
+      }
+
+      return {
+        openTeacherConsole,
+        switchToStudentView,
+        applyToken,
+        createRoom,
+        reconnectRoom,
+        setRoomStatus,
+        addDemoStudent,
+        clearStudents,
+        copyStudentLink,
+        renderDashboard,
+        exportExcel
+      };
+    })();
+
+    /* ===================================================================
+     * 5. ĐIỀU KHIỂN CHẾ ĐỘ HỌC SINH (GAME APP)
+     * =================================================================== */
+    const GameApp = (() => {
+      function renderBirdPicker() {
+        const el = document.getElementById('bird-picker');
+        if (!el) return;
+        el.innerHTML = BIRDS.map((b) => `
+          <button type="button" onclick="GameApp.selectBird('${b.emoji}')"
+            class="p-2 rounded-2xl border-2 ${b.emoji === State.bird.emoji ? 'bg-amber-300/25 border-amber-300 scale-105' : 'bg-slate-950/70 border-white/15'} flex flex-col items-center gap-0.5 transition">
+            <span class="text-2xl">${b.emoji}</span>
+            <span class="text-[10px] font-extrabold text-white">${b.label}</span>
+          </button>
+        `).join('');
+      }
+
+      function selectBird(emoji) {
+        State.bird = BIRDS.find((b) => b.emoji === emoji) || BIRDS[0];
+        renderBirdPicker();
+      }
+
+      function parseInteger(raw) {
+        const cleaned = raw.trim().replace(/−/g, '-').replace(/\s+/g, '');
+        if (!/^[+-]?\d+$/.test(cleaned)) return null;
+        return parseInt(cleaned, 10);
+      }
+
+      function toggleAutoRoam() {
+        State.autoRoam = !State.autoRoam;
+        const btn = document.getElementById('btn-auto-roam');
+        if (btn) btn.textContent = State.autoRoam ? '🐦 Tự chạy: BẬT' : '⏸ Tự chạy: TẮT';
+      }
+
+      function respawnMushrooms() {
+        MushroomArena.respawnAll(State.mushroomCountSetting);
+        SoundFX.touchMushroom();
+      }
+
+      function steerToNearestMushroom() {
+        State.autoRoam = true;
+        State.touchedMushroom = null;
+        document.getElementById('question-box').classList.add('hidden');
+        document.getElementById('idle-roam-card').classList.remove('hidden');
+        MushroomArena.steerToNearest();
+        SoundFX.touchMushroom();
+      }
+
+      function onBirdTouchMushroom(mush) {
+        if (State.touchedMushroom?.id === mush.id) return;
+        State.touchedMushroom = mush;
+        SoundFX.touchMushroom();
+
+        document.getElementById('idle-roam-card').classList.add('hidden');
+        document.getElementById('question-box').classList.remove('hidden');
+
+        document.getElementById('q-mush-icon').textContent = mush.pal.label;
+        document.getElementById('q-badge').textContent = 'ĐÃ CHẠM NẤM';
+        document.getElementById('q-topic').textContent = mush.q.topic;
+        document.getElementById('q-prompt').textContent = mush.q.prompt;
+
+        const fb = document.getElementById('q-feedback');
+        fb.classList.add('hidden');
+
+        const inp = document.getElementById('answer-input');
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+      }
+
+      function releaseMushroomAndContinue() {
+        if (State.touchedMushroom) {
+          const canvas = document.getElementById('arena-canvas');
+          const rect = canvas.getBoundingClientRect();
+          State.touchedMushroom.x = rect.width * (0.15 + Math.random() * 0.7);
+          State.touchedMushroom.y = rect.height * (0.15 + Math.random() * 0.7);
+          State.touchedMushroom.bobPhase += 1.5;
+        }
+        State.touchedMushroom = null;
+        document.getElementById('question-box').classList.add('hidden');
+        document.getElementById('idle-roam-card').classList.remove('hidden');
+        MushroomArena.steerToNearest();
+      }
+
+      async function submitTypedAnswer(ev) {
+        ev.preventDefault();
+        if (!State.touchedMushroom) return;
+
+        const raw = document.getElementById('answer-input')?.value || '';
+        const parsed = parseInteger(raw);
+        const fb = document.getElementById('q-feedback');
+        fb.classList.remove('hidden');
+
+        if (parsed === null) {
+          fb.className = 'p-3 rounded-xl border border-amber-300 bg-amber-950/80 text-amber-200 text-xs sm:text-sm font-extrabold animate-shake';
+          fb.textContent = '⚠️ Em hãy nhập một số nguyên hợp lệ (VD: -3 hoặc 18).';
+          SoundFX.wrong();
+          return;
+        }
+
+        const expected = State.touchedMushroom.q.ans;
+        if (parsed === expected) {
+          const eatenId = State.touchedMushroom.id;
+          const eatenColor = State.touchedMushroom.pal.cap;
+          const solvedQ = State.touchedMushroom.q;
+
+          State.mushroomsEaten += 1;
+          State.questionsSolved += 1;
+          State.tailLength = Math.min(26, State.tailLength + 2);
+          State.score += 25;
+
+          SoundFX.eatSuccess();
+          MushroomArena.consumeMushroomAndSpawnNew(eatenId, eatenColor);
+
+          fb.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-950/85 text-emerald-200 text-xs sm:text-sm font-extrabold';
+          fb.textContent = `🍄 Đúng rồi! Chim đã ăn nấm, đuôi dài thêm lên ${State.tailLength} nấc & to hơn, +25 điểm!`;
+
+          const me = {
+            student_id: State.myId,
+            student_name: State.playerName,
+            avatar: State.bird.emoji,
+            points: State.score,
+            snake_length: State.tailLength,
+            prey_eaten: State.mushroomsEaten,
+            updated_at: Date.now()
+          };
+          State.players[State.myId] = me;
+
+          if (State.roomCode && window.FirebaseBridge) {
+            await window.FirebaseBridge.saveProgress(State.roomCode, me);
+            await window.FirebaseBridge.pushAnswerLog(State.roomCode, State.myId, {
+              id: `SC_${Date.now()}`,
+              student_id: State.myId,
+              student_name: State.playerName,
+              question_text: solvedQ.prompt,
+              chapter: 'integer',
+              chapterLabel: solvedQ.topic,
+              selected_answer: String(parsed),
+              correct_answer: String(expected),
+              is_correct: true,
+              academic_score: 25,
+              answered_at: Date.now()
+            });
+          }
+
+          updateHUD();
+          updateLeaderboard();
+
+          setTimeout(() => {
+            State.touchedMushroom = null;
+            document.getElementById('question-box').classList.add('hidden');
+            document.getElementById('idle-roam-card').classList.remove('hidden');
+          }, 520);
+        } else {
+          // Nhập sai: KHÔNG hiện đáp án đúng, và phần đuôi bị mất đi 1 nấc
+          State.tailLength = Math.max(1, State.tailLength - 1);
+          if (State.tailSegments.length > State.tailLength) {
+            State.tailSegments.length = State.tailLength;
+          }
+
+          document.getElementById('question-box')?.classList.add('animate-shake');
+          setTimeout(() => document.getElementById('question-box')?.classList.remove('animate-shake'), 300);
+          SoundFX.wrong();
+
+          const me = {
+            student_id: State.myId,
+            student_name: State.playerName,
+            avatar: State.bird.emoji,
+            points: State.score,
+            snake_length: State.tailLength,
+            prey_eaten: State.mushroomsEaten,
+            updated_at: Date.now()
+          };
+          State.players[State.myId] = me;
+          if (State.roomCode && window.FirebaseBridge) {
+            await window.FirebaseBridge.saveProgress(State.roomCode, me);
+          }
+
+          updateHUD();
+          updateLeaderboard();
+
+          fb.className = 'p-3 rounded-xl border border-rose-400 bg-rose-950/85 text-rose-200 text-xs sm:text-sm font-extrabold';
+          fb.textContent = `❌ Kết quả ${parsed} chưa đúng! Phần đuôi bị rụng mất 1 nấc (còn ${State.tailLength} nấc). Em hãy thử lại nhé!`;
+        }
+      }
+
+      async function startSession() {
+        const name = (document.getElementById('join-name-input')?.value || '').trim();
+        const code = (document.getElementById('join-room-input')?.value || '').trim().toUpperCase();
+        const errEl = document.getElementById('join-error');
+        errEl.classList.add('hidden');
+
+        if (!name) {
+          errEl.textContent = '⚠️ Em hãy nhập Họ và tên của mình trước khi vào chơi!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        State.playerName = name;
+        State.roomCode = code;
+        State.score = 0;
+        State.mushroomsEaten = 0;
+        State.questionsSolved = 0;
+        State.tailLength = 12;
+        State.touchedMushroom = null;
+        State.autoRoam = true;
+
+        if (window.FirebaseBridge) {
+          const uid = await window.FirebaseBridge.ensureAuth();
+          State.myId = `SWEET_${uid}`;
+          if (code) {
+            const meta = await window.FirebaseBridge.loadRoomMeta(code);
+            if (meta) {
+              State.room = meta;
+              if (meta.mushroom_count) State.mushroomCountSetting = meta.mushroom_count;
+            }
+          }
+        }
+
+        State.players[State.myId] = {
+          student_id: State.myId,
+          student_name: State.playerName,
+          avatar: State.bird.emoji,
+          points: State.score,
+          snake_length: State.tailLength,
+          prey_eaten: State.mushroomsEaten
+        };
+
+        document.getElementById('view-join').classList.add('hidden');
+        document.getElementById('view-game').classList.remove('hidden');
+
+        updateHUD();
+        updateLeaderboard();
+        MushroomArena.start();
+        SoundFX.touchMushroom();
+
+        if (State.roomCode && window.FirebaseBridge) {
+          await window.FirebaseBridge.saveProgress(State.roomCode, State.players[State.myId]);
+          window.FirebaseBridge.watchRoomFull(State.roomCode, (data) => {
+            if (data.meta) State.room = { ...(State.room || {}), ...data.meta };
+            if (data.students) State.players = { ...State.players, ...data.students };
+            const statePill = document.getElementById('hud-room-state');
+            if (statePill && State.room?.status) statePill.textContent = State.room.status;
+            updateLeaderboard();
+          });
+          document.getElementById('sync-status-text').textContent = `🟢 Đang đồng bộ phòng ${State.roomCode}`;
+        } else {
+          document.getElementById('sync-status-text').textContent = '🎮 Chế độ luyện tập cá nhân';
+        }
+      }
+
+      function updateHUD() {
+        document.getElementById('hud-bird').textContent = State.bird.emoji;
+        document.getElementById('hud-name').textContent = State.playerName;
+        document.getElementById('hud-room').textContent = State.roomCode ? `PHÒNG ${State.roomCode}` : 'TỰ DO';
+        document.getElementById('hud-length').textContent = `${State.tailLength} nấc`;
+        document.getElementById('hud-prey').textContent = `${State.mushroomsEaten} 🍄`;
+        document.getElementById('hud-points').textContent = State.score;
+
+        const tag = document.getElementById('hud-growth-tag');
+        if (tag) {
+          tag.textContent =
+            State.tailLength >= 18 ? `Đuôi: ${State.tailLength} nấc • Rực rỡ 👑` :
+            State.tailLength <= 6 ? `Đuôi: ${State.tailLength} nấc • Cảnh báo ⚠️` :
+            `Đuôi: ${State.tailLength} nấc`;
+        }
+      }
+
+      function updateLeaderboard() {
+        const box = document.getElementById('leaderboard-box');
+        const totalEl = document.getElementById('lb-total');
+        if (!box) return;
+        const list = Object.values(State.players).sort((a, b) => (b.points || 0) - (a.points || 0));
+        if (totalEl) totalEl.textContent = `${list.length} người chơi`;
+        const medals = ['🥇', '🥈', '🥉'];
+        box.innerHTML = list.map((p, idx) => `
+          <div class="px-3 py-2 rounded-xl border ${p.student_id === State.myId ? 'bg-amber-300/20 border-amber-300 text-white' : 'bg-slate-950/70 border-white/10 text-slate-200'} flex items-center justify-between">
+            <span class="font-extrabold truncate">${medals[idx] || `#${idx + 1}`} ${p.avatar || '🐧'} ${p.student_name}</span>
+            <span class="font-black text-amber-300 shrink-0">${p.points || 0}đ • ${p.snake_length || 12} nấc</span>
+          </div>
+        `).join('');
+      }
+
+      function finishAndShowSummary() {
+        SoundFX.finish();
+        document.getElementById('view-game').classList.add('hidden');
+        document.getElementById('view-summary').classList.remove('hidden');
+
+        document.getElementById('sum-stats').innerHTML = `
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-amber-300/35"><div class="text-[11px] text-slate-400">Điểm Số</div><div class="text-xl font-black text-amber-300">${State.score}</div></div>
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-pink-300/35"><div class="text-[11px] text-slate-400">Độ Dài Đuôi</div><div class="text-xl font-black text-pink-300">${State.tailLength} nấc</div></div>
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-300/35"><div class="text-[11px] text-slate-400">Nấm Đã Ăn</div><div class="text-xl font-black text-emerald-300">${State.mushroomsEaten}</div></div>
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-sky-300/35"><div class="text-[11px] text-slate-400">Câu Đã Giải</div><div class="text-xl font-black text-sky-300">${State.questionsSolved}</div></div>
+        `;
+
+        const list = Object.values(State.players).sort((a, b) => (b.points || 0) - (a.points || 0));
+        const medals = ['🥇', '🥈', '🥉'];
+        document.getElementById('sum-leaderboard').innerHTML = list.map((p, idx) => `
+          <div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-amber-300/25 flex items-center justify-between">
+            <span class="font-black text-white">${medals[idx] || `#${idx + 1}`} ${p.avatar || '🐧'} ${p.student_name}</span>
+            <span class="font-black text-amber-300">${p.points || 0}đ • ${p.snake_length || 12} nấc</span>
+          </div>
+        `).join('');
+      }
+
+      function playAgain() {
+        document.getElementById('view-summary').classList.add('hidden');
+        document.getElementById('view-game').classList.remove('hidden');
+        updateHUD();
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderBirdPicker();
+        const params = new URLSearchParams(location.search);
+        const urlRoom = params.get('room');
+        if (urlRoom) {
+          const inp = document.getElementById('join-room-input');
+          if (inp) inp.value = urlRoom.toUpperCase();
+          const rcInp = document.getElementById('tc-reconnect-code');
+          if (rcInp) rcInp.value = urlRoom.toUpperCase();
+        }
+        const urlTeacher = params.get('teacher') || sessionStorage.getItem('sc_teacher_token');
+        if (urlTeacher) {
+          const tokInp = document.getElementById('tc-token-input');
+          if (tokInp) tokInp.value = urlTeacher;
+          TeacherMode.openTeacherConsole();
+        }
+      });
+
+      return {
+        renderBirdPicker,
+        selectBird,
+        startSession,
+        toggleAutoRoam,
+        respawnMushrooms,
+        steerToNearestMushroom,
+        onBirdTouchMushroom,
+        releaseMushroomAndContinue,
+        submitTypedAnswer,
+        finishAndShowSummary,
+        playAgain
+      };
+    })();
+  </script>
+
+  <!-- ===================================================================
+       6. KẾT NỐI FIREBASE REALTIME DATABASE (gamec6-1ca83, asia-southeast1)
+       =================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    let currentUser = null;
+    let stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get('teacher') || sessionStorage.getItem('sc_teacher_token') || '';
+    let teacherSessionReady = false;
+    let authReadyResolve;
+    const authReady = new Promise((res) => (authReadyResolve = res));
+
+    function setBadges(ok, text) {
+      const el1 = document.getElementById('fb-status-badge');
+      const el2 = document.getElementById('tc-fb-badge');
+      [el1, el2].forEach((el) => {
+        if (!el) return;
+        el.textContent = text;
+        el.className = ok
+          ? 'px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-xs font-extrabold text-emerald-300'
+          : 'px-3 py-1 rounded-full bg-amber-950/90 border border-amber-400/60 text-xs font-extrabold text-amber-200';
+      });
+    }
+
+    const bridge = {
+      get isTeacher() { return !!teacherToken; },
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          return currentUser.uid;
+        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+      async setTeacherToken(tok) {
+        teacherToken = tok;
+        teacherSessionReady = false;
+        await bridge.ensureAuth();
+        await set(ref(db, `teacherSessions/${currentUser.uid}`), teacherToken);
+        teacherSessionReady = true;
+        setBadges(true, '🟢 Firebase Connected • Giáo viên đã xác thực');
+      },
+      async ensureTeacherAuth() {
+        if (!teacherToken) throw new Error('Thiếu Teacher Token');
+        await bridge.ensureAuth();
+        if (!teacherSessionReady) {
+          await set(ref(db, `teacherSessions/${currentUser.uid}`), teacherToken);
+          teacherSessionReady = true;
+        }
+      },
+      async createRoom(roomObj) {
+        await bridge.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomObj.room_id}/meta`), {
+          ...roomObj,
+          created_by: currentUser.uid
+        });
+      },
+      async updateRoomMeta(code, roomObj) {
+        await bridge.ensureTeacherAuth();
+        await set(ref(db, `rooms/${code}/meta`), {
+          ...roomObj,
+          created_by: currentUser.uid
+        });
+      },
+      async loadRoomMeta(code) {
+        await bridge.ensureAuth();
+        const snap = await get(ref(db, `rooms/${code}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+      async loadRoomFull(code) {
+        await bridge.ensureAuth();
+        const [metaSnap, stuSnap, ansSnap] = await Promise.all([
+          get(ref(db, `rooms/${code}/meta`)),
+          get(ref(db, `rooms/${code}/students`)),
+          get(ref(db, `rooms/${code}/answers`))
+        ]);
+        const students = {};
+        Object.values(stuSnap.val() || {}).forEach((s) => {
+          if (s?.student_id) students[s.student_id] = s;
+        });
+        const answers = Object.values(ansSnap.val() || {}).flatMap((a) => (Array.isArray(a) ? a : []));
+        return { meta: metaSnap.exists() ? metaSnap.val() : null, students, answers };
+      },
+      async saveProgress(code, studentObj) {
+        await bridge.ensureAuth();
+        await set(ref(db, `rooms/${code}/students/${studentObj.student_id}`), studentObj);
+      },
+      async pushAnswerLog(code, stuId, ansObj) {
+        await bridge.ensureAuth();
+        const listRef = ref(db, `rooms/${code}/answers/${stuId}`);
+        const snap = await get(listRef);
+        const arr = Array.isArray(snap.val()) ? snap.val() : [];
+        arr.push(ansObj);
+        await set(listRef, arr);
+      },
+      async clearRoomData(code) {
+        await bridge.ensureTeacherAuth();
+        await Promise.all([
+          remove(ref(db, `rooms/${code}/students`)),
+          remove(ref(db, `rooms/${code}/answers`))
+        ]);
+      },
+      watchRoomFull(code, callback) {
+        if (stopWatch) stopWatch();
+        stopWatch = onValue(ref(db, `rooms/${code}`), (snap) => {
+          const v = snap.val();
+          if (!v) return;
+          const students = {};
+          Object.values(v.students || {}).forEach((s) => {
+            if (s?.student_id) students[s.student_id] = s;
+          });
+          const answers = Object.values(v.answers || {}).flatMap((a) => (Array.isArray(a) ? a : []));
+          callback({ meta: v.meta || null, students, answers });
+        });
+      }
+    };
+
+    window.FirebaseBridge = bridge;
+    onAuthStateChanged(auth, (u) => {
+      currentUser = u;
+      authReadyResolve();
+    });
+
+    bridge.ensureAuth()
+      .then(async () => {
+        if (teacherToken) {
+          try {
+            await bridge.setTeacherToken(teacherToken);
+          } catch (e) {
+            setBadges(false, '⚠️ Lỗi xác thực Teacher Token');
+          }
+        } else {
+          setBadges(true, '🟢 Đã kết nối Firebase (gamec6-1ca83)');
+        }
+      })
+      .catch(() => setBadges(false, '❌ Lỗi kết nối Firebase'));
+  </script>
+</body>
+</html>

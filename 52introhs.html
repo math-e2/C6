@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SPARKLE SUMMIT RAIDERS – Conquer The Math Mountain | Toán 6</title>
+  <title>SPARKLE SUMMIT RAIDERS – Học Sinh | Toán 6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -276,480 +276,342 @@
     }
 
   </style>
+<style>
+    @keyframes raidPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .raid-pulse { animation: raidPulse 1.1s infinite ease-in-out; }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.18); }
+    }
+    .float-toast { animation: floatUp 1.25s ease-out forwards; }
+  </style>
 </head>
-<body class="p-3 sm:p-4 md:p-5">
+<body>
   <canvas id="fx-canvas"></canvas>
 
-  <div class="max-w-[1460px] mx-auto flex flex-col gap-4">
-    <!-- ===================================================================
-         1. TRANG CHỦ (HOME VIEW)
-         =================================================================== -->
-    <section id="view-home" class="adventure-home flex flex-col items-center text-center animate-pop">
-      <div class="home-topline">
-        <span class="sparkle-mark">✦</span> SPARKLE • HỆ THỐNG BÀI GIẢNG TOÁN 6
-      </div>
-      <div class="home-title-wrap">
-        <div class="home-emblem">🐾</div>
-        <div class="home-title">SUMMIT <span>RAIDERS</span></div>
-        <div class="home-subtitle">CONQUER THE MATH MOUNTAIN</div>
-        <p class="home-description">Cuộc phiêu lưu Toán học bắt đầu! Leo núi, vượt thử thách<br class="desktop-break"> và cướp điểm đối thủ trên hành trình chinh phục đỉnh cao.</p>
-      </div>
-      <div class="home-bottom">
-        <button type="button" onclick="AppShell.showStudentJoin()" class="home-start adv-btn">
-          <span class="start-paw">🐾</span><span>CHẠM ĐỂ BẮT ĐẦU</span><span class="start-arrow">➜</span>
-        </button>
-        <button type="button" id="btn-home-teacher" onclick="AppShell.showTeacherDashboard()" class="hidden home-teacher">
-          👩‍🏫 KHU VỰC GIÁO VIÊN
-        </button>
-        <div class="home-secondary">
-          <button type="button" onclick="AppShell.openModal('modal-howto')">📖 CÁCH CHƠI</button>
-          <button type="button" onclick="AppShell.openChampionsScreen()">🏆 NHÀ VÔ ĐỊCH</button>
-        </div>
-        <div class="home-footer">🌿 SỐ NGUYÊN • ƯỚC • BỘI • THỬ THÁCH ĐỒNG ĐỘI 🌿</div>
-      </div>
-    </section>
+  <!-- FLOATING FEEDBACK BANNER -->
+  <div id="stu-toast-layer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] pointer-events-none flex flex-col items-center gap-2 w-[92vw] max-w-md"></div>
 
-    <!-- ===================================================================
-         2. MÀN HÌNH THAM GIA PHÒNG HỌC SINH (STUDENT JOIN)
-         =================================================================== -->
-    <section id="view-student-join" class="hidden glass-panel p-6 sm:p-8 max-w-2xl mx-auto w-full flex-col gap-5 animate-pop">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Trạm xuất phát chân núi</span>
-          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">Đăng Ký Nhà Thám Hiểm</h2>
-        </div>
-        <button type="button" onclick="AppShell.goHome()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">
-          ← Trang chủ
+  <!-- =================================================================
+       VIEW 1: STUDENT JOIN SCREEN (NHẬP MÃ PHÒNG & TÊN HỌC SINH)
+       ================================================================= -->
+  <div id="view-student-join" class="max-w-xl mx-auto glass-panel p-5 sm:p-7 flex flex-col gap-5 animate-pop">
+    <div class="flex items-center justify-between gap-2 border-b border-amber-200/25 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1 rounded-full bg-amber-300 text-amber-950 font-black text-xs uppercase">🧗 HỌC SINH</span>
+        <span class="text-sm sm:text-base font-black text-amber-200">SPARKLE SUMMIT RAIDERS</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-join-bgm" onclick="SoundFX.toggleBgm()" title="Bật/tắt nhạc nền phiêu lưu" class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-amber-300/40 text-xs font-black text-amber-200">
+          🎵 Nhạc: BẬT
+        </button>
+        <button type="button" id="btn-join-sound" onclick="SoundFX.toggleSfx()" title="Bật/tắt hiệu ứng âm thanh" class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-emerald-300/40 text-xs font-black text-emerald-200">
+          🔊 SFX
         </button>
       </div>
+    </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="join-room-id" class="block text-xs font-extrabold text-amber-200 uppercase mb-1.5">1. Mã phòng leo núi:</label>
-          <input id="join-room-id" type="text" maxlength="10" placeholder="VD: MT1024" class="w-full px-4 py-3 rounded-2xl bg-slate-950/80 border-2 border-slate-600 focus:border-amber-300 text-white font-black text-lg uppercase tracking-widest outline-none" />
-        </div>
-        <div>
-          <label for="join-stu-name" class="block text-xs font-extrabold text-amber-200 uppercase mb-1.5">2. Tên học sinh:</label>
-          <input id="join-stu-name" type="text" maxlength="22" placeholder="Nhập họ tên của em..." class="w-full px-4 py-3 rounded-2xl bg-slate-950/80 border-2 border-slate-600 focus:border-amber-300 text-white font-extrabold text-lg outline-none" />
-        </div>
+    <div class="text-center">
+      <div class="text-2xl sm:text-3xl font-black text-white tracking-tight">⛰️ Chinh Phục Đỉnh Toán 6</div>
+      <p class="text-xs sm:text-sm text-emerald-100/85 mt-1">Giải toán nhanh • Mở rương báu • Kích hoạt <b>Point Raid</b> cướp điểm đối thủ!</p>
+      <div id="stu-fb-badge" class="inline-block mt-2.5 px-3 py-1 rounded-full bg-slate-950/80 border border-amber-300/40 text-[11px] font-extrabold text-amber-200">
+        🔄 Đang kết nối máy chủ trò chơi...
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3.5">
+      <div>
+        <label class="block text-xs font-extrabold uppercase text-amber-200 mb-1">1. Mã phòng (6 ký tự từ giáo viên)</label>
+        <input id="stu-room-input" type="text" maxlength="8" placeholder="VD: MT8920" class="w-full px-4 py-3 rounded-2xl bg-slate-950/85 border-2 border-amber-300/50 text-center text-xl font-black uppercase tracking-widest text-amber-300 focus:outline-none focus:border-amber-300" />
       </div>
 
       <div>
-        <div class="text-xs font-extrabold text-amber-200 uppercase mb-2">3. Chọn nhân vật leo núi:</div>
-        <div id="avatar-picker-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+        <label class="block text-xs font-extrabold uppercase text-emerald-200 mb-1">2. Họ và tên của em</label>
+        <input id="stu-name-input" type="text" maxlength="28" placeholder="Nhập họ tên (VD: Minh Anh 6A2)..." class="w-full px-4 py-3 rounded-2xl bg-slate-950/85 border-2 border-emerald-300/50 text-base font-extrabold text-white focus:outline-none focus:border-emerald-300" />
       </div>
 
-      <div id="join-err-msg" class="hidden p-3.5 rounded-2xl bg-rose-500/25 border border-rose-400 text-rose-100 text-sm font-bold"></div>
+      <div>
+        <label class="block text-xs font-extrabold uppercase text-sky-200 mb-1.5">3. Chọn nhân vật thám hiểm</label>
+        <div id="stu-avatar-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
 
-      <div class="flex flex-col sm:flex-row gap-3 pt-1">
-        <button type="button" onclick="PlayerManagement.joinRoom()" class="adv-btn btn-gold flex-1 py-4 px-5 text-lg">
-          ⛰️ VÀO PHÒNG LEO NÚI
+      <button type="button" id="btn-stu-join" onclick="StudentGame.joinRoom()" class="adv-btn btn-gold w-full py-3.5 text-base sm:text-lg mt-1">
+        🚀 VÀO PHÒNG CHƠI NGAY
+      </button>
+      <div id="stu-join-error" class="hidden text-center text-xs font-extrabold text-rose-300 bg-rose-950/75 border border-rose-400/50 rounded-xl p-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       VIEW 2: ACTIVE STUDENT CLIMB & RAID ARENA
+       ================================================================= -->
+  <div id="view-student-climb" class="hidden max-w-[1520px] mx-auto flex flex-col gap-3">
+    <!-- TOP HUD BAR -->
+    <div class="glass-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div id="hud-avatar" class="w-11 h-11 rounded-2xl bg-amber-300/20 border-2 border-amber-300 flex items-center justify-center text-2xl">🧗</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hud-name" class="font-black text-sm sm:text-base text-white">Học sinh</span>
+            <span id="hud-room-pill" class="px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-300/40 text-[11px] font-black text-amber-300">PHÒNG ------</span>
+          </div>
+          <div id="hud-lesson-title" class="text-[11px] text-emerald-200/85 font-bold">Số nguyên, Ước &amp; Bội</div>
+        </div>
+      </div>
+
+      <!-- STATS PILLS -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-amber-300/40 text-center">
+          <div class="text-[10px] font-bold text-amber-200 uppercase">Điểm Game</div>
+          <div id="hud-points" class="text-base sm:text-lg font-black text-amber-300">0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-sky-300/40 text-center">
+          <div class="text-[10px] font-bold text-sky-200 uppercase">Độ Cao</div>
+          <div id="hud-alt" class="text-base sm:text-lg font-black text-sky-300">0m</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-emerald-300/40 text-center">
+          <div class="text-[10px] font-bold text-emerald-200 uppercase">Chuỗi Đúng</div>
+          <div id="hud-streak" class="text-base sm:text-lg font-black text-emerald-300">🔥 0</div>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-rose-300/40 text-center">
+          <div class="text-[10px] font-bold text-rose-200 uppercase">Thể Lực</div>
+          <div id="hud-hearts" class="text-sm sm:text-base font-black text-rose-300">❤️❤️❤️</div>
+        </div>
+      </div>
+
+      <!-- AUDIO CONTROLS: NHẠC CHUÔNG NỀN + SFX -->
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-stu-bgm" onclick="SoundFX.toggleBgm()" class="px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-amber-300/45 text-xs font-black text-amber-200" title="Bật/Tắt nhạc chuông phiêu lưu">
+          🎵 Nhạc nền
         </button>
-        <button type="button" onclick="PlayerManagement.startDemoMode()" class="adv-btn btn-sky py-4 px-5 text-sm sm:text-base">
-          🎮 Chơi thử (DEMO MODE)
+        <button type="button" id="btn-stu-sound" onclick="SoundFX.toggleSfx()" class="px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-emerald-300/45 text-xs font-black text-emerald-200" title="Bật/Tắt âm thanh hiệu ứng">
+          🔊 Hiệu ứng
         </button>
       </div>
-    </section>
+    </div>
 
-    <!-- ===================================================================
-         3. MÀN HÌNH LEO NÚI HỌC SINH (STUDENT CLIMB VIEW – BẢN ĐỒ 65-75%)
-         =================================================================== -->
-    <section id="view-student-climb" class="hidden flex-col gap-3 animate-pop">
-      <!-- HUD trên cùng -->
-      <div class="glass-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <span id="hud-room-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs uppercase">PHÒNG: ---</span>
-          <div>
-            <div id="hud-player-title" class="font-black text-base text-white">Nhà thám hiểm</div>
-            <div id="hud-zone-sub" class="text-xs text-emerald-300 font-bold">1. FOREST BASE • Tầng 1/5</div>
+    <!-- MAIN ARENA: LEFT QUESTION & BACKPACK/RAID | RIGHT 2.5D MAP & LEADERBOARD -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+      <!-- LEFT COLUMN (7 cols): QUESTION CARD + BACKPACK & POINT RAID DOCK -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <!-- WAITING / PAUSED BANNER -->
+        <div id="stu-status-banner" class="glass-panel p-6 text-center flex flex-col items-center justify-center gap-3 min-h-[260px]">
+          <div class="text-4xl animate-bounce">⏳</div>
+          <div id="stu-banner-title" class="text-xl sm:text-2xl font-black text-amber-300">Đang chờ giáo viên bắt đầu trận đấu...</div>
+          <p id="stu-banner-sub" class="text-xs sm:text-sm text-emerald-100/85 max-w-md">
+            Em đã vào phòng thành công! Hãy kiểm tra nhân vật của mình trên bản đồ núi 2.5D bên cạnh và chuẩn bị tinh thần leo đỉnh nhé.
+          </p>
+        </div>
+
+        <!-- ACTIVE QUESTION CARD -->
+        <div id="stu-question-card" class="hidden glass-panel p-4 sm:p-6 flex flex-col gap-4 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <div class="flex items-center gap-2">
+              <span id="q-progress-pill" class="px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-black">CÂU 1 / 12</span>
+              <span id="q-chapter-pill" class="px-3 py-1 rounded-full bg-sky-500/25 border border-sky-300/40 text-xs font-extrabold text-sky-200">Số nguyên</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="q-boost-indicator" class="hidden px-2.5 py-1 rounded-full bg-amber-400/25 border border-amber-300 text-[11px] font-black text-amber-200">⚡ x2 ĐIỂM ĐANG BẬT</span>
+              <span id="q-timer-pill" class="px-3 py-1 rounded-full bg-slate-950 border border-emerald-400/50 text-xs font-black text-emerald-300">⏱️ 20s</span>
+            </div>
+          </div>
+
+          <div id="q-text" class="text-lg sm:text-2xl font-black text-white leading-snug py-1">
+            Đang tải câu hỏi...
+          </div>
+
+          <div id="q-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- ANSWER FEEDBACK STRIP -->
+          <div id="q-feedback-box" class="hidden p-3.5 rounded-2xl border text-sm font-extrabold flex items-center justify-between gap-3">
+            <span id="q-feedback-msg"></span>
+            <button type="button" id="btn-next-q" onclick="StudentGame.nextQuestion()" class="adv-btn btn-gold px-4 py-2 text-xs sm:text-sm shrink-0">
+              Câu tiếp theo ➔
+            </button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold">
-          <span id="hud-hearts" class="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200">❤️❤️❤️</span>
-          <span class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-amber-400/50 text-amber-300">
-            Điểm: <span id="hud-points">0</span>
-          </span>
-          <span class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-emerald-400/50 text-emerald-300">
-            Độ cao: <span id="hud-altitude">0</span>m
-          </span>
-          <span class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200">
-            🛡️ <span id="hud-shields">0</span>/2
-          </span>
-          <button type="button" onclick="SoundFX.toggleUI()" id="btn-stu-sound" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs">🔊</button>
+        <!-- =============================================================
+             🎒 BALO & POINT RAID PANEL (TÚI ĐỒ VẬT PHẨM + CƯỚP ĐIỂM)
+             ============================================================= -->
+        <div class="glass-panel p-4 flex flex-col gap-3 border-amber-300/45">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🎒</span>
+              <span class="text-sm sm:text-base font-black uppercase text-amber-300">Balo &amp; Point Raid</span>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-200/85">Dùng vật phẩm chiến thuật hoặc kích hoạt cướp điểm!</span>
+          </div>
+
+          <!-- INVENTORY ITEMS + POINT RAID TRIGGER -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- ITEM 1: SHIELD -->
+            <button type="button" id="bag-btn-shield" onclick="StudentGame.useItem('shield')" class="p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-900 border-2 border-sky-400/50 flex flex-col items-center text-center gap-1 transition active:scale-95">
+              <div class="text-2xl">🛡️</div>
+              <div class="text-xs font-black text-sky-200">Khiên Bảo Vệ</div>
+              <div class="text-[10px] text-slate-300">Chặn 1 lần bị Raid</div>
+              <span id="bag-cnt-shield" class="mt-0.5 px-2.5 py-0.5 rounded-full bg-sky-500/30 text-sky-200 text-xs font-black">x1</span>
+            </button>
+
+            <!-- ITEM 2: DOUBLE BOOST -->
+            <button type="button" id="bag-btn-boost" onclick="StudentGame.useItem('boost')" class="p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-900 border-2 border-amber-400/50 flex flex-col items-center text-center gap-1 transition active:scale-95">
+              <div class="text-2xl">⚡</div>
+              <div class="text-xs font-black text-amber-200">Thuốc Tăng Tốc</div>
+              <div class="text-[10px] text-slate-300">x2 điểm câu tiếp</div>
+              <span id="bag-cnt-boost" class="mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-500/30 text-amber-200 text-xs font-black">x1</span>
+            </button>
+
+            <!-- ITEM 3: HEALTH POTION -->
+            <button type="button" id="bag-btn-potion" onclick="StudentGame.useItem('potion')" class="p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-900 border-2 border-emerald-400/50 flex flex-col items-center text-center gap-1 transition active:scale-95">
+              <div class="text-2xl">🧪</div>
+              <div class="text-xs font-black text-emerald-200">Bình Hồi Lực</div>
+              <div class="text-[10px] text-slate-300">+1 ❤️ &amp; +40m cao</div>
+              <span id="bag-cnt-potion" class="mt-0.5 px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 text-xs font-black">x1</span>
+            </button>
+
+            <!-- ITEM 4: POINT RAID TICKET -->
+            <button type="button" id="bag-btn-raid" onclick="StudentGame.openRaidModal()" class="p-3 rounded-2xl bg-gradient-to-b from-rose-600/85 to-rose-900/90 hover:from-rose-500 hover:to-rose-800 border-2 border-rose-300 flex flex-col items-center text-center gap-1 shadow-lg transition active:scale-95">
+              <div class="text-2xl">⚔️</div>
+              <div class="text-xs font-black text-white">POINT RAID</div>
+              <div class="text-[10px] text-rose-100">Cướp 25% điểm bạn</div>
+              <span id="bag-cnt-raid" class="mt-0.5 px-2.5 py-0.5 rounded-full bg-black/40 text-amber-300 text-xs font-black">x1 Lượt</span>
+            </button>
+          </div>
+
+          <!-- RECENT RAID / CHEST LOG -->
+          <div id="stu-raid-ticker" class="px-3 py-2 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-bold text-amber-200 flex items-center justify-between gap-2">
+            <span>🧰 Trả lời đúng 2 câu liên tiếp để mở Rương Báu nhận thêm Vật phẩm &amp; Vé Point Raid!</span>
+          </div>
         </div>
       </div>
 
-      <!-- Bố cục chính: Bản đồ núi chiếm ~70% + Bảng điểm/Vật phẩm/Bảng xếp hạng bên cạnh -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-        <div class="lg:col-span-8 glass-panel p-2.5 flex flex-col gap-2 min-h-[780px] sm:min-h-[880px] bg-emerald-950/40 border-amber-200/30">
-          <div class="w-full h-[740px] sm:h-[840px] relative overflow-hidden rounded-2xl">
+      <!-- RIGHT COLUMN (5 cols): 2.5D MOUNTAIN MAP + LIVE LEADERBOARD -->
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <div class="glass-panel p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-black uppercase text-amber-300">🗺️ Bản Đồ Leo Núi 2.5D</span>
+            <span id="map-zone-name" class="text-[11px] font-black text-emerald-200">1. FOREST BASE</span>
+          </div>
+          <div class="w-full h-[320px] sm:h-[360px] relative overflow-hidden rounded-2xl">
             <canvas id="mountain-canvas"></canvas>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-slate-950/80 rounded-2xl border border-white/10">
-            <div id="climb-status-text" class="text-xs sm:text-sm font-bold text-amber-200">
-              ⏳ Đang chờ giáo viên bắt đầu cuộc leo núi...
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-open-chest" onclick="ItemEngine.openTreasureChest()" class="hidden adv-btn btn-gold px-4 py-2 text-xs sm:text-sm">
-                🧰 MỞ RƯƠNG
-              </button>
-              <button type="button" id="btn-climb-q" onclick="ClimbingEngine.openNextQuestion()" class="hidden adv-btn btn-emerald px-5 py-2 text-xs sm:text-sm">
-                🧗 LEO TIẾP (CÂU HỎI)
-              </button>
-            </div>
-          </div>
         </div>
 
-        <!-- Khu vực phụ: Vật phẩm, Thách đấu & Bảng xếp hạng Realtime -->
-        <aside class="lg:col-span-4 flex flex-col gap-3">
-          <!-- Balo vật phẩm & Thách đấu -->
-          <div class="glass-panel p-3.5 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase text-amber-300">🎒 Balo &amp; Point Raid</span>
-              <span id="raid-status-pill" class="text-[11px] font-bold text-slate-300">Sẵn sàng</span>
-            </div>
-            <div id="inventory-list" class="flex flex-wrap gap-1.5 text-xs"></div>
-            <div id="raid-targets-box" class="flex flex-col gap-1.5 max-h-[120px] overflow-y-auto pt-1"></div>
+        <div class="glass-panel p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+            <span class="text-xs font-black uppercase text-amber-300">🏆 Bảng Xếp Hạng Trực Tiếp</span>
+            <span id="lb-count-badge" class="text-[11px] font-bold text-emerald-200">0 bạn</span>
           </div>
-
-          <!-- Bảng xếp hạng Realtime -->
-          <div class="glass-panel p-3.5 flex-1 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between border-b border-white/15 pb-2">
-              <span class="text-xs font-black uppercase text-emerald-300">🏆 LEADERBOARD</span>
-              <select id="lb-sort-mode" onchange="AppShell.refreshStudentHUD()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-600 text-[11px] font-bold text-white">
-                <option value="points">Theo Điểm</option>
-                <option value="altitude">Theo Độ cao</option>
-                <option value="correct">Theo Câu đúng</option>
-              </select>
-            </div>
-            <div id="stu-leaderboard-list" class="flex flex-col gap-2 max-h-[270px] overflow-y-auto pr-1"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         4. MÀN HÌNH CHIẾN THẮNG (SUMMIT CHAMPIONS)
-         =================================================================== -->
-    <section id="view-winner" class="hidden glass-panel p-6 sm:p-8 flex-col items-center text-center gap-6 animate-pop">
-      <span class="px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest">
-        👑 SUMMIT CHAMPIONS • CHINH PHỤC ĐỈNH NÚI
-      </span>
-      <h2 class="text-2xl sm:text-4xl font-black text-white">VINH DANH NHÀ VÔ ĐỊCH SUMMIT RAIDERS!</h2>
-
-      <div id="champions-podium" class="grid grid-cols-3 gap-3 sm:gap-6 items-end w-full max-w-3xl pt-3"></div>
-      <div id="champions-awards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-4xl text-left"></div>
-
-      <div class="w-full max-w-4xl bg-slate-950/75 border border-white/15 rounded-2xl overflow-hidden text-left">
-        <div class="px-4 py-2.5 bg-white/5 border-b border-white/10 font-black text-xs uppercase text-amber-300">
-          📊 Bảng Kết Quả Học Tập Toàn Lớp (Điểm học tập độc lập với điểm cướp)
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm">
-            <thead class="bg-slate-900 text-slate-300 uppercase text-[11px]">
-              <tr>
-                <th class="py-2.5 px-3">Hạng</th>
-                <th class="py-2.5 px-3">Nhà thám hiểm</th>
-                <th class="py-2.5 px-2">Độ cao</th>
-                <th class="py-2.5 px-2">Đúng/Sai</th>
-                <th class="py-2.5 px-2">Điểm học tập</th>
-                <th class="py-2.5 px-3">Điểm game</th>
-              </tr>
-            </thead>
-            <tbody id="winner-tbody" class="divide-y divide-white/10"></tbody>
-          </table>
+          <div id="stu-leaderboard-list" class="flex flex-col gap-1.5 max-h-[210px] overflow-y-auto text-xs"></div>
         </div>
       </div>
-
-      <div class="flex flex-wrap justify-center gap-3">
-        <button type="button" onclick="AppShell.playAgain()" class="adv-btn btn-gold px-6 py-3.5 text-sm sm:text-base">🔁 PLAY AGAIN</button>
-        <button type="button" id="btn-winner-td" onclick="AppShell.showTeacherDashboard()" class="hidden adv-btn btn-sky px-6 py-3.5 text-sm sm:text-base">📊 VIEW CLASS RESULTS</button>
-        <button type="button" onclick="AppShell.goHome()" class="adv-btn bg-slate-800 border border-slate-600 px-6 py-3.5 text-sm sm:text-base">🏠 RETURN TO DASHBOARD</button>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         5. TEACHER DASHBOARD & LIVE ANALYTICS
-         =================================================================== -->
-    <section id="view-teacher" class="hidden flex-col gap-4 animate-pop">
-      <div class="glass-panel p-4 sm:p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
-          <div class="flex items-center gap-3">
-            <span class="px-3 py-1 rounded-full bg-sky-400 text-slate-950 font-black text-xs uppercase">TEACHER DASHBOARD</span>
-            <h2 class="text-lg sm:text-xl font-black text-white">Quản Lý Cuộc Leo Núi &amp; Phân Tích Năng Lực Toán 6</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="td-status-badge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-xs font-extrabold text-amber-300">CHƯA MỞ PHÒNG</span>
-            <button type="button" onclick="AppShell.goHome()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold">← Trang chủ</button>
-          </div>
-        </div>
-
-        <!-- Thiết lập phòng -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Chọn lớp</label>
-            <input id="td-class-input" type="text" value="Lớp 6A2" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Tên game / Bài học</label>
-            <input id="td-game-title-input" type="text" value="Số nguyên, Ước & Bội" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Số câu hỏi</label>
-            <select id="td-qcount-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white">
-              <option value="12" selected>12 câu (3 Chương)</option>
-              <option value="15">15 câu (5 Tầng núi)</option>
-              <option value="9">9 câu (Nhanh)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Cài đặt Raid &amp; Vật phẩm</label>
-            <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-xs font-bold">
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="td-raid-toggle" type="checkbox" checked class="accent-amber-400" /> Raid</label>
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="td-items-toggle" type="checkbox" checked class="accent-emerald-400" /> Vật phẩm</label>
-            </div>
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <div class="text-xs font-black text-amber-300">
-              Mã phòng: <span id="td-room-code-text" class="text-base tracking-widest bg-slate-950 px-2.5 py-0.5 rounded border border-amber-400/50">------</span>
-            </div>
-            <button type="button" onclick="TeacherDashboard.createRoom()" class="adv-btn btn-gold w-full py-2.5 px-3 text-xs sm:text-sm">
-              ➕ Tạo Phòng Mới
-            </button>
-            <button type="button" onclick="TeacherDashboard.copyStudentLink()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-[11px] font-extrabold text-sky-200">
-              🔗 Sao chép link gửi HS
-            </button>
-          </div>
-        </div>
-
-        <!-- Điều khiển trận đấu & Xuất báo cáo -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="td-btn-start" onclick="TeacherDashboard.setRoomStatus('RACING')" disabled class="adv-btn btn-emerald px-4 py-2 text-xs sm:text-sm">▶ Bắt đầu game</button>
-            <button type="button" id="td-btn-pause" onclick="TeacherDashboard.setRoomStatus('PAUSED')" disabled class="adv-btn bg-amber-500/30 border border-amber-400 px-3.5 py-2 text-xs sm:text-sm text-amber-100">⏸ Tạm dừng</button>
-            <button type="button" id="td-btn-resume" onclick="TeacherDashboard.setRoomStatus('RACING')" disabled class="adv-btn bg-sky-500/30 border border-sky-400 px-3.5 py-2 text-xs sm:text-sm text-sky-100">⏯ Tiếp tục</button>
-            <button type="button" id="td-btn-end" onclick="TeacherDashboard.endGame()" disabled class="adv-btn btn-rose px-4 py-2 text-xs sm:text-sm">⏹ Kết thúc game</button>
-            <button type="button" onclick="TeacherDashboard.simulateDemoStudent()" class="px-3 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-xs font-extrabold text-purple-200">
-              + Thêm HS thử nghiệm
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="ExportEngine.exportExcel()" class="px-3 py-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/60 text-xs font-extrabold text-emerald-200">
-              📥 EXPORT EXCEL (7 Sheets)
-            </button>
-            <button type="button" onclick="ExportEngine.exportCSV()" class="px-3 py-2 rounded-xl bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/60 text-xs font-extrabold text-sky-200">
-              📄 EXPORT CSV
-            </button>
-            <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold">
-              🖨️ PRINT
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tổng quan lớp học -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Tổng HS</div><div id="td-s-total" class="text-xl font-black mt-0.5">0</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Đang chơi</div><div id="td-s-playing" class="text-xl font-black text-sky-300 mt-0.5">0</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Hoàn thành</div><div id="td-s-done" class="text-xl font-black text-emerald-300 mt-0.5">0</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Câu đã làm</div><div id="td-s-ans" class="text-xl font-black text-amber-300 mt-0.5">0</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Tỷ lệ đúng</div><div id="td-s-acc" class="text-xl font-black text-emerald-400 mt-0.5">0%</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Điểm học tập TB</div><div id="td-s-acad" class="text-xl font-black text-amber-300 mt-0.5">0/10</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Thách đấu</div><div id="td-s-chal" class="text-xl font-black text-purple-300 mt-0.5">0</div></div>
-        <div class="glass-panel p-3 text-center"><div class="text-[10px] text-slate-400 uppercase font-bold">Lượt cướp</div><div id="td-s-raids" class="text-xl font-black text-rose-300 mt-0.5">0</div></div>
-      </div>
-
-      <!-- BẢN ĐỒ ĐƯỜNG ĐUA DÀNH CHO GIÁO VIÊN -->
-      <div class="grid grid-cols-1 gap-4">
-        <div class="glass-panel p-3 sm:p-4 flex flex-col gap-3 min-h-[660px] bg-emerald-950/40 border-amber-200/30">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <div class="text-sm sm:text-base font-black uppercase text-amber-300">🗺️ ADVENTURE WORLD • Đường đua của cả lớp</div>
-              <div class="text-[11px] text-emerald-100/75 mt-1">Theo dõi vị trí các nhà thám hiểm trên cùng bản đồ với học sinh</div>
-            </div>
-            <div class="px-3 py-2 rounded-xl bg-slate-950/55 border border-amber-200/25 text-xs font-black text-amber-200">
-              👥 ĐANG THAM GIA: <span id="td-map-count">0</span> HỌC SINH
-            </div>
-          </div>
-          <div class="w-full h-[610px] sm:h-[680px] relative overflow-hidden rounded-2xl">
-            <canvas id="td-mountain-canvas"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bảng kết quả từng học sinh + Phân tích 3 chủ đề Toán 6 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 glass-panel p-4 flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black uppercase text-amber-300">📋 Kết Quả Từng Học Sinh (Bấm vào tên để xem lịch sử)</span>
-            <div class="flex items-center gap-2">
-              <input id="td-search-input" oninput="TeacherDashboard.renderAll()" type="text" placeholder="🔍 Tìm tên..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-600 text-xs text-white" />
-              <label class="inline-flex items-center gap-1 text-xs font-bold text-rose-300 cursor-pointer">
-                <input id="td-filter-alert" onchange="TeacherDashboard.renderAll()" type="checkbox" class="accent-rose-500" />
-                Cảnh báo (&lt;70% / sai 3 liên tiếp)
-              </label>
-            </div>
-          </div>
-          <div class="overflow-x-auto rounded-xl border border-white/10">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-slate-900 text-slate-300 uppercase text-[11px]">
-                <tr>
-                  <th class="py-2.5 px-3">Học sinh</th>
-                  <th class="py-2.5 px-2">Độ cao</th>
-                  <th class="py-2.5 px-2">Đúng/Sai</th>
-                  <th class="py-2.5 px-2">Điểm học tập</th>
-                  <th class="py-2.5 px-2">Điểm game</th>
-                  <th class="py-2.5 px-3">Cảnh báo</th>
-                </tr>
-              </thead>
-              <tbody id="td-stu-tbody" class="divide-y divide-white/10 bg-slate-950/50"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 glass-panel p-4 flex flex-col gap-3">
-          <div class="text-xs font-black uppercase text-sky-300">📊 Phân Tích 3 Chương Kiến Thức</div>
-          <div id="td-topic-bars" class="flex flex-col gap-3.5 pt-1"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- =====================================================================
-       MODAL CÂU HỎI TOÁN HỌC (QUESTION MODAL)
-       ===================================================================== -->
-  <div id="modal-question" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6 items-center justify-center">
-    <div class="glass-panel w-full max-w-2xl p-5 sm:p-7 flex flex-col gap-4 border-2 border-amber-300/60 animate-pop">
-      <div class="flex items-center justify-between gap-2">
-        <span id="mq-topic-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs uppercase">Số nguyên • EASY</span>
-        <span id="mq-timer-badge" class="px-3 py-1 rounded-xl bg-rose-500/25 border border-rose-400 font-black text-base text-rose-200 tabular-nums">15s</span>
-      </div>
-
-      <div class="bg-white text-slate-950 rounded-2xl p-5 sm:p-7 text-center border-2 border-amber-200">
-        <div class="text-xs font-extrabold uppercase text-slate-500 mb-1">Câu hỏi chinh phục đỉnh núi:</div>
-        <div id="mq-question-text" class="text-2xl sm:text-3xl font-black leading-snug"></div>
-      </div>
-
-      <div id="mq-feedback" class="hidden p-3.5 rounded-2xl text-center font-black text-sm sm:text-base"></div>
-      <div id="mq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL THÁCH ĐẤU POINT RAID (CHALLENGE & DEFEND)
-       =================================================================== -->
-  <div id="modal-raid" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm p-4 items-center justify-center">
-    <div class="glass-panel w-full max-w-xl p-6 flex flex-col gap-4 border-2 border-rose-400/70 animate-pop">
-      <div class="flex items-center justify-between">
-        <span class="px-3 py-1 rounded-full bg-rose-500 text-white font-black text-xs uppercase">⚔️ POINT RAID – ĐẤU TOÁN 10 GIÂY</span>
-        <span id="raid-timer-text" class="px-3 py-1 rounded-xl bg-amber-400/25 border border-amber-300 font-black text-amber-200">10s</span>
-      </div>
-      <div id="raid-vs-header" class="text-center font-extrabold text-base text-amber-200"></div>
-      <div id="raid-question-box" class="bg-white text-slate-950 rounded-2xl p-5 text-center text-2xl sm:text-3xl font-black"></div>
-      <div id="raid-options" class="grid grid-cols-2 gap-3"></div>
+  <!-- =================================================================
+       VIEW 3: FINAL PODIUM / WIN OR LOSE SCREEN (MÀN HÌNH THẮNG / THUA)
+       ================================================================= -->
+  <div id="view-winner" class="hidden max-w-2xl mx-auto glass-panel p-6 sm:p-8 text-center flex flex-col gap-5 animate-pop">
+    <div id="end-result-icon" class="text-6xl">🏆</div>
+    <div>
+      <div id="end-result-title" class="text-2xl sm:text-4xl font-black text-amber-300 uppercase tracking-tight">CHIẾN THẮNG ĐỈNH NÚI!</div>
+      <p id="end-result-sub" class="text-xs sm:text-sm text-emerald-100/90 mt-1.5 font-bold">Chúc mừng em đã hoàn thành hành trình chinh phục Toán 6!</p>
+    </div>
+
+    <div id="end-personal-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+    <div class="bg-slate-950/75 rounded-2xl p-4 border border-amber-300/30 text-left">
+      <div class="text-xs font-black uppercase text-amber-300 mb-2.5">🥇 Top 3 Nhà Leo Núi Xuất Sắc Nhất</div>
+      <div id="end-podium-list" class="flex flex-col gap-2 text-sm"></div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-3">
+      <button type="button" onclick="SoundFX.victory()" class="adv-btn btn-gold px-5 py-2.5 text-xs sm:text-sm">🎺 Phát nhạc chiến thắng</button>
+      <button type="button" onclick="SoundFX.defeat()" class="adv-btn btn-rose px-5 py-2.5 text-xs sm:text-sm">📯 Nghe hiệu ứng thua cuộc</button>
+      <button type="button" onclick="location.reload()" class="adv-btn btn-sky px-5 py-2.5 text-xs sm:text-sm">🔄 Chơi lại / Đổi phòng</button>
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL CHI TIẾT HỌC SINH (STUDENT DETAIL MODAL)
-       =================================================================== -->
-  <div id="modal-stu-detail" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm p-4 items-center justify-center">
-    <div class="glass-panel w-full max-w-3xl p-6 flex flex-col gap-4 max-h-[88vh] overflow-y-auto animate-pop">
+  <!-- =================================================================
+       MODAL 1: CHEST REWARD (RƯƠNG BÁU KHI ĐẠT STREAK)
+       ================================================================= -->
+  <div id="modal-chest" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-6 text-center flex flex-col gap-4 border-2 border-amber-300 animate-pop">
+      <div class="text-5xl animate-bounce">🧰</div>
+      <div class="text-xl sm:text-2xl font-black text-amber-300">RƯƠNG BÁU KHO BÁU MỞ RA!</div>
+      <p id="chest-reward-desc" class="text-sm font-bold text-white">Em nhận được phần thưởng đặc biệt từ kho báu cổ đại!</p>
+      <button type="button" onclick="StudentGame.closeChestModal()" class="adv-btn btn-gold w-full py-3 text-sm sm:text-base">
+        🎒 Cất vào Balo &amp; Tiếp tục
+      </button>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 2: POINT RAID ARENA (CHỌN MỤC TIÊU & ĐẤU TRÍ CƯỚP ĐIỂM)
+       ================================================================= -->
+  <div id="modal-raid" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4 border-2 border-rose-400 animate-pop">
       <div class="flex items-center justify-between border-b border-white/15 pb-3">
-        <div>
-          <h3 id="msd-title" class="text-xl font-black text-amber-300">Chi tiết học sinh</h3>
-          <p id="msd-sub" class="text-xs text-slate-300 mt-0.5"></p>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⚔️</span>
+          <span class="text-lg sm:text-xl font-black text-rose-300 uppercase">POINT RAID • CƯỚP ĐIỂM</span>
         </div>
-        <button type="button" onclick="AppShell.closeModal('modal-stu-detail')" class="px-3 py-1.5 rounded-xl bg-slate-800 font-bold">✕ Đóng</button>
+        <button type="button" onclick="StudentGame.closeRaidModal()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-xs font-black text-slate-300">✕ Đóng</button>
       </div>
-      <div id="msd-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center"></div>
-      <div class="overflow-x-auto rounded-xl border border-white/15">
-        <table class="w-full text-xs sm:text-sm text-left">
-          <thead class="bg-slate-900 text-slate-300 uppercase text-[11px]">
-            <tr>
-              <th class="py-2 px-3">Câu hỏi</th>
-              <th class="py-2 px-3">Chủ đề</th>
-              <th class="py-2 px-3">Chọn</th>
-              <th class="py-2 px-3">Đúng</th>
-              <th class="py-2 px-3">Kết quả</th>
-              <th class="py-2 px-3">Điểm HT</th>
-            </tr>
-          </thead>
-          <tbody id="msd-tbody" class="divide-y divide-white/10 bg-slate-950/60"></tbody>
-        </table>
+
+      <!-- STEP 1: PICK TARGET -->
+      <div id="raid-step-target" class="flex flex-col gap-3">
+        <p class="text-xs sm:text-sm text-emerald-100/90 font-bold">
+          Chọn 1 đối thủ để thách đấu! Nếu giải đúng câu hỏi nhanh, em sẽ cướp <b>25% số điểm</b> của đối thủ (trừ khi đối thủ đang bật 🛡️ Khiên).
+        </p>
+        <div id="raid-targets-list" class="flex flex-col gap-2 max-h-[260px] overflow-y-auto"></div>
+      </div>
+
+      <!-- STEP 2: RAID DUEL QUESTION -->
+      <div id="raid-step-duel" class="hidden flex flex-col gap-3">
+        <div class="p-3 rounded-xl bg-rose-950/70 border border-rose-400/50 text-center">
+          <div class="text-[11px] font-black uppercase text-rose-200">Mục tiêu đang nhắm tới</div>
+          <div id="raid-target-banner" class="text-base sm:text-lg font-black text-white mt-0.5">Đối thủ</div>
+        </div>
+        <div id="raid-q-text" class="text-lg sm:text-xl font-black text-amber-200 text-center py-2">Câu hỏi Raid</div>
+        <div id="raid-q-options" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- STEP 3: RAID OUTCOME -->
+      <div id="raid-step-result" class="hidden flex flex-col items-center text-center gap-3 py-2">
+        <div id="raid-res-icon" class="text-5xl">🎉</div>
+        <div id="raid-res-title" class="text-xl font-black text-amber-300">CƯỚP ĐIỂM THÀNH CÔNG!</div>
+        <p id="raid-res-desc" class="text-xs sm:text-sm font-bold text-white"></p>
+        <button type="button" onclick="StudentGame.closeRaidModal()" class="adv-btn btn-gold w-full py-3 text-sm">
+          Quay lại đường đua ➔
+        </button>
       </div>
     </div>
   </div>
-
-  <!-- =====================================================================
-       MODAL HOW TO PLAY
-       =================================================================== -->
-  <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm p-4 items-center justify-center">
-    <div class="glass-panel w-full max-w-xl p-6 flex flex-col gap-4 animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-black text-amber-300">📖 CÁCH CHƠI SUMMIT RAIDERS</h3>
-        <button type="button" onclick="AppShell.closeModal('modal-howto')" class="px-3 py-1 rounded-lg bg-slate-800 font-bold">✕</button>
-      </div>
-      <div class="text-sm text-slate-200 space-y-2 leading-relaxed">
-        <p>• <strong>Leo 5 tầng núi:</strong> Trả lời đúng các câu hỏi về <em>Số nguyên</em>, <em>Ước của số nguyên</em> và <em>Bội của số nguyên</em> để tăng độ cao và mở khóa 5 Checkpoint.</p>
-        <p>• <strong>Điểm học tập &amp; Điểm game:</strong> Trả lời đúng cộng Điểm học tập (+10/+20/+30/+50) và tăng độ cao. Vật phẩm và <strong>Point Raid</strong> cướp 15% điểm (tối đa 30 điểm) tạo thêm kịch tính, nhưng không làm sai lệch đánh giá học tập.</p>
-        <p>• <strong>Phòng thủ Shield:</strong> Thu thập tối đa 2 <strong>SHIELD</strong> để tự động chặn một lần bị cướp điểm.</p>
-      </div>
-      <button type="button" onclick="AppShell.closeModal('modal-howto')" class="adv-btn btn-gold py-3 text-sm">Bắt đầu phiêu lưu</button>
-    </div>
-  </div>
-
-  <script>
+<script>
     'use strict';
 
     /* =====================================================================
-     * MODULE 0: BACKEND CONFIG & FIREBASE REALTIME DATABASE
-     * ===================================================================== */
-    const BackendConfig = {
-      mode: 'DEMO', // 'DEMO' (cục bộ/đa tab) hoặc 'REALTIME' (khi cấu hình Supabase thật)
-      supabaseUrl: '',
-      supabaseAnonKey: ''
-    };
-
-    const RealtimeSync = (() => {
-      let channel = null;
-      const listeners = [];
-
-      function connect(roomId) {
-        if (channel) {
-          try { channel.close(); } catch (e) {}
-        }
-        if ('BroadcastChannel' in window && roomId) {
-          channel = new BroadcastChannel(`summit_raiders_${roomId}`);
-          channel.onmessage = (ev) => {
-            listeners.forEach((fn) => fn(ev.data));
-          };
-        }
-      }
-
-      function emit(type, payload) {
-        const msg = { id: `EVT_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, type, payload, ts: Date.now() };
-        if (channel) {
-          try { channel.postMessage(msg); } catch (e) {}
-        }
-        listeners.forEach((fn) => fn(msg));
-      }
-
-      function onEvent(fn) {
-        listeners.push(fn);
-      }
-
-      return { connect, emit, onEvent };
-    })();
-
-    /* =====================================================================
-     * SOUND ENGINE (WEB AUDIO API)
+     * 1. SOUND ENGINE: NHẠC CHUÔNG PHIÊU LƯU + HIỆU ỨNG THẮNG / THUA / RAID
      * ===================================================================== */
     const SoundFX = (() => {
-      let enabled = true;
+      let sfxEnabled = true;
+      let bgmEnabled = true;
       let ctx = null;
+      let bgmTimer = null;
+      let stepIdx = 0;
+
+      // Giai điệu nhạc chuông phiêu lưu vui tươi (pentatonic / adventure chime)
+      const BGM_NOTES = [
+        523.25, 659.25, 783.99, 659.25,
+        587.33, 783.99, 880.00, 783.99,
+        659.25, 783.99, 1046.50, 880.00,
+        783.99, 659.25, 587.33, 523.25
+      ];
+
       function getCtx() {
         if (!ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -758,10 +620,11 @@
         if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
         return ctx;
       }
-      function play(freq, delay, dur, type = 'triangle', peak = 0.15) {
+
+      function tone(freq, delay, dur, type = 'triangle', peak = 0.16) {
         try {
           const c = getCtx();
-          if (!c || !enabled) return;
+          if (!c || !sfxEnabled) return;
           const osc = c.createOscillator();
           const g = c.createGain();
           osc.type = type;
@@ -772,25 +635,139 @@
           osc.connect(g);
           g.connect(c.destination);
           osc.start(c.currentTime + delay);
-          osc.stop(c.currentTime + delay + dur + 0.02);
+          osc.stop(c.currentTime + delay + dur + 0.03);
         } catch (e) {}
       }
+
+      function bgmChime(freq) {
+        try {
+          const c = getCtx();
+          if (!c || !bgmEnabled) return;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(0.0008, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.045, c.currentTime + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + 0.34);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(c.currentTime);
+          osc.stop(c.currentTime + 0.36);
+        } catch (e) {}
+      }
+
+      function startBgm() {
+        getCtx();
+        if (bgmTimer) return;
+        bgmTimer = setInterval(() => {
+          if (!bgmEnabled) return;
+          const hz = BGM_NOTES[stepIdx % BGM_NOTES.length];
+          bgmChime(hz);
+          stepIdx++;
+        }, 420);
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function updateButtons() {
+        const b1 = document.getElementById('btn-stu-bgm');
+        const b2 = document.getElementById('btn-join-bgm');
+        if (b1) b1.textContent = bgmEnabled ? '🎵 Nhạc nền' : '🎵 Tắt nhạc';
+        if (b2) b2.textContent = bgmEnabled ? '🎵 Nhạc: BẬT' : '🎵 Nhạc: TẮT';
+
+        const s1 = document.getElementById('btn-stu-sound');
+        const s2 = document.getElementById('btn-join-sound');
+        if (s1) s1.textContent = sfxEnabled ? '🔊 Hiệu ứng' : '🔇 Tắt SFX';
+        if (s2) s2.textContent = sfxEnabled ? '🔊 SFX' : '🔇 Tắt';
+      }
+
+      // Tự động mở khóa âm thanh khi người dùng chạm lần đầu
+      window.addEventListener('pointerdown', () => {
+        getCtx();
+        if (bgmEnabled && !bgmTimer) startBgm();
+      }, { once: true });
+
       return {
-        toggleUI: () => {
-          enabled = !enabled;
-          const b = document.getElementById('btn-stu-sound');
-          if (b) b.textContent = enabled ? '🔊' : '🔇';
+        startBgm,
+        stopBgm,
+        toggleBgm: () => {
+          bgmEnabled = !bgmEnabled;
+          if (bgmEnabled) startBgm();
+          else stopBgm();
+          updateButtons();
         },
-        climbUp: () => { play(523.25, 0, 0.12); play(659.25, 0.1, 0.14); play(783.99, 0.2, 0.22); },
-        wrong: () => { play(240, 0, 0.14, 'sawtooth', 0.10); play(185, 0.12, 0.2, 'sawtooth', 0.10); },
-        raidWin: () => { [587.33, 783.99, 987.77, 1174.66].forEach((hz, i) => play(hz, i * 0.08, 0.22, 'triangle', 0.18)); },
-        shieldBlock: () => { play(440, 0, 0.1, 'square', 0.08); play(660, 0.09, 0.18, 'triangle', 0.14); },
-        victory: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((hz, i) => play(hz, i * 0.1, 0.28, 'triangle', 0.2)); }
+        toggleSfx: () => {
+          sfxEnabled = !sfxEnabled;
+          if (sfxEnabled) tone(659.25, 0, 0.12, 'triangle', 0.14);
+          updateButtons();
+        },
+        // Nhạc chuông thông báo vào phòng / bắt đầu game
+        ringtone: () => {
+          [659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((hz, i) => {
+            tone(hz, i * 0.11, 0.22, 'sine', 0.18);
+          });
+        },
+        // Trả lời đúng / leo núi
+        climbUp: () => {
+          tone(523.25, 0, 0.12, 'triangle', 0.18);
+          tone(659.25, 0.09, 0.14, 'triangle', 0.18);
+          tone(783.99, 0.18, 0.22, 'triangle', 0.20);
+        },
+        // Trả lời sai / mất tim
+        wrong: () => {
+          tone(260, 0, 0.15, 'sawtooth', 0.13);
+          tone(195, 0.13, 0.24, 'sawtooth', 0.14);
+        },
+        // Dùng vật phẩm trong Balo
+        itemUse: () => {
+          tone(587.33, 0, 0.10, 'sine', 0.16);
+          tone(880.00, 0.08, 0.18, 'triangle', 0.18);
+        },
+        // Mở rương báu
+        chestOpen: () => {
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((hz, i) => {
+            tone(hz, i * 0.07, 0.20, 'triangle', 0.18);
+          });
+        },
+        // Còi báo động kích hoạt Point Raid
+        raidAlarm: () => {
+          tone(440, 0, 0.12, 'square', 0.12);
+          tone(587.33, 0.12, 0.12, 'square', 0.14);
+          tone(440, 0.24, 0.12, 'square', 0.12);
+          tone(659.25, 0.36, 0.20, 'square', 0.15);
+        },
+        // Cướp điểm thành công
+        raidWin: () => {
+          [587.33, 783.99, 987.77, 1174.66].forEach((hz, i) => tone(hz, i * 0.08, 0.22, 'triangle', 0.20));
+        },
+        // Khiên chặn Raid
+        shieldBlock: () => {
+          tone(440, 0, 0.10, 'square', 0.10);
+          tone(660, 0.09, 0.20, 'triangle', 0.16);
+        },
+        // Fanfare Chiến thắng
+        victory: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1318.51];
+          const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62, 0.76];
+          notes.forEach((hz, i) => tone(hz, times[i], i === notes.length - 1 ? 0.45 : 0.18, 'triangle', 0.22));
+        },
+        // Hiệu ứng Thua cuộc / Hết thể lực (descending trombone)
+        defeat: () => {
+          const notes = [392.00, 369.99, 349.23, 329.63, 246.94];
+          const times = [0, 0.18, 0.36, 0.54, 0.74];
+          notes.forEach((hz, i) => tone(hz, times[i], i === notes.length - 1 ? 0.55 : 0.20, 'sawtooth', 0.15));
+        }
       };
     })();
 
     /* =====================================================================
-     * FX CANVAS (PARTICLES & CONFETTI)
+     * 2. FX CANVAS (CONFETTI THẮNG & HIỆU ỨNG RUNG / THUA)
      * ===================================================================== */
     const FxCanvas = (() => {
       const canvas = document.getElementById('fx-canvas');
@@ -808,7 +785,7 @@
       function burst(x, y, colors, count = 36) {
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-          const spd = 2 + Math.random() * 5;
+          const spd = 2.5 + Math.random() * 5.5;
           particles.push({
             x: x || canvas.width * 0.5,
             y: y || canvas.height * 0.4,
@@ -824,15 +801,31 @@
 
       function confettiRain() {
         const colors = ['#FACC15', '#4ADE80', '#38BDF8', '#FB7185', '#C084FC'];
-        for (let i = 0; i < 120; i++) {
+        for (let i = 0; i < 130; i++) {
           particles.push({
             x: Math.random() * canvas.width,
-            y: -20 - Math.random() * 300,
-            vx: (Math.random() - 0.5) * 3,
-            vy: 2.5 + Math.random() * 4,
+            y: -20 - Math.random() * 320,
+            vx: (Math.random() - 0.5) * 3.5,
+            vy: 2.5 + Math.random() * 4.5,
             size: 7 + Math.random() * 6,
             color: colors[i % colors.length],
-            life: 1.4
+            life: 1.5
+          });
+        }
+        if (!raf) loop();
+      }
+
+      function defeatAshRain() {
+        const colors = ['#94A3B8', '#64748B', '#F43F5E', '#475569'];
+        for (let i = 0; i < 70; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: -10 - Math.random() * 200,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: 1.5 + Math.random() * 2.5,
+            size: 5 + Math.random() * 5,
+            color: colors[i % colors.length],
+            life: 1.3
           });
         }
         if (!raf) loop();
@@ -843,8 +836,8 @@
         particles = particles.filter((p) => {
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.12;
-          p.life -= 0.022;
+          p.vy += 0.11;
+          p.life -= 0.02;
           if (p.life <= 0) return false;
           ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
           ctx.fillStyle = p.color;
@@ -856,11 +849,11 @@
         else raf = null;
       }
 
-      return { burst, confettiRain };
+      return { burst, confettiRain, defeatAshRain };
     })();
 
     /* =====================================================================
-     * MODULE 3: QUESTION ENGINE (SỐ NGUYÊN, ƯỚC & BỘI – TOÁN 6)
+     * 3. QUESTION ENGINE & ZONES (ĐỒNG BỘ VỚI BẢN GIÁO VIÊN)
      * ===================================================================== */
     const QuestionEngine = (() => {
       const BANK = [
@@ -909,16 +902,7 @@
       return { buildDeck, getRaidQuestion };
     })();
 
-    /* =====================================================================
-     * STATE STORE & REALTIME HELPERS
-     * ===================================================================== */
-    const State = {
-      room: null,
-      students: {},
-      answers: [],
-      raidEvents: [],
-      myId: null
-    };
+    
 
     const ZONES = [
       { level: 1, name: '1. FOREST BASE', altitude: 0, color: '#22C55E', yRatio: 0.88, xRatio: 0.14 },
@@ -928,46 +912,15 @@
       { level: 5, name: '5. SUMMIT PEAK', altitude: 1000, color: '#C084FC', yRatio: 0.15, xRatio: 0.50 }
     ];
 
-    function persistRoom() {
-      if (!State.room) return;
-      try {
-        localStorage.setItem(`summit_room_${State.room.room_id}`, JSON.stringify({
-          room: State.room,
-          students: State.students,
-          answers: State.answers,
-          raidEvents: State.raidEvents
-        }));
-      } catch (e) {}
-    }
+    const AVATARS = [
+      { id: 'climber', name: 'Leo Núi', emoji: '🧗' },
+      { id: 'fox', name: 'Cáo Đỏ', emoji: '🦊' },
+      { id: 'wolf', name: 'Sói Tuyết', emoji: '🐺' },
+      { id: 'eagle', name: 'Đại Bàng', emoji: '🦅' },
+      { id: 'bear', name: 'Gấu Núi', emoji: '🐻' },
+      { id: 'ninja', name: 'Ninja Đỉnh', emoji: '🥷' }
+    ];
 
-    function loadRoomLocal(code) {
-      try {
-        const raw = localStorage.getItem(`summit_room_${code}`);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
-    }
-
-    function syncBroadcast() {
-      if (!State.room) return;
-      persistRoom();
-      const payload = { room: State.room, students: State.students, answers: State.answers, raidEvents: State.raidEvents };
-      RealtimeSync.emit('STATE_UPDATE', payload);
-      if (window.FirebaseBridge) window.FirebaseBridge.syncState(payload).catch((e) => console.warn('Firebase sync deferred/blocked:', e));
-    }
-
-    RealtimeSync.onEvent((msg) => {
-      if (msg.type === 'STATE_UPDATE' && msg.payload) {
-        if (msg.payload.room) State.room = msg.payload.room;
-        if (msg.payload.students) State.students = msg.payload.students;
-        if (msg.payload.answers) State.answers = msg.payload.answers;
-        if (msg.payload.raidEvents) State.raidEvents = msg.payload.raidEvents;
-        AppShell.onStateChanged();
-      }
-    });
-
-    /* =====================================================================
-     * MODULE 1: MOUNTAIN MAP ENGINE (2.5D SIDE-VIEW MOUNTAIN)
-     * ===================================================================== */
     const MountainMapEngine = (() => {
       const TAU = Math.PI * 2;
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1305,1137 +1258,902 @@
       return {render};
     })();
 
+    
+
     /* =====================================================================
-     * MODULE 2: PLAYER MANAGEMENT & AVATAR PICKER
+     * 4. STUDENT GAME CONTROLLER (LEO NÚI + BALO VẬT PHẨM + POINT RAID)
      * ===================================================================== */
-    const AVATARS = [
-      { id: 'climber', name: 'Leo Núi', emoji: '🧗' },
-      { id: 'fox', name: 'Cáo Đỏ', emoji: '🦊' },
-      { id: 'wolf', name: 'Sói Tuyết', emoji: '🐺' },
-      { id: 'eagle', name: 'Đại Bàng', emoji: '🦅' },
-      { id: 'bear', name: 'Gấu Núi', emoji: '🐻' },
-      { id: 'ninja', name: 'Ninja Đỉnh', emoji: '🥷' }
-    ];
+    const State = {
+      room: null,
+      students: {},
+      answers: [],
+      raidEvents: [],
+      myId: null,
+      selectedAvatar: '🧗'
+    };
 
-    const PlayerManagement = (() => {
-      let chosenAvatar = AVATARS[0];
+    const StudentGame = (() => {
+      let qTimer = null;
+      let qTimeLeft = 20;
+      let questionStartTs = 0;
+      let currentQIndex = 0;
+      let answeredCurrent = false;
+      let doubleBoostActive = false;
+      let lastRoomStatus = null;
+      let endScreenShown = false;
 
-      function renderPicker() {
-        const grid = document.getElementById('avatar-picker-grid');
+      // Balo vật phẩm mặc định khi vào phòng
+      let bag = {
+        shield: 1,
+        boost: 1,
+        potion: 1,
+        raid: 1
+      };
+
+      let selectedRaidTarget = null;
+      let currentRaidQuestion = null;
+
+      function toast(text, tone = 'gold') {
+        const layer = document.getElementById('stu-toast-layer');
+        if (!layer) return;
+        const colors = {
+          gold: 'bg-amber-400 text-amber-950 border-amber-200',
+          emerald: 'bg-emerald-500 text-emerald-950 border-emerald-200',
+          rose: 'bg-rose-600 text-white border-rose-200',
+          sky: 'bg-sky-400 text-sky-950 border-sky-200'
+        };
+        const div = document.createElement('div');
+        div.className = `float-toast px-4 py-2 rounded-2xl border-2 font-black text-xs sm:text-sm shadow-xl ${colors[tone] || colors.gold}`;
+        div.textContent = text;
+        layer.appendChild(div);
+        setTimeout(() => div.remove(), 1300);
+      }
+
+      function initAvatarPicker() {
+        const grid = document.getElementById('stu-avatar-grid');
         if (!grid) return;
-        grid.innerHTML = AVATARS.map((av) => {
-          const active = av.id === chosenAvatar.id;
-          return `
-            <button type="button" onclick="PlayerManagement.pickAvatar('${av.id}')"
-              class="p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1 transition ${
-                active ? 'border-amber-300 bg-amber-400/25 scale-105' : 'border-slate-700 bg-slate-900/70 hover:bg-slate-800'
-              }">
-              <span class="text-2xl">${av.emoji}</span>
-              <span class="text-[11px] font-extrabold">${av.name}</span>
-            </button>`;
-        }).join('');
+        grid.innerHTML = AVATARS.map((av) => `
+          <button type="button" onclick="StudentGame.pickAvatar('${av.emoji}')" data-av="${av.emoji}"
+            class="av-btn p-2.5 rounded-2xl border-2 ${av.emoji === State.selectedAvatar ? 'bg-amber-300/25 border-amber-300 scale-105' : 'bg-slate-950/70 border-white/15'} flex flex-col items-center gap-1 transition">
+            <span class="text-2xl">${av.emoji}</span>
+            <span class="text-[10px] font-extrabold text-white">${av.name}</span>
+          </button>
+        `).join('');
       }
 
-      function pickAvatar(id) {
-        const fAv = AVATARS.find((a) => a.id === id);
-        if (fAv) { chosenAvatar = fAv; renderPicker(); }
-      }
-
-      function showErr(msg) {
-        const b = document.getElementById('join-err-msg');
-        b.textContent = msg;
-        b.classList.remove('hidden');
+      function pickAvatar(emoji) {
+        State.selectedAvatar = emoji;
+        initAvatarPicker();
+        SoundFX.itemUse();
       }
 
       async function joinRoom() {
-        document.getElementById('join-err-msg').classList.add('hidden');
-        const code = document.getElementById('join-room-id').value.trim().toUpperCase();
-        const name = document.getElementById('join-stu-name').value.trim();
-        if (!code) return showErr('⚠️ Em hãy nhập Mã phòng do giáo viên cung cấp!');
-        if (!name) return showErr('⚠️ Em hãy nhập Tên của mình trước khi vào phòng!');
+        const code = (document.getElementById('stu-room-input')?.value || '').trim().toUpperCase();
+        const name = (document.getElementById('stu-name-input')?.value || '').trim();
+        const errBox = document.getElementById('stu-join-error');
+        errBox.classList.add('hidden');
+
+        if (!code) {
+          errBox.textContent = '⚠️ Em hãy nhập Mã phòng gồm 6 ký tự từ giáo viên!';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (!name) {
+          errBox.textContent = '⚠️ Em hãy nhập Họ và tên của mình trước khi vào phòng!';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const btn = document.getElementById('btn-stu-join');
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang vào phòng...';
+
         try {
-          const remote = window.FirebaseBridge ? await window.FirebaseBridge.loadRoom(code) : null;
-          const snap = remote || loadRoomLocal(code);
-          if (!snap || !snap.room) return showErr('❌ Không tìm thấy phòng. Hãy kiểm tra mã phòng hoặc kết nối mạng.');
-          if (snap.room.status === 'ENDED') return showErr('⏹ Cuộc leo núi ở phòng này đã kết thúc.');
-          if (window.FirebaseBridge) await window.FirebaseBridge.ensureStudentAuth();
-          const firebaseUid = window.FirebaseBridge?.uid || null;
-          let stuId = firebaseUid ? `STU_${firebaseUid}` : sessionStorage.getItem('sr_student_id');
-          if (!stuId) { stuId = 'STU_' + Math.random().toString(36).substring(2, 8).toUpperCase(); sessionStorage.setItem('sr_student_id', stuId); }
-          State.room = snap.room;
-          State.students = snap.students || {};
-          State.answers = snap.answers || [];
-          State.raidEvents = snap.raidEvents || [];
-          State.myId = stuId;
-          window.__srMyStudentId = stuId;
-          sessionStorage.setItem('sr_room_id', code);
-          RealtimeSync.connect(code);
-          if (!State.students[stuId]) State.students[stuId] = createNewStudentRecord(stuId, name, chosenAvatar.emoji, State.room.status === 'RACING' ? 'ANSWERING' : 'WAITING');
-          else {
-            State.students[stuId].student_name = name; State.students[stuId].avatar = chosenAvatar.emoji;
-            if (State.students[stuId].status === 'DISCONNECTED') State.students[stuId].status = State.room.status === 'RACING' ? 'ANSWERING' : 'WAITING';
+          if (!window.FirebaseBridge) throw new Error('Chưa kết nối được Firebase.');
+          const roomMeta = await window.FirebaseBridge.loadRoomMeta(code);
+          if (!roomMeta) {
+            throw new Error(`Không tìm thấy phòng "${code}". Kiểm tra lại mã phòng với giáo viên nhé!`);
           }
-          syncBroadcast();
-          if (window.FirebaseBridge) window.FirebaseBridge.watchRoom(code, (data) => {
-            if (!data || State.room?.room_id !== code) return;
-            State.students = data.students || State.students;
-            State.answers = data.answers || State.answers;
-            State.raidEvents = data.raidEvents || State.raidEvents;
-            AppShell.onStateChanged();
-          });
-          AppShell.enterStudentClimb();
-        } catch (err) { console.error('Firebase join failed', err); showErr('❌ Không thể kết nối phòng. Kiểm tra mạng hoặc quyền truy cập Firebase rồi thử lại.'); }
+
+          const uid = await window.FirebaseBridge.ensureAuth();
+          State.myId = `STU_${uid}`;
+          State.room = roomMeta;
+
+          // Kiểm tra nếu học sinh từng vào phòng này trước đó thì khôi phục tiến trình
+          const existing = await window.FirebaseBridge.loadStudent(code, State.myId);
+          const studentRecord = existing || {
+            student_id: State.myId,
+            uid,
+            student_name: name,
+            avatar: State.selectedAvatar,
+            status: roomMeta.status === 'RACING' ? 'ANSWERING' : 'WAITING',
+            hearts: 3,
+            points: 0,
+            academic_score: 0,
+            altitude: 0,
+            progress: 0,
+            q_index: 0,
+            correct_count: 0,
+            incorrect_count: 0,
+            streak: 0,
+            shields: 1,
+            raid_wins: 0,
+            raids_done: 0,
+            raided_count: 0,
+            chests_opened: 0,
+            joined_at: Date.now()
+          };
+          studentRecord.student_name = name;
+          studentRecord.avatar = State.selectedAvatar;
+
+          if (existing) {
+            currentQIndex = existing.q_index || 0;
+            bag.shield = existing.shields ?? 1;
+          } else {
+            studentRecord.shields = bag.shield;
+          }
+
+          State.students[State.myId] = studentRecord;
+          await window.FirebaseBridge.saveStudent(code, studentRecord);
+
+          // Bật nhạc chuông chào mừng + nhạc nền phiêu lưu
+          SoundFX.ringtone();
+          SoundFX.startBgm();
+
+          document.getElementById('view-student-join').classList.add('hidden');
+          document.getElementById('view-student-climb').classList.remove('hidden');
+
+          window.FirebaseBridge.watchRoom(code, onRoomSnapshot);
+          renderHUD();
+          renderBag();
+        } catch (e) {
+          errBox.textContent = '❌ ' + (e?.message || 'Lỗi kết nối phòng.');
+          errBox.classList.remove('hidden');
+          SoundFX.wrong();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🚀 VÀO PHÒNG CHƠI NGAY';
+        }
       }
 
-      // Chế độ DEMO MODE chơi thử cục bộ với 2 nhà thám hiểm đối thủ để kiểm tra leo núi & cướp điểm
-      function startDemoMode() {
-        const name = document.getElementById('join-stu-name').value.trim() || 'Nhà Thám Hiểm';
-        const demoCode = 'DEMO6A';
-        const stuId = 'STU_ME';
+      function onRoomSnapshot(data) {
+        if (!data) return;
+        const prevMe = State.students[State.myId];
+        if (data.meta) State.room = { ...State.room, ...data.meta };
+        State.students = data.students || {};
+        State.answers = data.answers || [];
+        State.raidEvents = data.raidEvents || [];
 
-        State.room = {
-          room_id: demoCode,
-          class_name: 'Chế độ DEMO',
-          game_title: 'Chinh Phục Đỉnh Núi Toán 6',
-          status: 'RACING',
-          allow_raid: true,
-          allow_items: true,
-          questions: QuestionEngine.buildDeck(12)
-        };
-        State.myId = stuId;
-        State.answers = [];
-        State.raidEvents = [];
-        State.students = {
-          [stuId]: createNewStudentRecord(stuId, name, chosenAvatar.emoji, 'ANSWERING'),
-          'BOT_A': { ...createNewStudentRecord('BOT_A', 'Gia Huy', '🐺', 'ANSWERING'), points: 80, academic_score: 50, altitude: 300, progress: 0.30, correct_count: 3, incorrect_count: 1, shields: 1, raided_count: 0 },
-          'BOT_B': { ...createNewStudentRecord('BOT_B', 'Minh Anh', '🦅', 'ANSWERING'), points: 110, academic_score: 70, altitude: 450, progress: 0.45, correct_count: 4, incorrect_count: 1, shields: 0, raided_count: 0 }
-        };
+        const me = State.students[State.myId];
+        // Phát hiện nếu vừa bị bạn khác Point Raid trên Firebase
+        if (prevMe && me && (me.points || 0) < (prevMe.points || 0)) {
+          const diff = (prevMe.points || 0) - (me.points || 0);
+          toast(`⚠️ Báo động! Em vừa bị cướp mất ${diff} điểm!`, 'rose');
+          SoundFX.wrong();
+          document.getElementById('view-student-climb')?.classList.add('animate-shake');
+          setTimeout(() => document.getElementById('view-student-climb')?.classList.remove('animate-shake'), 360);
+        }
+        if (prevMe && me && (me.shields || 0) < (prevMe.shields || 0) && (me.points || 0) === (prevMe.points || 0)) {
+          toast('🛡️ Khiên Bảo Vệ đã tự động chặn 1 đòn Point Raid!', 'sky');
+          SoundFX.shieldBlock();
+        }
+        if (me) {
+          bag.shield = me.shields ?? bag.shield;
+        }
 
-        RealtimeSync.connect(demoCode);
-        syncBroadcast();
-        AppShell.enterStudentClimb();
+        const st = State.room?.status || 'WAITING';
+        if (st !== lastRoomStatus) {
+          if (st === 'RACING' && lastRoomStatus === 'WAITING') {
+            SoundFX.ringtone();
+            toast('🚀 Trận đấu bắt đầu! Leo đỉnh thôi!', 'emerald');
+            renderCurrentQuestion();
+          } else if (st === 'PAUSED') {
+            clearInterval(qTimer);
+            toast('⏸ Giáo viên đang tạm dừng trận đấu', 'gold');
+          } else if (st === 'RACING' && lastRoomStatus === 'PAUSED') {
+            SoundFX.ringtone();
+            toast('▶️ Trận đấu tiếp tục!', 'emerald');
+            if (!answeredCurrent) renderCurrentQuestion();
+          } else if (st === 'ENDED') {
+            clearInterval(qTimer);
+            showFinalScreen();
+          }
+          lastRoomStatus = st;
+        }
+
+        updateStatusBanner();
+        renderHUD();
+        renderBag();
+        renderLeaderboard();
       }
 
-      function createNewStudentRecord(id, name, avatar, status) {
-        return {
-          student_id: id,
-          student_name: name,
-          avatar,
-          status,
-          hearts: 3,
-          points: 0,
-          academic_score: 0,
-          altitude: 0,
-          progress: 0,
-          q_index: 0,
-          correct_count: 0,
-          incorrect_count: 0,
-          streak: 0,
-          shields: 1,
-          raid_wins: 0,
-          raids_done: 0,
-          raided_count: 0,
-          chests_opened: 0,
-          pending_chest: false
-        };
+      function updateStatusBanner() {
+        const st = State.room?.status || 'WAITING';
+        const me = State.students[State.myId];
+        const banner = document.getElementById('stu-status-banner');
+        const qCard = document.getElementById('stu-question-card');
+        if (!banner || !qCard) return;
+
+        if (st === 'RACING' && me && me.status !== 'FINISHED' && (me.hearts ?? 3) > 0) {
+          banner.classList.add('hidden');
+          qCard.classList.remove('hidden');
+          if (!document.getElementById('q-options-grid').children.length) {
+            renderCurrentQuestion();
+          }
+        } else {
+          qCard.classList.add('hidden');
+          banner.classList.remove('hidden');
+          const title = document.getElementById('stu-banner-title');
+          const sub = document.getElementById('stu-banner-sub');
+          if (st === 'PAUSED') {
+            title.textContent = '⏸ Trận đấu đang tạm dừng';
+            sub.textContent = 'Hãy lắng nghe hướng dẫn của giáo viên, trò chơi sẽ tiếp tục ngay sau ít giây.';
+          } else if (me && ((me.hearts ?? 3) <= 0 || me.status === 'FINISHED')) {
+            title.textContent = (me.hearts ?? 3) <= 0 ? '💔 Em đã hết thể lực leo núi!' : '🏁 Em đã hoàn thành tất cả câu hỏi!';
+            sub.textContent = 'Em vẫn có thể dùng Balo & Point Raid hoặc theo dõi bảng xếp hạng cho đến khi giáo viên kết thúc trận đấu.';
+          } else {
+            title.textContent = '⏳ Đang chờ giáo viên bắt đầu game...';
+            sub.textContent = 'Em đã vào phòng thành công! Chuẩn bị chinh phục đỉnh núi Toán 6 nhé.';
+          }
+        }
       }
 
-      renderPicker();
-      return { pickAvatar, joinRoom, startDemoMode };
-    })();
+      function renderCurrentQuestion() {
+        const questions = State.room?.questions || QuestionEngine.buildDeck(12);
+        const me = State.students[State.myId];
+        if (!me) return;
 
-    /* =====================================================================
-     * MODULE 4, 5, 6, 7: CLIMBING, SCORE, RAID & ITEM ENGINES
-     * ===================================================================== */
-    const ClimbingEngine = (() => {
-      let timerHandle = null;
-      let secLeft = 15;
-      let startTs = 0;
-      let activeQ = null;
-      let locked = false;
+        if (currentQIndex >= questions.length || (me.hearts ?? 3) <= 0) {
+          me.status = 'FINISHED';
+          persistMe();
+          updateStatusBanner();
+          if ((me.hearts ?? 3) <= 0) {
+            showFinalScreen(true);
+          }
+          return;
+        }
 
-      function getMe() {
-        return State.students[State.myId] || null;
-      }
+        answeredCurrent = false;
+        const q = questions[currentQIndex];
+        document.getElementById('q-progress-pill').textContent = `CÂU ${currentQIndex + 1} / ${questions.length}`;
+        document.getElementById('q-chapter-pill').textContent = q.chapterLabel || 'Toán 6';
+        document.getElementById('q-text').textContent = q.question;
 
-      function openNextQuestion() {
-        const me = getMe();
-        if (!me || !State.room || State.room.status !== 'RACING') return;
-        const deck = State.room.questions || [];
-        if (me.q_index >= deck.length) return;
+        const boostPill = document.getElementById('q-boost-indicator');
+        if (doubleBoostActive) boostPill.classList.remove('hidden');
+        else boostPill.classList.add('hidden');
 
-        activeQ = deck[me.q_index];
-        locked = false;
-        secLeft = activeQ.timeLimit || 15;
-        startTs = Date.now();
+        const fb = document.getElementById('q-feedback-box');
+        fb.classList.add('hidden');
 
-        document.getElementById('mq-topic-badge').textContent = `${activeQ.chapterLabel} • ${activeQ.difficulty} (+${activeQ.acadPoints}đ HT)`;
-        document.getElementById('mq-question-text').textContent = activeQ.question;
-        document.getElementById('mq-timer-badge').textContent = `${secLeft}s`;
-        document.getElementById('mq-feedback').classList.add('hidden');
-
+        const grid = document.getElementById('q-options-grid');
         const letters = ['A', 'B', 'C', 'D'];
-        document.getElementById('mq-options').innerHTML = activeQ.options.map((opt, idx) => `
-          <button type="button" onclick="ClimbingEngine.answerQuestion(${idx})" class="opt-card opt-${idx}">
-            <span class="px-2.5 py-0.5 rounded-lg bg-black/25 text-xs font-black">${letters[idx]}</span>
-            <span>${opt}</span>
+        grid.innerHTML = q.options.map((opt, idx) => `
+          <button type="button" onclick="StudentGame.submitAnswer(${idx})" class="opt-card opt-${idx % 4}">
+            <span class="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center font-black shrink-0">${letters[idx]}</span>
+            <span class="text-left leading-tight">${opt}</span>
           </button>
         `).join('');
 
-        const modal = document.getElementById('modal-question');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        clearInterval(timerHandle);
-        timerHandle = setInterval(() => {
-          if (State.room?.status === 'PAUSED') return;
-          secLeft -= 1;
-          document.getElementById('mq-timer-badge').textContent = `${Math.max(0, secLeft)}s`;
-          if (secLeft <= 0) {
-            clearInterval(timerHandle);
-            finishAnswer(null, true);
+        // Timer
+        clearInterval(qTimer);
+        qTimeLeft = q.timeLimit || 20;
+        questionStartTs = Date.now();
+        updateTimerPill();
+        qTimer = setInterval(() => {
+          if (State.room?.status !== 'RACING' || answeredCurrent) return;
+          qTimeLeft--;
+          updateTimerPill();
+          if (qTimeLeft <= 0) {
+            clearInterval(qTimer);
+            submitAnswer(-1); // Hết giờ
           }
         }, 1000);
       }
 
-      function answerQuestion(optIdx) {
-        if (locked) return;
-        const chosen = activeQ.options[optIdx];
-        finishAnswer(chosen, false);
+      function updateTimerPill() {
+        const pill = document.getElementById('q-timer-pill');
+        if (!pill) return;
+        pill.textContent = `⏱️ ${Math.max(0, qTimeLeft)}s`;
+        pill.className = qTimeLeft <= 5
+          ? 'px-3 py-1 rounded-full bg-rose-950 border border-rose-400 text-xs font-black text-rose-300 animate-pulse'
+          : 'px-3 py-1 rounded-full bg-slate-950 border border-emerald-400/50 text-xs font-black text-emerald-300';
       }
 
-      function finishAnswer(chosen, isTimeout) {
-        if (locked) return;
-        locked = true;
-        clearInterval(timerHandle);
+      async function submitAnswer(optIdx) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+        clearInterval(qTimer);
 
-        const me = getMe();
-        const deck = State.room.questions || [];
-        const elapsed = Math.max(1, Math.round((Date.now() - startTs) / 1000));
-        const isCorrect = !isTimeout && chosen === activeQ.answer;
-        const fb = document.getElementById('mq-feedback');
+        const questions = State.room?.questions || [];
+        const q = questions[currentQIndex];
+        const me = State.students[State.myId];
+        if (!q || !me) return;
 
-        let acadGain = 0;
-        let gameGain = 0;
-        let stepsClimbed = 0;
+        const chosen = optIdx >= 0 ? q.options[optIdx] : '(Hết giờ)';
+        const isCorrect = chosen === q.answer;
+        const timeMs = Date.now() - questionStartTs;
 
-        if (isCorrect) {
-          me.correct_count = (me.correct_count || 0) + 1;
-          me.streak = (me.streak || 0) + 1;
-          acadGain = activeQ.acadPoints || 10;
-          gameGain = acadGain;
-
-          // Thưởng trả lời nhanh: +1 bậc thưởng
-          const fastBonus = elapsed <= Math.ceil((activeQ.timeLimit || 15) * 0.45);
-          stepsClimbed = fastBonus ? 2 : 1;
-          if (fastBonus) gameGain += 10;
-
-          // Thưởng chuỗi đúng liên tiếp
-          if (me.streak >= 3) gameGain += 15;
-
-          // Hoàn thành mốc checkpoint (mỗi 3 câu) nhận thưởng
-          me.q_index += 1;
-          if (me.q_index % 3 === 0) {
-            gameGain += 20;
-            if (State.room.allow_items) me.pending_chest = true;
+        // Khóa các nút đáp án & tô sáng đáp án đúng/sai
+        const btns = document.querySelectorAll('#q-options-grid button');
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (q.options[i] === q.answer) {
+            b.style.outline = '4px solid #FEF08A';
+          } else if (i === optIdx && !isCorrect) {
+            b.style.opacity = '0.55';
           }
+        });
 
-          me.academic_score = (me.academic_score || 0) + acadGain;
-          me.points = (me.points || 0) + gameGain;
-          me.altitude = Math.min(1000, (me.altitude || 0) + stepsClimbed * 85);
-          me.progress = Math.min(1, me.q_index / Math.max(1, deck.length));
-
-          if (me.q_index >= deck.length) {
-            me.altitude = 1000;
-            me.progress = 1;
-            me.status = 'FINISHED';
-          } else {
-            me.status = 'CORRECT';
-          }
-
-          SoundFX.climbUp();
-          FxCanvas.burst(window.innerWidth * 0.5, window.innerHeight * 0.45, ['#4ADE80', '#FACC15', '#38BDF8'], 32);
-          fb.className = 'p-3.5 rounded-2xl text-center font-black text-sm sm:text-base bg-emerald-500/25 border border-emerald-400 text-emerald-200';
-          fb.textContent = `✅ Chính xác! +${acadGain} điểm học tập, +${gameGain} điểm game, leo +${stepsClimbed} bậc!`;
-        } else {
-          me.incorrect_count = (me.incorrect_count || 0) + 1;
-          me.streak = 0;
-          me.status = 'INCORRECT';
-          SoundFX.wrong();
-          fb.className = 'p-3.5 rounded-2xl text-center font-black text-sm sm:text-base bg-rose-500/25 border border-rose-400 text-rose-200 animate-shake';
-          fb.textContent = isTimeout
-            ? '⏰ Hết giờ! Nhà thám hiểm tạm đứng yên, thử lại câu này nhé.'
-            : '❌ Chưa chính xác! Nhân vật giữ nguyên độ cao, thử lại câu này nhé.';
-        }
-
+        const fb = document.getElementById('q-feedback-box');
+        const fbMsg = document.getElementById('q-feedback-msg');
         fb.classList.remove('hidden');
 
-        // Lưu bản ghi lịch sử từng câu (không ghi đè, không đổi điểm học tập khi cướp điểm)
-        State.answers.push({
-          id: `ANS_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          room_id: State.room.room_id,
-          student_id: me.student_id,
-          student_name: me.student_name,
-          question_id: activeQ.id,
-          chapter: activeQ.chapter,
-          chapterLabel: activeQ.chapterLabel,
-          subSkill: activeQ.subSkill,
-          difficulty: activeQ.difficulty,
-          question_text: activeQ.question,
-          selected_answer: isTimeout ? '(Hết giờ)' : chosen,
-          correct_answer: activeQ.answer,
-          is_correct: isCorrect,
-          response_time: elapsed,
-          academic_score: acadGain,
-          answered_at: new Date().toISOString()
-        });
+        let gainedGamePts = 0;
+        let gainedAcadPts = 0;
 
-        syncBroadcast();
+        if (isCorrect) {
+          const speedBonus = Math.max(0, Math.round((qTimeLeft / (q.timeLimit || 20)) * 10));
+          const mult = doubleBoostActive ? 2 : 1;
+          gainedAcadPts = q.acadPoints || 10;
+          gainedGamePts = ((q.acadPoints || 10) + speedBonus) * mult;
+          doubleBoostActive = false;
 
-        setTimeout(() => {
-          const modal = document.getElementById('modal-question');
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          AppShell.refreshStudentHUD();
+          me.correct_count = (me.correct_count || 0) + 1;
+          me.streak = (me.streak || 0) + 1;
+          me.points = (me.points || 0) + gainedGamePts;
+          me.academic_score = (me.academic_score || 0) + gainedAcadPts;
+          me.q_index = currentQIndex + 1;
+          me.progress = Math.min(1, (currentQIndex + 1) / Math.max(1, questions.length));
+          me.altitude = Math.round(me.progress * 1000);
 
-          if (me.q_index >= deck.length && State.room.room_id === 'DEMO6A') {
-            State.room.status = 'ENDED';
-            AppShell.showWinnerScreen();
+          SoundFX.climbUp();
+          FxCanvas.burst(window.innerWidth * 0.35, window.innerHeight * 0.45, ['#FACC15', '#4ADE80', '#38BDF8'], 32);
+
+          fb.className = 'p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-950/85 text-emerald-200 text-sm font-extrabold flex items-center justify-between gap-3';
+          fbMsg.textContent = `✅ Chính xác! +${gainedGamePts} điểm leo núi & leo lên ${me.altitude}m!`;
+
+          // Mở rương báu mỗi khi đạt chuỗi 2 câu đúng liên tiếp
+          if (me.streak > 0 && me.streak % 2 === 0) {
+            grantChestReward(me);
           }
-        }, 1150);
-      }
-
-      return { openNextQuestion, answerQuestion };
-    })();
-
-    const ItemEngine = (() => {
-      function openTreasureChest() {
-        const me = State.students[State.myId];
-        if (!me || !me.pending_chest) return;
-        me.pending_chest = false;
-
-        const roll = Math.random();
-        let msg = '';
-        if (roll < 0.35) {
-          me.points = (me.points || 0) + 40;
-          msg = '🪙 Mở Rương Kho Báu nhận Golden Coin (+40 điểm game)!';
-        } else if (roll < 0.68) {
-          me.shields = Math.min(2, (me.shields || 0) + 1);
-          msg = '🛡️ Mở Rương Kho Báu nhận thêm SHIELD phòng thủ!';
         } else {
-          me.points = Math.round((me.points || 0) * 1.25);
-          msg = '✨ Mở Rương Kho Báu nhận Double Points (+25% điểm game)!';
+          doubleBoostActive = false;
+          me.incorrect_count = (me.incorrect_count || 0) + 1;
+          me.streak = 0;
+          me.hearts = Math.max(0, (me.hearts ?? 3) - 1);
+          me.q_index = currentQIndex + 1;
+
+          SoundFX.wrong();
+          document.getElementById('stu-question-card')?.classList.add('animate-shake');
+          setTimeout(() => document.getElementById('stu-question-card')?.classList.remove('animate-shake'), 360);
+
+          fb.className = 'p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-950/85 text-rose-200 text-sm font-extrabold flex items-center justify-between gap-3';
+          fbMsg.textContent = `❌ Chưa đúng! Đáp án đúng là: ${q.answer} (Còn ${me.hearts} ❤️)`;
         }
 
-        me.chests_opened = (me.chests_opened || 0) + 1;
-        SoundFX.raidWin();
-        FxCanvas.burst(window.innerWidth * 0.5, window.innerHeight * 0.4, ['#FACC15', '#FFFFFF'], 40);
-        document.getElementById('climb-status-text').textContent = msg;
-        syncBroadcast();
-        AppShell.refreshStudentHUD();
+        const ansRecord = {
+          id: `ANS_${me.student_id}_${currentQIndex}_${Date.now()}`,
+          student_id: me.student_id,
+          student_name: me.student_name,
+          question_id: q.id,
+          question_text: q.question,
+          chapter: q.chapter,
+          chapterLabel: q.chapterLabel,
+          selected_answer: chosen,
+          correct_answer: q.answer,
+          is_correct: isCorrect,
+          academic_score: gainedAcadPts,
+          game_points: gainedGamePts,
+          response_time_ms: timeMs,
+          answered_at: Date.now()
+        };
+        State.answers.push(ansRecord);
+
+        if (window.FirebaseBridge && State.room?.room_id) {
+          await Promise.all([
+            window.FirebaseBridge.saveStudent(State.room.room_id, me),
+            window.FirebaseBridge.pushAnswer(State.room.room_id, me.student_id, ansRecord)
+          ]);
+        }
+
+        renderHUD();
+        renderBag();
+        renderLeaderboard();
+
+        // Nếu hết tim -> phát hiệu ứng thua cuộc ngay
+        if ((me.hearts ?? 3) <= 0) {
+          setTimeout(() => showFinalScreen(true), 1100);
+        }
       }
 
-      return { openTreasureChest };
-    })();
+      function nextQuestion() {
+        currentQIndex++;
+        renderCurrentQuestion();
+      }
 
-    const RaidEngine = (() => {
-      let raidInterval = null;
-      let raidSec = 10;
-      let defender = null;
-      let raidQ = null;
-      let raidAnswered = false;
+      /* =================================================================
+       * 🎒 BALO VẬT PHẨM & RƯƠNG BÁU
+       * ================================================================= */
+      function grantChestReward(me) {
+        me.chests_opened = (me.chests_opened || 0) + 1;
+        const pool = [
+          { key: 'raid', label: '⚔️ +1 Vé POINT RAID (Cướp điểm đối thủ!)' },
+          { key: 'shield', label: '🛡️ +1 Khiên Bảo Vệ (Chống cướp điểm!)' },
+          { key: 'boost', label: '⚡ +1 Thuốc Tăng Tốc (x2 điểm câu tiếp theo!)' },
+          { key: 'potion', label: '🧪 +1 Bình Hồi Lực (+1 ❤️ & +40m độ cao!)' }
+        ];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        bag[pick.key] = (bag[pick.key] || 0) + 1;
+        if (pick.key === 'shield') me.shields = bag.shield;
 
-      function startChallenge(defenderId) {
-        const attacker = State.students[State.myId];
-        const target = State.students[defenderId];
-        if (!attacker || !target || !State.room?.allow_raid) return;
-        if (defenderId === State.myId) return;
+        SoundFX.chestOpen();
+        FxCanvas.confettiRain();
+        document.getElementById('chest-reward-desc').textContent = `Chuỗi ${me.streak} câu đúng liên tiếp! Em nhận được: ${pick.label}`;
+        const modal = document.getElementById('modal-chest');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderBag();
+      }
 
-        defender = target;
-        raidQ = QuestionEngine.getRaidQuestion();
-        raidSec = 10;
-        raidAnswered = false;
+      function closeChestModal() {
+        const modal = document.getElementById('modal-chest');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
 
-        document.getElementById('raid-vs-header').textContent = `⚔️ ${attacker.student_name} thách đấu ${defender.student_name} (Cướp 15% điểm, tối đa 30đ)`;
-        document.getElementById('raid-question-box').textContent = raidQ.q;
-        document.getElementById('raid-timer-text').textContent = `${raidSec}s`;
+      async function useItem(type) {
+        const me = State.students[State.myId];
+        if (!me) return;
+        if ((bag[type] || 0) <= 0) {
+          toast('🎒 Vật phẩm này trong Balo đã hết! Trả lời đúng 2 câu liên tiếp để mở rương nhé.', 'rose');
+          SoundFX.wrong();
+          return;
+        }
 
-        const letters = ['A', 'B', 'C', 'D'];
-        document.getElementById('raid-options').innerHTML = raidQ.options.map((op, idx) => `
-          <button type="button" onclick="RaidEngine.submitRaidAnswer(${idx})" class="opt-card opt-${idx}">
-            <span class="px-2 py-0.5 rounded bg-black/25 text-xs">${letters[idx]}</span>
-            <span>${op}</span>
+        if (type === 'shield') {
+          toast('🛡️ Khiên Bảo Vệ đang sẵn sàng trong Balo! Sẽ tự kích hoạt khi có bạn Raid em.', 'sky');
+          SoundFX.itemUse();
+          return;
+        }
+
+        if (type === 'boost') {
+          if (doubleBoostActive) {
+            toast('⚡ Thuốc Tăng Tốc x2 đã được bật sẵn cho câu hỏi này rồi!', 'gold');
+            return;
+          }
+          bag.boost--;
+          doubleBoostActive = true;
+          document.getElementById('q-boost-indicator')?.classList.remove('hidden');
+          SoundFX.itemUse();
+          toast('⚡ Đã kích hoạt x2 điểm cho câu hỏi hiện tại!', 'gold');
+        } else if (type === 'potion') {
+          bag.potion--;
+          me.hearts = Math.min(3, (me.hearts ?? 3) + 1);
+          me.altitude = Math.min(1000, (me.altitude || 0) + 40);
+          me.progress = Math.min(1, me.altitude / 1000);
+          SoundFX.itemUse();
+          FxCanvas.burst(window.innerWidth * 0.5, window.innerHeight * 0.5, ['#4ADE80', '#FACC15'], 26);
+          toast('🧪 Hồi phục +1 ❤️ và leo thêm +40m độ cao!', 'emerald');
+          if (window.FirebaseBridge && State.room?.room_id) {
+            await window.FirebaseBridge.saveStudent(State.room.room_id, me);
+          }
+        }
+
+        renderHUD();
+        renderBag();
+      }
+
+      function renderBag() {
+        const elS = document.getElementById('bag-cnt-shield');
+        const elB = document.getElementById('bag-cnt-boost');
+        const elP = document.getElementById('bag-cnt-potion');
+        const elR = document.getElementById('bag-cnt-raid');
+        if (elS) elS.textContent = `x${bag.shield || 0}`;
+        if (elB) elB.textContent = `x${bag.boost || 0}`;
+        if (elP) elP.textContent = `x${bag.potion || 0}`;
+        if (elR) elR.textContent = `x${bag.raid || 0} Lượt`;
+
+        const raidBtn = document.getElementById('bag-btn-raid');
+        if (raidBtn) {
+          if ((bag.raid || 0) > 0) raidBtn.classList.add('raid-pulse');
+          else raidBtn.classList.remove('raid-pulse');
+        }
+      }
+
+      /* =================================================================
+       * ⚔️ POINT RAID MECHANISM (THÁCH ĐẤU & CƯỚP ĐIỂM THỜI GIAN THỰC)
+       * ================================================================= */
+      function openRaidModal() {
+        if (State.room && State.room.allow_raid === false) {
+          toast('⚠️ Giáo viên đang tắt tính năng Point Raid trong phòng này.', 'rose');
+          SoundFX.wrong();
+          return;
+        }
+        if ((bag.raid || 0) <= 0) {
+          toast('⚔️ Em đã hết vé Point Raid! Trả lời đúng 2 câu liên tiếp để nhận thêm từ Rương Báu.', 'rose');
+          SoundFX.wrong();
+          return;
+        }
+
+        const targets = Object.values(State.students).filter((s) => s.student_id !== State.myId);
+        if (!targets.length) {
+          toast('👥 Chưa có đối thủ nào khác trong phòng để cướp điểm!', 'gold');
+          SoundFX.wrong();
+          return;
+        }
+
+        SoundFX.raidAlarm();
+        selectedRaidTarget = null;
+        document.getElementById('raid-step-target').classList.remove('hidden');
+        document.getElementById('raid-step-duel').classList.add('hidden');
+        document.getElementById('raid-step-result').classList.add('hidden');
+
+        const listEl = document.getElementById('raid-targets-list');
+        listEl.innerHTML = targets
+          .sort((a, b) => (b.points || 0) - (a.points || 0))
+          .map((t) => {
+            const stealEst = Math.max(10, Math.round((t.points || 0) * 0.25));
+            return `
+              <button type="button" onclick="StudentGame.selectRaidTarget('${t.student_id}')"
+                class="p-3 rounded-2xl bg-slate-950/85 hover:bg-rose-950/70 border border-rose-400/40 flex items-center justify-between text-left transition">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">${t.avatar || '🧗'}</span>
+                  <div>
+                    <div class="font-black text-sm text-white">${t.student_name}</div>
+                    <div class="text-[11px] text-slate-300">Độ cao: ${t.altitude || 0}m • Điểm hiện có: <b class="text-amber-300">${t.points || 0}đ</b></div>
+                  </div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black shrink-0">⚔️ Cướp ~${stealEst}đ</span>
+              </button>
+            `;
+          }).join('');
+
+        const modal = document.getElementById('modal-raid');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function selectRaidTarget(targetId) {
+        const target = State.students[targetId];
+        if (!target) return;
+        selectedRaidTarget = target;
+        currentRaidQuestion = QuestionEngine.getRaidQuestion();
+
+        document.getElementById('raid-step-target').classList.add('hidden');
+        document.getElementById('raid-step-duel').classList.remove('hidden');
+        document.getElementById('raid-target-banner').textContent = `${target.avatar || '🧗'} ${target.student_name} (${target.points || 0} điểm)`;
+        document.getElementById('raid-q-text').textContent = `Giải nhanh để cướp điểm: ${currentRaidQuestion.q}`;
+
+        const optsEl = document.getElementById('raid-q-options');
+        optsEl.innerHTML = currentRaidQuestion.options.map((opt, idx) => `
+          <button type="button" onclick="StudentGame.resolveRaid(${idx})"
+            class="p-3.5 rounded-2xl bg-slate-900 hover:bg-amber-400 hover:text-slate-950 border-2 border-amber-300/60 font-black text-base text-white transition">
+            ${opt}
           </button>
         `).join('');
-
-        const m = document.getElementById('modal-raid');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-
-        clearInterval(raidInterval);
-        raidInterval = setInterval(() => {
-          raidSec -= 1;
-          document.getElementById('raid-timer-text').textContent = `${Math.max(0, raidSec)}s`;
-          if (raidSec <= 0) {
-            clearInterval(raidInterval);
-            resolveRaid(false);
-          }
-        }, 1000);
       }
 
-      function submitRaidAnswer(idx) {
-        if (raidAnswered) return;
-        raidAnswered = true;
-        clearInterval(raidInterval);
-        resolveRaid(raidQ.options[idx] === raidQ.answer);
-      }
+      async function resolveRaid(optIdx) {
+        const me = State.students[State.myId];
+        const target = selectedRaidTarget ? (State.students[selectedRaidTarget.student_id] || selectedRaidTarget) : null;
+        if (!me || !target || !currentRaidQuestion) return;
 
-      function resolveRaid(attackerCorrect) {
-        const attacker = State.students[State.myId];
-        const m = document.getElementById('modal-raid');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
+        bag.raid = Math.max(0, (bag.raid || 0) - 1);
+        renderBag();
 
-        if (!attacker || !defender) return;
-        attacker.raids_done = (attacker.raids_done || 0) + 1;
-
+        const isWin = currentRaidQuestion.options[optIdx] === currentRaidQuestion.answer;
         let stolen = 0;
-        let blocked = false;
+        let shieldBlocked = false;
 
-        if (attackerCorrect && (defender.points || 0) > 0) {
-          if ((defender.shields || 0) > 0) {
-            defender.shields -= 1;
-            blocked = true;
+        if (isWin) {
+          if ((target.shields || 0) > 0) {
+            shieldBlocked = true;
+            target.shields = Math.max(0, (target.shields || 0) - 1);
             SoundFX.shieldBlock();
-            document.getElementById('climb-status-text').textContent = `🛡️ RAID BLOCKED! ${defender.student_name} kích hoạt SHIELD chặn đòn cướp điểm!`;
           } else {
-            stolen = Math.min(30, Math.max(5, Math.round((defender.points || 0) * 0.15)));
-            defender.points = Math.max(0, (defender.points || 0) - stolen);
-            defender.raided_count = (defender.raided_count || 0) + 1;
-            attacker.points = (attacker.points || 0) + stolen;
-            attacker.raid_wins = (attacker.raid_wins || 0) + 1;
+            stolen = Math.max(15, Math.round((target.points || 0) * 0.25));
+            target.points = Math.max(0, (target.points || 0) - stolen);
+            target.raided_count = (target.raided_count || 0) + 1;
+            me.points = (me.points || 0) + stolen;
+            me.raid_wins = (me.raid_wins || 0) + 1;
             SoundFX.raidWin();
-            FxCanvas.burst(window.innerWidth * 0.5, window.innerHeight * 0.4, ['#FACC15', '#FB7185'], 45);
-            document.getElementById('climb-status-text').textContent = `⚡ RAID SUCCESS! ${attacker.student_name} cướp thành công +${stolen} điểm từ ${defender.student_name}!`;
+            FxCanvas.confettiRain();
           }
         } else {
           SoundFX.wrong();
-          document.getElementById('climb-status-text').textContent = `❌ RAID FAILED! Không cướp được điểm lượt này.`;
         }
 
-        State.raidEvents.push({
-          id: `RAID_${Date.now()}`,
-          room_id: State.room.room_id,
-          attacker_id: attacker.student_id,
-          attacker_name: attacker.student_name,
-          defender_id: defender.student_id,
-          defender_name: defender.student_name,
-          winner_id: stolen > 0 ? attacker.student_id : null,
+        me.raids_done = (me.raids_done || 0) + 1;
+
+        const raidEvent = {
+          id: `RAID_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          attacker_id: me.student_id,
+          attacker_name: me.student_name,
+          defender_id: target.student_id,
+          defender_name: target.student_name,
           points_transferred: stolen,
-          shield_blocked: blocked,
-          created_at: new Date().toISOString()
-        });
-
-        syncBroadcast();
-        AppShell.refreshStudentHUD();
-      }
-
-      return { startChallenge, submitRaidAnswer };
-    })();
-
-    /* =====================================================================
-     * MODULE 10 & 12: TEACHER DASHBOARD & EXPORT ENGINE
-     * ===================================================================== */
-    const TeacherDashboard = (() => {
-      async function createRoom() {
-        if (window.FirebaseBridge && !window.FirebaseBridge.isTeacher) { alert('Vui lòng mở Teacher Link riêng của SPARKLE để tạo phòng.'); return; }
-        const code = 'MT' + Math.floor(1000 + Math.random() * 9000);
-        const className = document.getElementById('td-class-input').value.trim() || 'Lớp 6A';
-        const title = document.getElementById('td-game-title-input').value.trim() || 'Số nguyên, Ước & Bội';
-        const qCount = parseInt(document.getElementById('td-qcount-select').value, 10) || 12;
-        const allowRaid = document.getElementById('td-raid-toggle').checked;
-        const allowItems = document.getElementById('td-items-toggle').checked;
-
-        State.room = {
-          room_id: code,
-          class_name: className,
-          game_title: title,
-          status: 'WAITING',
-          allow_raid: allowRaid,
-          allow_items: allowItems,
-          questions: QuestionEngine.buildDeck(qCount)
+          shield_blocked: shieldBlocked,
+          created_at: Date.now()
         };
-        State.students = {};
-        State.answers = [];
-        State.raidEvents = [];
+        State.raidEvents.push(raidEvent);
 
-        document.getElementById('td-room-code-text').textContent = code;
-        RealtimeSync.connect(code);
-        if (window.FirebaseBridge) { try { await window.FirebaseBridge.createRoom(State.room); } catch (e) { console.error(e); alert('Không thể tạo phòng trên Firebase. Kiểm tra Teacher Link, cấu hình teacherLinkKey và Database Rules.'); return; } }
-        syncBroadcast();
-        if (window.FirebaseBridge) window.FirebaseBridge.watchRoom(code, (data) => { if (!data || State.room?.room_id !== code) return; State.students = data.students || {}; State.answers = data.answers || []; State.raidEvents = data.raidEvents || []; renderAll(); });
-
-        ['td-btn-start', 'td-btn-pause', 'td-btn-resume', 'td-btn-end'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.disabled = false;
-        });
-
-        renderAll();
-      }
-
-      function setRoomStatus(st) {
-        if (!State.room) return;
-        State.room.status = st;
-        Object.values(State.students).forEach((s) => {
-          if (st === 'RACING' && s.status === 'WAITING') s.status = 'ANSWERING';
-        });
-        syncBroadcast();
-        renderAll();
-      }
-
-      function endGame() {
-        setRoomStatus('ENDED');
-        AppShell.showWinnerScreen();
-      }
-
-      function copyStudentLink() {
-        const u = new URL(window.location.href);
-        u.searchParams.delete('role');
-        u.searchParams.delete('teacher');
-        if (State.room?.room_id) u.searchParams.set('room', State.room.room_id);
-        const ta = document.createElement('textarea');
-        ta.value = u.toString();
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-      }
-
-      function simulateDemoStudent() {
-        if (!State.room) return;
-        const sampleNames = ['Minh Anh', 'Hoàng Nam', 'Bảo Ngọc', 'Gia Huy', 'Khánh Linh'];
-        const sampleAvatars = ['🦊', '🐺', '🦅', '🐻', '🥷'];
-        const idx = Object.keys(State.students).length;
-        const id = `STU_SIM_${idx + 1}`;
-        const name = sampleNames[idx % sampleNames.length] + (idx >= 5 ? ` ${idx + 1}` : '');
-        State.students[id] = {
-          student_id: id,
-          student_name: name,
-          avatar: sampleAvatars[idx % sampleAvatars.length],
-          status: State.room.status === 'RACING' ? 'ANSWERING' : 'WAITING',
-          hearts: 3,
-          points: idx * 20,
-          academic_score: idx * 15,
-          altitude: idx * 120,
-          progress: Math.min(0.85, idx * 0.15),
-          q_index: idx,
-          correct_count: idx + 1,
-          incorrect_count: idx % 2,
-          streak: idx % 3,
-          shields: 1,
-          raid_wins: 0,
-          raids_done: 0,
-          raided_count: 0,
-          chests_opened: 0,
-          pending_chest: false
-        };
-        syncBroadcast();
-        renderAll();
-      }
-
-      function computeStudentSummary(stu) {
-        const c = stu.correct_count || 0;
-        const w = stu.incorrect_count || 0;
-        const totalQ = (State.room?.questions?.length) || 12;
-        const blank = Math.max(0, totalQ - (c + w));
-        const attempts = c + w;
-        const acc = attempts > 0 ? Math.round((c / attempts) * 100) : 0;
-        const maxAcad = totalQ * 25;
-        const acad10 = Math.min(10, Math.round(((stu.academic_score || 0) / Math.max(1, maxAcad)) * 100) / 10);
-
-        const hist = State.answers.filter((a) => a.student_id === stu.student_id);
-        const last3 = hist.slice(-3);
-        const wrongStreak3 = last3.length === 3 && last3.every((a) => !a.is_correct);
-        const isAlert = (attempts >= 2 && acc < 70) || wrongStreak3;
-
-        return { c, w, blank, acc, acad10, wrongStreak3, isAlert };
-      }
-
-      function renderAll() {
-        const badge = document.getElementById('td-status-badge');
-        if (badge) badge.textContent = State.room ? `TRẠNG THÁI: ${State.room.status}` : 'CHƯA MỞ PHÒNG';
-
-        const list = Object.values(State.students);
-        const total = list.length;
-        const playing = list.filter((s) => s.status !== 'FINISHED').length;
-        const done = list.filter((s) => s.status === 'FINISHED').length;
-        const ansCount = State.answers.length;
-        const correctAll = State.answers.filter((a) => a.is_correct).length;
-        const avgAcc = ansCount > 0 ? Math.round((correctAll / ansCount) * 100) : 0;
-
-        let sumAcad10 = 0;
-        list.forEach((s) => { sumAcad10 += computeStudentSummary(s).acad10; });
-        const avgAcad10 = total > 0 ? Math.round((sumAcad10 / total) * 10) / 10 : 0;
-
-        document.getElementById('td-s-total').textContent = total;
-        document.getElementById('td-s-playing').textContent = playing;
-        document.getElementById('td-s-done').textContent = done;
-        document.getElementById('td-s-ans').textContent = ansCount;
-        document.getElementById('td-s-acc').textContent = `${avgAcc}%`;
-        document.getElementById('td-s-acad').textContent = `${avgAcad10}/10`;
-        document.getElementById('td-s-chal').textContent = State.raidEvents.length;
-        document.getElementById('td-s-raids').textContent = State.raidEvents.filter((r) => r.points_transferred > 0).length;
-
-        // Live Activity Feed
-        const feed = document.getElementById('td-activity-feed');
-        const combined = [
-          ...State.answers.map((a) => ({
-            ts: a.answered_at,
-            text: `${a.student_name} ${a.is_correct ? 'trả lời đúng' : 'trả lời sai'} câu (${a.chapterLabel})`
-          })),
-          ...State.raidEvents.map((r) => ({
-            ts: r.created_at,
-            text: r.points_transferred > 0
-              ? `⚔️ ${r.attacker_name} cướp ${r.points_transferred} điểm từ ${r.defender_name}`
-              : r.shield_blocked
-              ? `🛡️ ${r.defender_name} chặn cướp điểm bằng Shield`
-              : `⚔️ ${r.attacker_name} thách đấu ${r.defender_name}`
-          }))
-        ].sort((a, b) => (a.ts < b.ts ? 1 : -1)).slice(0, 18);
-
-        if (feed) {
-          feed.innerHTML = combined.length
-            ? combined.map((c) => `<div class="p-2.5 rounded-xl bg-slate-950/75 border border-white/10 font-semibold text-slate-200">${c.text}</div>`).join('')
-            : `<div class="text-slate-400 italic text-center py-6">Chưa có hoạt động nào...</div>`;
+        if (window.FirebaseBridge && State.room?.room_id) {
+          await Promise.all([
+            window.FirebaseBridge.saveStudent(State.room.room_id, me),
+            window.FirebaseBridge.saveStudent(State.room.room_id, target),
+            window.FirebaseBridge.pushRaidEvent(State.room.room_id, me.student_id, raidEvent)
+          ]);
         }
-        const mapCount = document.getElementById('td-map-count');
-        if (mapCount) mapCount.textContent = total;
 
-        // Bảng học sinh
-        const kw = (document.getElementById('td-search-input')?.value || '').trim().toLowerCase();
-        const onlyAlert = document.getElementById('td-filter-alert')?.checked || false;
+        document.getElementById('raid-step-duel').classList.add('hidden');
+        document.getElementById('raid-step-result').classList.remove('hidden');
 
-        const filtered = list
-          .map((s) => ({ s, m: computeStudentSummary(s) }))
-          .filter(({ s, m }) => {
-            if (kw && !s.student_name.toLowerCase().includes(kw)) return false;
-            if (onlyAlert && !m.isAlert) return false;
-            return true;
-          })
-          .sort((a, b) => (b.s.points || 0) - (a.s.points || 0));
+        const iconEl = document.getElementById('raid-res-icon');
+        const titleEl = document.getElementById('raid-res-title');
+        const descEl = document.getElementById('raid-res-desc');
 
-        const tbody = document.getElementById('td-stu-tbody');
-        tbody.innerHTML = filtered.length
-          ? filtered.map(({ s, m }) => {
-              const alertBadge = m.wrongStreak3
-                ? `<span class="px-2 py-0.5 rounded bg-rose-600 text-[10px] font-black">SAI 3 LIÊN TIẾP</span>`
-                : m.acc < 50
-                ? `<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 text-[10px] font-extrabold">ĐỎ (${m.acc}%)</span>`
-                : m.acc < 70
-                ? `<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px] font-extrabold">CAM (${m.acc}%)</span>`
-                : `<span class="px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[10px] font-extrabold">XANH (${m.acc}%)</span>`;
-              return `
-                <tr onclick="TeacherDashboard.openStudentModal('${s.student_id}')" class="hover:bg-white/5 cursor-pointer">
-                  <td class="py-2.5 px-3 font-extrabold text-white">${s.avatar || '🧗'} ${s.student_name}</td>
-                  <td class="py-2.5 px-2 text-emerald-300 font-bold">${s.altitude || 0}m</td>
-                  <td class="py-2.5 px-2"><span class="text-emerald-300 font-bold">${m.c}</span> / <span class="text-rose-300 font-bold">${m.w}</span></td>
-                  <td class="py-2.5 px-2 font-black text-sky-300">${m.acad10}/10</td>
-                  <td class="py-2.5 px-2 font-black text-amber-300">${s.points || 0}</td>
-                  <td class="py-2.5 px-3">${alertBadge}</td>
-                </tr>`;
-            }).join('')
-          : `<tr><td colspan="6" class="py-5 text-center text-slate-400 italic">Chưa có học sinh.</td></tr>`;
-
-        // Biểu đồ 3 chương kiến thức
-        const topics = [
-          { key: 'integer', name: '1. Số nguyên', bar: 'bg-sky-400' },
-          { key: 'divisor', name: '2. Ước của số nguyên', bar: 'bg-amber-400' },
-          { key: 'multiple', name: '3. Bội của số nguyên', bar: 'bg-emerald-400' }
-        ];
-        document.getElementById('td-topic-bars').innerHTML = topics.map((t) => {
-          const items = State.answers.filter((a) => a.chapter === t.key);
-          const ok = items.filter((a) => a.is_correct).length;
-          const pct = items.length > 0 ? Math.round((ok / items.length) * 100) : 0;
-          return `
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span>${t.name}</span>
-                <span class="text-amber-300">${ok}/${items.length} (${pct}%)</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full ${t.bar} transition-all duration-300" style="width:${pct}%"></div>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      function openStudentModal(stuId) {
-        const s = State.students[stuId];
-        if (!s) return;
-        const m = computeStudentSummary(s);
-        const hist = State.answers.filter((a) => a.student_id === stuId);
-
-        document.getElementById('msd-title').textContent = `${s.avatar || '🧗'} ${s.student_name}`;
-        document.getElementById('msd-sub').textContent = `ID: ${s.student_id} • Độ cao: ${s.altitude || 0}m • Shield: ${s.shields || 0}`;
-        document.getElementById('msd-cards').innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-900"><div class="text-[11px] text-slate-400">Điểm học tập</div><div class="text-xl font-black text-sky-300">${m.acad10}/10</div></div>
-          <div class="p-3 rounded-xl bg-slate-900"><div class="text-[11px] text-slate-400">Điểm game</div><div class="text-xl font-black text-amber-300">${s.points || 0}</div></div>
-          <div class="p-3 rounded-xl bg-slate-900"><div class="text-[11px] text-slate-400">Đúng / Sai</div><div class="text-xl font-black text-emerald-300">${m.c} / ${m.w}</div></div>
-          <div class="p-3 rounded-xl bg-slate-900"><div class="text-[11px] text-slate-400">Độ chính xác</div><div class="text-xl font-black text-white">${m.acc}%</div></div>
-        `;
-
-        document.getElementById('msd-tbody').innerHTML = hist.length
-          ? hist.map((h) => `
-              <tr>
-                <td class="py-2 px-3 font-bold">${h.question_text}</td>
-                <td class="py-2 px-3 text-slate-300">${h.chapterLabel}</td>
-                <td class="py-2 px-3">${h.selected_answer}</td>
-                <td class="py-2 px-3 text-emerald-300 font-bold">${h.correct_answer}</td>
-                <td class="py-2 px-3 font-extrabold ${h.is_correct ? 'text-emerald-400' : 'text-rose-400'}">${h.is_correct ? 'Đúng' : 'Sai'}</td>
-                <td class="py-2 px-3 text-sky-300 font-bold">+${h.academic_score}</td>
-              </tr>`).join('')
-          : `<tr><td colspan="6" class="py-4 text-center text-slate-400 italic">Chưa có câu trả lời nào.</td></tr>`;
-
-        AppShell.openModal('modal-stu-detail');
-      }
-
-      return { createRoom, setRoomStatus, endGame, copyStudentLink, simulateDemoStudent, computeStudentSummary, renderAll, openStudentModal };
-    })();
-
-    const ExportEngine = (() => {
-      function exportExcel() {
-        if (!window.XLSX) return;
-        const code = State.room?.room_id || 'SUMMIT';
-        const stuRows = Object.values(State.students).map((s, i) => {
-          const m = TeacherDashboard.computeStudentSummary(s);
-          return {
-            'STT': i + 1,
-            'Mã HS': s.student_id,
-            'Họ tên': s.student_name,
-            'Độ cao (m)': s.altitude || 0,
-            'Đúng': m.c,
-            'Sai': m.w,
-            'Bỏ trống': m.blank,
-            'Độ chính xác (%)': m.acc,
-            'Điểm học tập (10)': m.acad10,
-            'Điểm game': s.points || 0
-          };
-        });
-        const histRows = State.answers.map((a, i) => ({
-          'STT': i + 1,
-          'Học sinh': a.student_name,
-          'Chủ đề': a.chapterLabel,
-          'Câu hỏi': a.question_text,
-          'Đáp án HS': a.selected_answer,
-          'Đáp án đúng': a.correct_answer,
-          'Kết quả': a.is_correct ? 'Đúng' : 'Sai',
-          'Điểm HT': a.academic_score
-        }));
-        const raidRows = State.raidEvents.map((r, i) => ({
-          'STT': i + 1,
-          'Người thách đấu': r.attacker_name,
-          'Đối thủ': r.defender_name,
-          'Điểm chuyển': r.points_transferred,
-          'Chặn bằng Shield': r.shield_blocked ? 'Có' : 'Không'
-        }));
-        const summaryRows = [
-          { 'Chỉ số': 'Mã phòng', 'Giá trị': code },
-          { 'Chỉ số': 'Lớp', 'Giá trị': State.room?.class_name || '' },
-          { 'Chỉ số': 'Số học sinh', 'Giá trị': stuRows.length },
-          { 'Chỉ số': 'Tổng câu trả lời', 'Giá trị': histRows.length }
-        ];
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'CLASS SUMMARY');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stuRows.length ? stuRows : [{ 'Thông báo': 'Chưa có dữ liệu' }]), 'STUDENT RESULTS');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(histRows.length ? histRows : [{ 'Thông báo': 'Chưa có dữ liệu' }]), 'QUESTION HISTORY');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(State.answers.filter((a) => a.chapter === 'integer').length ? State.answers.filter((a) => a.chapter === 'integer') : [{ 'Chủ đề': 'Số nguyên' }]), 'INTEGER ANALYSIS');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(State.answers.filter((a) => a.chapter === 'divisor').length ? State.answers.filter((a) => a.chapter === 'divisor') : [{ 'Chủ đề': 'Ước số nguyên' }]), 'DIVISOR ANALYSIS');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(State.answers.filter((a) => a.chapter === 'multiple').length ? State.answers.filter((a) => a.chapter === 'multiple') : [{ 'Chủ đề': 'Bội số nguyên' }]), 'MULTIPLE ANALYSIS');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(raidRows.length ? raidRows : [{ 'Thông báo': 'Chưa có lượt Raid' }]), 'RAID HISTORY');
-        XLSX.writeFile(wb, `SPARKLE_SummitRaiders_${code}.xlsx`);
-      }
-
-      function exportCSV() {
-        const code = State.room?.room_id || 'SUMMIT';
-        const headers = ['Họ tên', 'Độ cao (m)', 'Đúng', 'Sai', 'Điểm học tập (10)', 'Điểm game'];
-        const lines = [headers.join(',')];
-        Object.values(State.students).forEach((s) => {
-          const m = TeacherDashboard.computeStudentSummary(s);
-          lines.push([`"${s.student_name}"`, s.altitude || 0, m.c, m.w, m.acad10, s.points || 0].join(','));
-        });
-        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `SPARKLE_SummitRaiders_${code}.csv`;
-        a.click();
-      }
-
-      return { exportExcel, exportCSV };
-    })();
-
-    /* =====================================================================
-     * APP SHELL & ROLE SEPARATION
-     * ===================================================================== */
-    const AppShell = (() => {
-      const params = new URLSearchParams(window.location.search);
-      const isTeacher = params.get('role') === 'teacher' || !!params.get('teacher');
-      const visualPos = {};
-      let loopStarted = false;
-
-      function applyRole() {
-        const tdBtn = document.getElementById('btn-home-teacher');
-        const wTdBtn = document.getElementById('btn-winner-td');
-        if (isTeacher) {
-          tdBtn?.classList.remove('hidden');
-          tdBtn?.classList.add('flex');
-          wTdBtn?.classList.remove('hidden');
+        if (!isWin) {
+          iconEl.textContent = '💥';
+          titleEl.textContent = 'CƯỚP ĐIỂM THẤT BẠI!';
+          titleEl.className = 'text-xl font-black text-rose-300';
+          descEl.textContent = `Đáp án đúng phải là ${currentRaidQuestion.answer}. Em chưa lấy được điểm của ${target.student_name}.`;
+        } else if (shieldBlocked) {
+          iconEl.textContent = '🛡️';
+          titleEl.textContent = 'ĐỐI THỦ CÓ KHIÊN BẢO VỆ!';
+          titleEl.className = 'text-xl font-black text-sky-300';
+          descEl.textContent = `${target.student_name} đã dùng Khiên Bảo Vệ để chặn đòn Point Raid của em!`;
         } else {
-          tdBtn?.remove();
-          wTdBtn?.remove();
-          document.getElementById('view-teacher')?.remove();
+          iconEl.textContent = '⚔️💰';
+          titleEl.textContent = `CƯỚP THÀNH CÔNG +${stolen} ĐIỂM!`;
+          titleEl.className = 'text-xl font-black text-amber-300';
+          descEl.textContent = `Em đã đoạt ${stolen} điểm từ ${target.student_name} và vươn lên mạnh mẽ trên bảng xếp hạng!`;
         }
+
+        renderHUD();
+        renderLeaderboard();
       }
 
-      function hideViews() {
-        ['view-home', 'view-student-join', 'view-student-climb', 'view-winner', 'view-teacher'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
-        });
+      function closeRaidModal() {
+        const modal = document.getElementById('modal-raid');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       }
 
-      function goHome() {
-        hideViews();
-        document.getElementById('view-home').classList.remove('hidden');
-      }
-
-      function showStudentJoin() {
-        hideViews();
-        const v = document.getElementById('view-student-join');
-        v.classList.remove('hidden');
-        v.classList.add('flex');
-      }
-
-      function showTeacherDashboard() {
-        if (!isTeacher) return;
-        hideViews();
-        const v = document.getElementById('view-teacher');
-        if (!v) return;
-        v.classList.remove('hidden');
-        v.classList.add('flex');
-        TeacherDashboard.renderAll();
-        ensureLoop();
-      }
-
-      function enterStudentClimb() {
-        hideViews();
-        const v = document.getElementById('view-student-climb');
-        v.classList.remove('hidden');
-        v.classList.add('flex');
-        refreshStudentHUD();
-        ensureLoop();
-      }
-
-      function refreshStudentHUD() {
-        const room = State.room;
+      /* =================================================================
+       * 5. HUD, LEADERBOARD & WIN/LOSE END SCREEN
+       * ================================================================= */
+      function renderHUD() {
         const me = State.students[State.myId];
-        if (!room || !me) return;
-
-        const totalQ = room.questions?.length || 12;
-        document.getElementById('hud-room-badge').textContent = `PHÒNG: ${room.room_id}`;
-        document.getElementById('hud-player-title').textContent = `${me.avatar || '🧗'} ${me.student_name}`;
+        if (!me) return;
+        document.getElementById('hud-avatar').textContent = me.avatar || '🧗';
+        document.getElementById('hud-name').textContent = me.student_name;
+        document.getElementById('hud-room-pill').textContent = `PHÒNG ${State.room?.room_id || '------'}`;
+        document.getElementById('hud-lesson-title').textContent = `${State.room?.class_name || ''} • ${State.room?.game_title || 'Số nguyên, Ước & Bội'}`;
         document.getElementById('hud-points').textContent = me.points || 0;
-        document.getElementById('hud-altitude').textContent = me.altitude || 0;
-        document.getElementById('hud-shields').textContent = me.shields || 0;
+        document.getElementById('hud-alt').textContent = `${me.altitude || 0}m`;
+        document.getElementById('hud-streak').textContent = `🔥 ${me.streak || 0}`;
+        const h = Math.max(0, me.hearts ?? 3);
+        document.getElementById('hud-hearts').textContent = '❤️'.repeat(h) + '🖤'.repeat(Math.max(0, 3 - h));
 
-        const zoneIdx = Math.min(ZONES.length - 1, Math.floor((me.progress || 0) * (ZONES.length - 1)));
-        document.getElementById('hud-zone-sub').textContent = `${ZONES[zoneIdx].name} • Tầng ${zoneIdx + 1}/5`;
-
-        const inv = [];
-        inv.push(`<span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">🛡️ Khiên: ${me.shields || 0}/2</span>`);
-        if (me.pending_chest) inv.push(`<span class="px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-300 text-amber-200 font-extrabold">🧰 Có rương chờ mở!</span>`);
-        document.getElementById('inventory-list').innerHTML = inv.join('');
-
-        // Danh sách đối thủ để thách đấu Point Raid
-        const raidBox = document.getElementById('raid-targets-box');
-        const others = Object.values(State.students).filter((s) => s.student_id !== me.student_id && (s.points || 0) > 0);
-        if (room.allow_raid && others.length > 0 && room.status === 'RACING') {
-          raidBox.innerHTML = others.map((op) => `
-            <div class="flex items-center justify-between bg-slate-950/75 px-2.5 py-1.5 rounded-xl border border-white/10">
-              <span class="truncate font-bold text-slate-200">${op.avatar || '🧗'} ${op.student_name} (${op.points}đ)</span>
-              <button type="button" onclick="RaidEngine.startChallenge('${op.student_id}')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-[11px] font-black text-white shrink-0">
-                CHALLENGE
-              </button>
-            </div>`).join('');
-        } else {
-          raidBox.innerHTML = `<div class="text-[11px] text-slate-400 italic">${room.allow_raid ? 'Chưa có đối thủ có điểm để thách đấu.' : 'Giáo viên đã tắt chế độ thách đấu.'}</div>`;
-        }
-
-        // Bảng xếp hạng
-        const sortMode = document.getElementById('lb-sort-mode')?.value || 'points';
-        const sorted = Object.values(State.students).sort((a, b) => {
-          if (sortMode === 'altitude') return (b.altitude || 0) - (a.altitude || 0);
-          if (sortMode === 'correct') return (b.correct_count || 0) - (a.correct_count || 0);
-          return (b.points || 0) - (a.points || 0);
-        });
-
-        document.getElementById('stu-leaderboard-list').innerHTML = sorted.map((s, idx) => {
-          const isMe = s.student_id === me.student_id;
-          return `
-            <div class="p-2.5 rounded-xl border ${isMe ? 'bg-amber-400/20 border-amber-300' : 'bg-slate-950/70 border-white/10'} flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold truncate ${isMe ? 'text-amber-200' : 'text-white'}">#${idx + 1} ${s.avatar || '🧗'} ${s.student_name}</div>
-                <div class="text-[10px] text-slate-400">${s.altitude || 0}m • ${s.correct_count || 0} đúng • 🛡️${s.shields || 0}</div>
-              </div>
-              <span class="text-xs font-black text-amber-300 shrink-0">${s.points || 0}đ</span>
-            </div>`;
-        }).join('');
-
-        // Nút mở câu hỏi / mở rương
-        const stText = document.getElementById('climb-status-text');
-        const qBtn = document.getElementById('btn-climb-q');
-        const cBtn = document.getElementById('btn-open-chest');
-
-        cBtn.classList.toggle('hidden', !me.pending_chest);
-
-        if (room.status === 'WAITING') {
-          stText.textContent = '⏳ Đang chờ giáo viên bấm Bắt đầu game...';
-          qBtn.classList.add('hidden');
-        } else if (room.status === 'PAUSED') {
-          stText.textContent = '⏸ Cuộc leo núi đang tạm dừng.';
-          qBtn.classList.add('hidden');
-        } else if (room.status === 'ENDED') {
-          showWinnerScreen();
-        } else if (me.q_index >= totalQ) {
-          stText.textContent = '👑 Chúc mừng! Em đã chinh phục đỉnh núi SUMMIT PEAK!';
-          qBtn.classList.add('hidden');
-        } else {
-          stText.textContent = `⛰️ Sẵn sàng giải câu ${me.q_index + 1}/${totalQ} để leo lên tầng tiếp theo!`;
-          qBtn.classList.remove('hidden');
-        }
+        const zIdx = Math.min(4, Math.floor((me.progress || 0) * 4));
+        document.getElementById('map-zone-name').textContent = ZONES[zIdx]?.name || '1. FOREST BASE';
       }
 
-      function showWinnerScreen() {
-        hideViews();
-        const v = document.getElementById('view-winner');
-        v.classList.remove('hidden');
-        v.classList.add('flex');
-        SoundFX.victory();
-        FxCanvas.confettiRain();
-
+      function renderLeaderboard() {
+        const listEl = document.getElementById('stu-leaderboard-list');
+        const badgeEl = document.getElementById('lb-count-badge');
+        if (!listEl) return;
         const sorted = Object.values(State.students).sort((a, b) => (b.points || 0) - (a.points || 0));
-        const podiumOrder = [
-          { p: sorted[1], rank: 2, medal: '🥈', h: 'h-28 sm:h-32', bg: 'from-slate-300 to-slate-500 text-slate-950' },
-          { p: sorted[0], rank: 1, medal: '🥇', h: 'h-36 sm:h-44', bg: 'from-amber-300 to-amber-500 text-amber-950' },
-          { p: sorted[2], rank: 3, medal: '🥉', h: 'h-24 sm:h-28', bg: 'from-orange-300 to-amber-700 text-amber-950' }
-        ];
-
-        document.getElementById('champions-podium').innerHTML = podiumOrder.map((slot) => {
-          if (!slot.p) return '<div></div>';
+        if (badgeEl) badgeEl.textContent = `${sorted.length} bạn`;
+        const medals = ['🥇', '🥈', '🥉'];
+        listEl.innerHTML = sorted.map((s, idx) => {
+          const isMe = s.student_id === State.myId;
           return `
-            <div class="flex flex-col items-center gap-1.5">
-              <div class="text-3xl sm:text-4xl">${slot.p.avatar || '🧗'}</div>
-              <div class="font-extrabold text-xs sm:text-sm truncate max-w-full">${slot.p.student_name}</div>
-              <div class="text-xs font-black text-amber-300">${slot.p.points || 0} điểm • ${slot.p.altitude || 0}m</div>
-              <div class="w-full ${slot.h} rounded-t-2xl bg-gradient-to-b ${slot.bg} flex flex-col items-center justify-center border-t-2 border-white">
-                <span class="text-2xl">${slot.medal}</span>
-                <span class="font-black text-base">#${slot.rank}</span>
-              </div>
-            </div>`;
+            <div class="px-3 py-2 rounded-xl border ${isMe ? 'bg-amber-300/20 border-amber-300 text-amber-100' : 'bg-slate-950/70 border-white/10 text-slate-200'} flex items-center justify-between">
+              <span class="font-extrabold truncate">${medals[idx] || `#${idx + 1}`} ${s.avatar || '🧗'} ${s.student_name} ${isMe ? '(Em)' : ''}</span>
+              <span class="font-black text-amber-300 shrink-0">${s.points || 0}đ • ${s.altitude || 0}m</span>
+            </div>
+          `;
         }).join('');
+      }
 
-        // Danh hiệu phụ
-        const topRaider = [...sorted].sort((a, b) => (b.raid_wins || 0) - (a.raid_wins || 0))[0];
-        const topChest = [...sorted].sort((a, b) => (b.chests_opened || 0) - (a.chests_opened || 0))[0];
-        const topAcc = [...sorted].sort((a, b) => TeacherDashboard.computeStudentSummary(b).acc - TeacherDashboard.computeStudentSummary(a).acc)[0];
+      function showFinalScreen(forceLose = false) {
+        if (endScreenShown && !forceLose) return;
+        endScreenShown = true;
 
-        document.getElementById('champions-awards').innerHTML = `
-          <div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10"><div class="text-[11px] text-rose-300 font-bold">⚔️ Cướp điểm nhiều nhất</div><div class="font-extrabold text-sm mt-0.5">${topRaider ? `${topRaider.student_name} (${topRaider.raid_wins || 0})` : '—'}</div></div>
-          <div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10"><div class="text-[11px] text-amber-300 font-bold">🧰 Mở nhiều kho báu nhất</div><div class="font-extrabold text-sm mt-0.5">${topChest ? `${topChest.student_name} (${topChest.chests_opened || 0})` : '—'}</div></div>
-          <div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10"><div class="text-[11px] text-emerald-300 font-bold">🎯 Độ chính xác cao nhất</div><div class="font-extrabold text-sm mt-0.5">${topAcc ? `${topAcc.student_name} (${TeacherDashboard.computeStudentSummary(topAcc).acc}%)` : '—'}</div></div>
+        const me = State.students[State.myId] || {};
+        const sorted = Object.values(State.students).sort((a, b) => (b.points || 0) - (a.points || 0));
+        const myRank = sorted.findIndex((s) => s.student_id === State.myId) + 1;
+        const isLost = forceLose || (me.hearts ?? 3) <= 0 || ((me.correct_count || 0) === 0 && (me.incorrect_count || 0) > 0);
+
+        document.getElementById('view-student-climb').classList.add('hidden');
+        document.getElementById('view-winner').classList.remove('hidden');
+
+        const iconEl = document.getElementById('end-result-icon');
+        const titleEl = document.getElementById('end-result-title');
+        const subEl = document.getElementById('end-result-sub');
+
+        if (isLost) {
+          iconEl.textContent = '💔⛰️';
+          titleEl.textContent = 'THỬ THÁCH THẤT BẠI!';
+          titleEl.className = 'text-2xl sm:text-4xl font-black text-rose-300 uppercase tracking-tight';
+          subEl.textContent = `Đừng nản chí ${me.student_name || ''} nhé! Hãy ôn lại quy tắc Số nguyên, Ước & Bội để chinh phục lại đỉnh núi!`;
+          SoundFX.defeat();
+          FxCanvas.defeatAshRain();
+        } else {
+          iconEl.textContent = myRank === 1 ? '👑🏆' : '🎉⛰️';
+          titleEl.textContent = myRank === 1 ? 'QUÁN QUÂN ĐỈNH NÚI!' : `HOÀN THÀNH • HẠNG #${myRank || 1}!`;
+          titleEl.className = 'text-2xl sm:text-4xl font-black text-amber-300 uppercase tracking-tight';
+          subEl.textContent = `Tuyệt vời ${me.student_name || ''}! Em đã xuất sắc chinh phục hành trình Toán 6!`;
+          SoundFX.victory();
+          FxCanvas.confettiRain();
+        }
+
+        document.getElementById('end-personal-stats').innerHTML = `
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-amber-300/35"><div class="text-[11px] text-slate-400">Điểm Game</div><div class="text-xl font-black text-amber-300">${me.points || 0}</div></div>
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-sky-300/35"><div class="text-[11px] text-slate-400">Độ Cao</div><div class="text-xl font-black text-sky-300">${me.altitude || 0}m</div></div>
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-300/35"><div class="text-[11px] text-slate-400">Câu Đúng</div><div class="text-xl font-black text-emerald-300">${me.correct_count || 0}</div></div>
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-rose-300/35"><div class="text-[11px] text-slate-400">Điểm Raid Cướp</div><div class="text-xl font-black text-rose-300">${me.raid_wins || 0} trận</div></div>
         `;
 
-        document.getElementById('winner-tbody').innerHTML = sorted.map((s, i) => {
-          const m = TeacherDashboard.computeStudentSummary(s);
-          return `
-            <tr>
-              <td class="py-2.5 px-3 font-black text-amber-300">#${i + 1}</td>
-              <td class="py-2.5 px-3 font-extrabold">${s.avatar || '🧗'} ${s.student_name}</td>
-              <td class="py-2.5 px-2 text-emerald-300 font-bold">${s.altitude || 0}m</td>
-              <td class="py-2.5 px-2">${m.c}/${m.w}</td>
-              <td class="py-2.5 px-2 font-black text-sky-300">${m.acad10}/10</td>
-              <td class="py-2.5 px-3 font-black text-amber-300">${s.points || 0}</td>
-            </tr>`;
-        }).join('');
+        const medals = ['🥇', '🥈', '🥉'];
+        document.getElementById('end-podium-list').innerHTML = sorted.slice(0, 3).map((s, idx) => `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900 border border-amber-300/25">
+            <span class="font-black text-white">${medals[idx]} ${s.avatar || '🧗'} ${s.student_name}</span>
+            <span class="font-black text-amber-300">${s.points || 0} điểm • ${s.altitude || 0}m</span>
+          </div>
+        `).join('');
       }
 
-      function openChampionsScreen() {
-        if (Object.keys(State.students).length > 0) showWinnerScreen();
-        else openModal('modal-howto');
+      async function persistMe() {
+        const me = State.students[State.myId];
+        if (me && window.FirebaseBridge && State.room?.room_id) {
+          await window.FirebaseBridge.saveStudent(State.room.room_id, me);
+        }
       }
 
-      function playAgain() {
-        if (State.room?.room_id === 'DEMO6A') PlayerManagement.startDemoMode();
-        else showStudentJoin();
-      }
+      return {
+        initAvatarPicker,
+        pickAvatar,
+        joinRoom,
+        submitAnswer,
+        nextQuestion,
+        useItem,
+        closeChestModal,
+        openRaidModal,
+        selectRaidTarget,
+        resolveRaid,
+        closeRaidModal
+      };
+    })();
 
-      function onStateChanged() {
-        if (isTeacher) TeacherDashboard.renderAll();
-        if (State.myId && State.students[State.myId]) refreshStudentHUD();
-      }
-
-      function ensureLoop() {
-        if (loopStarted) return;
-        loopStarted = true;
-        function tick() {
-          const list = Object.values(State.students);
-          const c1 = document.getElementById('mountain-canvas');
-          if (c1 && c1.offsetParent !== null) MountainMapEngine.render(c1, list, visualPos, State.myId);
-          const c2 = document.getElementById('td-mountain-canvas');
-          if (c2 && c2.offsetParent !== null) MountainMapEngine.render(c2, list, visualPos, null);
-          requestAnimationFrame(tick);
+    // Animation loop cho bản đồ núi 2.5D của học sinh
+    const visualPos = {};
+    function startMapLoop() {
+      function tick() {
+        const c = document.getElementById('mountain-canvas');
+        if (c && c.offsetParent !== null) {
+          MountainMapEngine.render(c, Object.values(State.students), visualPos, State.myId);
         }
         requestAnimationFrame(tick);
       }
-
-      function openModal(id) {
-        const el = document.getElementById(id);
-        if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
-      }
-
-      function closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
-      }
-
-      window.addEventListener('DOMContentLoaded', () => {
-        applyRole();
-        const preRoom = params.get('room');
-        if (preRoom) {
-          const inp = document.getElementById('join-room-id');
-          if (inp) inp.value = preRoom.toUpperCase();
-        }
-      });
-
-      return {
-        goHome,
-        showStudentJoin,
-        showTeacherDashboard,
-        enterStudentClimb,
-        refreshStudentHUD,
-        showWinnerScreen,
-        openChampionsScreen,
-        playAgain,
-        onStateChanged,
-        openModal,
-        closeModal
-      };
-    })();
-  </script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
-  authDomain: "gamec6-1ca83.firebaseapp.com",
-  databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "gamec6-1ca83",
-  storageBucket: "gamec6-1ca83.firebasestorage.app",
-  messagingSenderId: "730994948854",
-  appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
-  measurementId: "G-1Y8TDV7R2L"
-};
-
-// Teacher access is a bearer link. The secret is supplied in the URL, never hard-coded here.
-const teacherToken = new URLSearchParams(location.search).get('teacher') || '';
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-let currentUser = null;
-let currentRoom = null;
-let stopRoomWatch = null;
-let teacherSessionReady = false;
-let authReadyResolve;
-const authReady = new Promise(resolve => authReadyResolve = resolve);
-
-const bridge = {
-  get uid() { return currentUser?.uid || null; },
-  get isTeacher() { return !!teacherToken; },
-  async ensureStudentAuth() {
-    await authReady;
-    if (auth.currentUser) { currentUser = auth.currentUser; return currentUser; }
-    const cred = await signInAnonymously(auth); currentUser = cred.user; return currentUser;
-  },
-  async ensureTeacherAuth() {
-    if (!teacherToken) throw new Error('Missing teacher link token');
-    await bridge.ensureStudentAuth();
-    if (!teacherSessionReady) {
-      await set(ref(db, `teacherSessions/${currentUser.uid}`), teacherToken);
-      teacherSessionReady = true;
+      requestAnimationFrame(tick);
     }
-    return currentUser;
-  },
-  async loadRoom(code) {
-    if (teacherToken) await bridge.ensureTeacherAuth(); else await bridge.ensureStudentAuth();
-    const base = `rooms/${code}`;
-    const [metaSnap, studentsSnap, answersSnap, raidsSnap] = await Promise.all([
-      get(ref(db, `${base}/meta`)), get(ref(db, `${base}/students`)),
-      get(ref(db, `${base}/answers`)), get(ref(db, `${base}/raidEvents`))
-    ]);
-    if (!metaSnap.exists()) return null;
-    const studentsByUid = studentsSnap.val() || {};
-    const students = {};
-    Object.values(studentsByUid).forEach(v => { if (v?.student_id) students[v.student_id] = v; });
-    const answersByUid = answersSnap.val() || {};
-    const answers = Object.values(answersByUid).flatMap(v => Array.isArray(v) ? v : []);
-    const raidEvents = Object.values(raidsSnap.val() || {}).flatMap(v => Array.isArray(v) ? v : []);
-    currentRoom = code;
-    return { room: metaSnap.val(), students, answers, raidEvents };
-  },
-  async createRoom(room) {
-    await bridge.ensureTeacherAuth();
-    await set(ref(db, `rooms/${room.room_id}/meta`), { ...room, created_by: currentUser.uid, created_at: Date.now() });
-    currentRoom = room.room_id;
-  },
-  async syncState(payload) {
-    if (!payload?.room?.room_id) return;
-    const code = payload.room.room_id;
-    if (teacherToken) {
-      await bridge.ensureTeacherAuth();
-      await set(ref(db, `rooms/${code}/meta`), { ...payload.room, created_by: currentUser.uid });
-      await set(ref(db, `rooms/${code}/teacherSnapshot`), { answers: payload.answers || [], raidEvents: payload.raidEvents || [], updated_at: Date.now() });
-    } else {
-      await bridge.ensureStudentAuth();
-      const studentId = window.__srMyStudentId || '';
-      const own = payload.students?.[studentId] || Object.values(payload.students || {}).find(x => x?.student_id === studentId);
-      if (own) await set(ref(db, `rooms/${code}/students/${currentUser.uid}`), { ...own, uid: currentUser.uid, updated_at: Date.now() });
-      const ownAnswers = (payload.answers || []).filter(a => a.student_id === studentId);
-      if (ownAnswers.length) await set(ref(db, `rooms/${code}/answers/${currentUser.uid}`), ownAnswers);
-    }
-  },
-  watchRoom(code, callback) {
-    if (stopRoomWatch) stopRoomWatch();
-    const root = ref(db, `rooms/${code}`);
-    stopRoomWatch = onValue(root, snap => {
-      const v = snap.val(); if (!v?.meta) return;
-      const students = {};
-      Object.values(v.students || {}).forEach(st => { if (st?.student_id) students[st.student_id] = st; });
-      const answers = Object.values(v.answers || {}).flatMap(a => Array.isArray(a) ? a : []);
-      const raids = Object.values(v.raidEvents || {}).flatMap(a => Array.isArray(a) ? a : []);
-      if (v.teacherSnapshot) (v.teacherSnapshot.answers || []).forEach(a => { if (!answers.some(x => x.id && x.id === a.id)) answers.push(a); });
-      callback({ room: v.meta, students, answers, raidEvents: raids });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      StudentGame.initAvatarPicker();
+      const urlRoom = new URLSearchParams(location.search).get('room');
+      if (urlRoom) {
+        const inp = document.getElementById('stu-room-input');
+        if (inp) inp.value = urlRoom.toUpperCase();
+      }
+      startMapLoop();
     });
-    return stopRoomWatch;
-  }
-};
-window.FirebaseBridge = bridge;
-onAuthStateChanged(auth, user => { currentUser = user; authReadyResolve(); });
-// Teacher link automatically creates an anonymous Firebase session and registers its bearer token.
-if (teacherToken) bridge.ensureTeacherAuth().catch(err => { console.error('SPARKLE teacher-link auth failed:', err); alert('Teacher Link chưa được cấp quyền trong Firebase. Hãy kiểm tra teacherLinkKey và Database Rules.'); });
-</script>
+  </script>
+
+  <!-- =================================================================
+       5. FIREBASE REALTIME DATABASE BRIDGE (GAME C6 - gamec6-1ca83)
+       ================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    let currentUser = null;
+    let stopWatch = null;
+    let authReadyResolve;
+    const authReady = new Promise((res) => (authReadyResolve = res));
+
+    function setFbBadge(ok, text) {
+      const el = document.getElementById('stu-fb-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = ok
+        ? 'inline-block mt-2.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-[11px] font-extrabold text-emerald-300'
+        : 'inline-block mt-2.5 px-3 py-1 rounded-full bg-rose-950/90 border border-rose-400/60 text-[11px] font-extrabold text-rose-300';
+    }
+
+    const bridge = {
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          return currentUser.uid;
+        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+      async loadRoomMeta(code) {
+        await bridge.ensureAuth();
+        const snap = await get(ref(db, `rooms/${code}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+      async loadStudent(code, stuId) {
+        await bridge.ensureAuth();
+        const snap = await get(ref(db, `rooms/${code}/students/${stuId}`));
+        return snap.exists() ? snap.val() : null;
+      },
+      async saveStudent(code, stuObj) {
+        await bridge.ensureAuth();
+        await set(ref(db, `rooms/${code}/students/${stuObj.student_id}`), stuObj);
+      },
+      async pushAnswer(code, stuId, ansObj) {
+        await bridge.ensureAuth();
+        const listRef = ref(db, `rooms/${code}/answers/${stuId}`);
+        const snap = await get(listRef);
+        const arr = Array.isArray(snap.val()) ? snap.val() : [];
+        arr.push(ansObj);
+        await set(listRef, arr);
+      },
+      async pushRaidEvent(code, stuId, raidObj) {
+        await bridge.ensureAuth();
+        const listRef = ref(db, `rooms/${code}/raidEvents/${stuId}`);
+        const snap = await get(listRef);
+        const arr = Array.isArray(snap.val()) ? snap.val() : [];
+        arr.push(raidObj);
+        await set(listRef, arr);
+      },
+      watchRoom(code, callback) {
+        if (stopWatch) stopWatch();
+        stopWatch = onValue(ref(db, `rooms/${code}`), (snap) => {
+          const v = snap.val();
+          if (!v) return;
+          const students = {};
+          Object.values(v.students || {}).forEach((s) => {
+            if (s?.student_id) students[s.student_id] = s;
+          });
+          const answers = Object.values(v.answers || {}).flatMap((a) => (Array.isArray(a) ? a : []));
+          const raidEvents = Object.values(v.raidEvents || {}).flatMap((r) => (Array.isArray(r) ? r : []));
+          callback({ meta: v.meta || null, students, answers, raidEvents });
+        });
+      }
+    };
+
+    window.FirebaseBridge = bridge;
+    onAuthStateChanged(auth, (u) => {
+      currentUser = u;
+      authReadyResolve();
+    });
+
+    bridge.ensureAuth()
+      .then(() => setFbBadge(true, '🟢 Sẵn sàng kết nối phòng trực tuyến'))
+      .catch(() => setFbBadge(false, '❌ Lỗi kết nối máy chủ Firebase'));
+  </script>
 </body>
 </html>

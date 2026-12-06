@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hải Trình Trục Đối Xứng - App Phiêu Lưu Toán 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Hiệu ứng giấy da cổ điển hơi bị rách mép */
+    .parchment-scroll {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 251, 235, 0.85), transparent 55%),
+        radial-gradient(circle at 82% 85%, rgba(146, 88, 28, 0.42), transparent 60%),
+        radial-gradient(circle at 50% 50%, rgba(254, 243, 199, 0.4), rgba(180, 125, 55, 0.25)),
+        linear-gradient(135deg, #f5e3b8 0%, #e4c587 48%, #cfa661 100%);
+      box-shadow:
+        inset 0 0 42px rgba(92, 50, 12, 0.68),
+        inset 0 0 12px rgba(60, 28, 5, 0.55),
+        0 24px 50px rgba(0, 0, 0, 0.85);
+      border-left: 2px solid #784415;
+      border-right: 2px solid #784415;
+      color: #2c1606;
+      clip-path: polygon(
+        0% 1.2%, 4% 0.2%, 8% 1.6%, 13% 0.4%, 17% 1.9%, 22% 0.3%, 27% 1.4%,
+        32% 0.1%, 37% 1.8%, 42% 0.5%, 47% 2.1%, 52% 0.3%, 57% 1.5%, 62% 0.2%,
+        67% 1.9%, 72% 0.4%, 77% 1.7%, 82% 0.2%, 87% 1.5%, 92% 0.3%, 96% 1.6%, 100% 0.5%,
+        100% 98.8%, 96% 99.8%, 92% 98.3%, 87% 99.6%, 82% 98.1%, 77% 99.7%, 72% 98.4%,
+        67% 99.9%, 62% 98.2%, 57% 99.5%, 52% 97.9%, 47% 99.7%, 42% 98.5%, 37% 99.8%,
+        32% 98.1%, 27% 99.6%, 22% 98.3%, 17% 99.8%, 13% 98.5%, 8% 99.7%, 4% 98.4%, 0% 99.5%
+      );
+    }
+
+    /* Phong cách Bảng Gỗ & Cuộn Giấy Kho Báu (Cảm hứng image_f8a908.jpg) */
+    .chest-wood-frame {
+      background: linear-gradient(180deg, #7c4a21 0%, #633816 55%, #4d2a0f 100%);
+      border: 4px solid #381d08;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 2px 0 rgba(255, 214, 153, 0.25);
+    }
+
+    .chest-header-banner {
+      background: linear-gradient(180deg, #d79e49 0%, #be8332 100%);
+      border: 3px solid #4a280d;
+      box-shadow: 0 6px 0 #4a280d, 0 10px 20px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 2px 0 rgba(74, 40, 13, 0.75);
+    }
+
+    .chest-parchment-body {
+      background-color: #f3e8c8;
+      border: 3px solid #593213;
+      box-shadow: inset 0 0 24px rgba(166, 135, 78, 0.35);
+      color: #4a2c11;
+    }
+
+    .chest-stat-row {
+      background-color: #e5d6ad;
+      border-radius: 10px;
+    }
+
+    .chest-green-btn {
+      background: linear-gradient(180deg, #98c72a 0%, #98c72a 50%, #83b21c 50%, #739e14 100%);
+      border: 3px solid #2e4506;
+      box-shadow: 0 5px 0 #3a5708, 0 10px 18px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 2px 0 rgba(46, 69, 6, 0.75);
+      color: #ffffff;
+    }
+
+    .chest-green-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .chest-green-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #3a5708, 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .chest-amber-btn {
+      background: linear-gradient(180deg, #f5b638 0%, #f5b638 50%, #df9b1c 50%, #c88310 100%);
+      border: 3px solid #4a280d;
+      box-shadow: 0 5px 0 #593213, 0 10px 18px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 2px 0 rgba(74, 40, 13, 0.75);
+      color: #ffffff;
+    }
+
+    .chest-amber-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .chest-amber-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #593213, 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .scroll-wrapper-shadow {
+      filter: drop-shadow(0 20px 32px rgba(0, 0, 0, 0.85));
+    }
+
+    .scroll-roller-left, .scroll-roller-right {
+      background: linear-gradient(90deg, #5e3511 0%, #d4ab63 28%, #fae8be 52%, #9c6525 85%, #472508 100%);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.75);
+      position: relative;
+    }
+
+    .scroll-roller-left::before, .scroll-roller-right::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 15%;
+      right: 15%;
+      height: 8px;
+      border-radius: 999px;
+      background: #472508;
+    }
+
+    .scroll-roller-left::after, .scroll-roller-right::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 15%;
+      right: 15%;
+      height: 8px;
+      border-radius: 999px;
+      background: #472508;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #091926;
+      color: #f8fafc;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-pirate {
+      font-family: 'Cinzel', serif;
+    }
+
+    @keyframes shipShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-10px, 6px) rotate(-1.5deg); }
+      30% { transform: translate(10px, -6px) rotate(1.5deg); }
+      45% { transform: translate(-8px, -4px) rotate(-1deg); }
+      60% { transform: translate(8px, 5px) rotate(1deg); }
+      75% { transform: translate(-5px, 2px) rotate(-0.5deg); }
+    }
+
+    .animate-shake {
+      animation: shipShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes oceanBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.6deg); }
+    }
+
+    .animate-bob {
+      animation: oceanBob 4.2s ease-in-out infinite;
+    }
+
+    @keyframes wheelTurn {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    .animate-wheel {
+      animation: wheelTurn 6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes damageFlash {
+      0% { opacity: 0.75; }
+      100% { opacity: 0; }
+    }
+
+    .damage-overlay {
+      animation: damageFlash 0.6s ease-out forwards;
+    }
+
+    @keyframes shipSailAcross {
+      0% { transform: translateX(-110px) translateY(6px) rotate(-3deg); }
+      25% { transform: translateX(-35px) translateY(-6px) rotate(2deg); }
+      50% { transform: translateX(40px) translateY(5px) rotate(-2deg); }
+      75% { transform: translateX(115px) translateY(-7px) rotate(2.5deg); }
+      100% { transform: translateX(185px) translateY(0px) rotate(0deg); }
+    }
+
+    @keyframes waveScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-120px); }
+    }
+
+    @keyframes seagullFly {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-8px) scaleY(0.8); }
+    }
+
+    .animate-sail-ship {
+      animation: shipSailAcross 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-wave-scroll {
+      animation: waveScroll 1.8s linear infinite;
+    }
+
+    .animate-seagull {
+      animation: seagullFly 1.6s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Lớp chớp đỏ khi tàu bị tấn công -->
+  <div id="damage-flash" class="fixed inset-0 bg-red-600 pointer-events-none opacity-0 z-50"></div>
+
+  <!-- Hộp thông báo Toast -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="bg-slate-950/90 backdrop-blur-md border-b border-amber-500/30 px-4 py-2.5 flex items-center justify-between z-40 sticky top-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-black text-lg">
+        ⚓
+      </div>
+      <div>
+        <h1 class="font-pirate font-bold text-amber-400 text-sm sm:text-lg leading-tight tracking-wide">HẢI TRÌNH TRỤC ĐỐI XỨNG</h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Toán Lớp 6 • Chinh Phục Đại Dương & Kho Báu Cổ Đại</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-toggle-sound" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label" class="hidden sm:inline">Âm thanh: Bật</span>
+      </button>
+
+      <button id="btn-home" class="hidden bg-rose-900/70 hover:bg-rose-800 border border-rose-500/40 text-rose-100 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+        Thoát Hải Trình
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MÀN HÌNH 1: SẢNH CHỜ PHONG CÁCH RƯƠNG KHO BÁU (GIỐNG ẢNH MẪU) ==================== -->
+  <main id="screen-lobby" class="relative flex-1 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+    <!-- Nền SVG Boong Tàu tối màu làm nổi bật khung Rương Kho Báu -->
+    <div id="lobby-bg-layer" class="absolute inset-0 z-0 bg-cover bg-center">
+      <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lobbySky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#071926"/>
+            <stop offset="55%" stop-color="#0d2b40"/>
+            <stop offset="100%" stop-color="#16425b"/>
+          </linearGradient>
+          <linearGradient id="lobbySea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0c354d"/>
+            <stop offset="100%" stop-color="#051622"/>
+          </linearGradient>
+        </defs>
+        <rect width="1440" height="470" fill="url(#lobbySky)"/>
+        <path d="M0 440 Q 360 395, 720 440 T 1440 440 L 1440 900 L 0 900 Z" fill="url(#lobbySea)"/>
+        <polygon points="200,900 465,455 975,455 1240,900" fill="#2d1507" opacity="0.75"/>
+      </svg>
+      <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-[3px]"></div>
+    </div>
+
+    <!-- Khung Bảng Gỗ Rương Kho Báu Trung Tâm (Theo mẫu image_f8a908.jpg) -->
+    <div class="relative z-10 w-full max-w-md sm:max-w-lg pt-5">
+      <!-- Thanh Tiêu Đề Ruy-băng Gỗ Vàng Nhô Ra Hai Bên -->
+      <div class="chest-header-banner relative z-20 -mx-3 sm:-mx-5 py-3 px-4 rounded-xl text-center">
+        <h2 class="font-extrabold text-white text-lg sm:text-2xl tracking-wider uppercase drop-shadow">
+          RƯƠNG KHO BÁU TOÁN 6
+        </h2>
+      </div>
+
+      <!-- Thân Bảng Gỗ Chính -->
+      <div class="chest-wood-frame -mt-2 pt-5 pb-5 px-3.5 sm:px-5 rounded-b-3xl rounded-t-xl relative">
+        <!-- Tấm Giấy Da Vàng Kem Bên Trong -->
+        <div class="chest-parchment-body rounded-2xl p-4 sm:p-5 space-y-4">
+          <!-- Minh họa Rương Kho Báu Vàng & Huy Hiệu Chuyên Đề -->
+          <div class="flex flex-col items-center text-center pt-1">
+            <svg viewBox="0 0 160 130" class="w-28 h-24 sm:w-32 sm:h-28 drop-shadow-[0_8px_12px_rgba(74,40,13,0.45)] animate-bob" xmlns="http://www.w3.org/2000/svg">
+              <!-- Thân rương gỗ & viền vàng -->
+              <rect x="26" y="54" width="108" height="58" rx="8" fill="#854d1e" stroke="#3b1d06" stroke-width="5"/>
+              <rect x="26" y="54" width="16" height="58" fill="#eab308" stroke="#3b1d06" stroke-width="4"/>
+              <rect x="118" y="54" width="16" height="58" fill="#eab308" stroke="#3b1d06" stroke-width="4"/>
+              <rect x="26" y="98" width="108" height="14" fill="#ca8a04" stroke="#3b1d06" stroke-width="4"/>
+              <!-- Nắp rương cong -->
+              <path d="M 22 56 C 22 20, 138 20, 138 56 Z" fill="#9a5b25" stroke="#3b1d06" stroke-width="5"/>
+              <path d="M 24 56 C 24 24, 42 24, 42 56 Z" fill="#facc15" stroke="#3b1d06" stroke-width="4"/>
+              <path d="M 118 56 C 118 24, 136 24, 136 56 Z" fill="#facc15" stroke="#3b1d06" stroke-width="4"/>
+              <rect x="22" y="48" width="116" height="12" rx="4" fill="#eab308" stroke="#3b1d06" stroke-width="4"/>
+              <!-- Ổ khóa vàng ở giữa -->
+              <rect x="64" y="46" width="32" height="34" rx="6" fill="#fde047" stroke="#3b1d06" stroke-width="4.5"/>
+              <circle cx="80" cy="60" r="4" fill="#3b1d06"/>
+              <polygon points="77,61 83,61 85,71 75,71" fill="#3b1d06"/>
+            </svg>
+            <span class="mt-1 inline-block px-3 py-0.5 rounded-full bg-[#e5d6ad] border border-[#b89f65] text-[#5c3614] text-[11px] font-extrabold uppercase tracking-wider">
+              🧭 Hình Có Trục Đối Xứng
+            </span>
+          </div>
+
+          <!-- Bảng Thông Số Luật Chơi (Phong cách TOKENS / SCRAPS / ITEM trong ảnh mẫu) -->
+          <div class="space-y-2 text-xs sm:text-sm font-extrabold text-[#4a2c11]">
+            <div class="chest-stat-row px-3 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-[#d94646] border-2 border-[#6e1717] flex items-center justify-center text-white text-sm shadow-sm">❤️</span>
+                <span class="uppercase tracking-wide">ĐỘ BỀN CHIẾN THUYỀN</span>
+              </div>
+              <span class="text-[#7c4a21] font-black">3 MẠNG</span>
+            </div>
+
+            <div class="chest-stat-row px-3 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-[#f59e0b] border-2 border-[#78350f] flex items-center justify-center text-white text-sm shadow-sm">🏝️</span>
+                <span class="uppercase tracking-wide">HẢI TRÌNH KHO BÁU</span>
+              </div>
+              <span class="text-[#7c4a21] font-black">7 HÒN ĐẢO</span>
+            </div>
+
+            <div class="chest-stat-row px-3 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-[#65a30d] border-2 border-[#365314] flex items-center justify-center text-white text-sm shadow-sm">🏆</span>
+                <span class="uppercase tracking-wide">ĐẤU TRƯỜNG LỚP 6</span>
+              </div>
+              <span class="text-[#7c4a21] font-black">MÃ PHÒNG</span>
+            </div>
+          </div>
+
+          <!-- Tab Chuyển Vai Trò (Học Sinh / Giáo Viên) -->
+          <div class="grid grid-cols-2 gap-2 p-1 bg-[#dfd0a6] rounded-xl border-2 border-[#b59c63]">
+            <button id="tab-student" class="py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm bg-[#7c4a21] text-amber-100 shadow transition">
+              ⛵ HỌC SINH
+            </button>
+            <button id="tab-teacher" class="py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm text-[#5c3614] hover:bg-[#d4c292] transition">
+              👑 GIÁO VIÊN
+            </button>
+          </div>
+
+          <!-- Form Học Sinh -->
+          <div id="panel-student" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#633816] mb-1">Tên Nhà Thám Hiểm (Họ & Tên)</label>
+              <input id="input-player-name" type="text" maxlength="25" placeholder="Ví dụ: Minh Khôi - 6A1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fffaf0] border-2 border-[#a88b4e] focus:border-[#633816] focus:outline-none text-[#3b1d06] font-bold text-sm placeholder-[#a38b5d]" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#633816] mb-1">Mã Phòng Của Lớp (6 ký tự)</label>
+              <input id="input-room-code" type="text" maxlength="8" placeholder="NHẬP MÃ PHÒNG..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#fffaf0] border-2 border-[#a88b4e] focus:border-[#633816] focus:outline-none text-[#854d1e] font-black tracking-widest uppercase text-base placeholder-[#a38b5d]" />
+            </div>
+
+            <div class="pt-1 space-y-2.5">
+              <button id="btn-join-room" class="chest-green-btn w-full py-3 px-4 rounded-xl font-black text-sm sm:text-base tracking-wide uppercase transition flex items-center justify-center gap-2">
+                <span>🏴‍☠️</span> LÊN TÀU THAM GIA CÙNG LỚP
+              </button>
+
+              <button id="btn-solo-demo" class="w-full py-2.5 px-4 rounded-xl bg-[#e5d6ad] hover:bg-[#d8c696] border-2 border-[#9e8247] text-[#4a2c11] font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <span>🧭</span> Chơi Thử Đơn Ngay (Có Đội Tàu Mẫu)
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Giáo Viên -->
+          <div id="panel-teacher" class="hidden space-y-3">
+            <div class="bg-[#e5d6ad] border border-[#b59c63] rounded-xl p-2.5 text-xs text-[#4a2c11] space-y-1">
+              <p class="font-extrabold text-[#633816]">Quyền Thuyền Trưởng:</p>
+              <p>• Tạo mã phòng trực tuyến, theo dõi bản đồ & hồi sinh chiến thuyền bị đắm (DIE).</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#633816] mb-1">Tên Lớp / Giáo Viên</label>
+                <input id="input-host-name" type="text" maxlength="30" value="Lớp 6A - Toán 6" class="w-full px-3 py-2 rounded-xl bg-[#fffaf0] border-2 border-[#a88b4e] focus:border-[#633816] focus:outline-none text-[#3b1d06] font-bold text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#633816] mb-1">Mã Giáo Viên (Token)</label>
+                <input id="input-teacher-token" type="text" maxlength="20" placeholder="Ví dụ: GV6A1" class="w-full px-3 py-2 rounded-xl bg-[#fffaf0] border-2 border-[#a88b4e] focus:border-[#633816] focus:outline-none text-[#15803d] font-black uppercase text-sm" />
+              </div>
+            </div>
+
+            <button id="btn-create-room" class="chest-amber-btn w-full py-3 px-4 rounded-xl font-black text-sm sm:text-base tracking-wide uppercase transition flex items-center justify-center gap-2">
+              <span>👑</span> TẠO PHÒNG & MỞ BẢN ĐỒ
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh Trạng Thái Firebase Ở Đáy Khung Gỗ -->
+        <div class="mt-3 px-2 flex items-center justify-between text-[11px] font-bold text-amber-200/90">
+          <span>Máy chủ: <strong class="text-amber-300">gamec6-1ca83</strong></span>
+          <span id="fb-status-badge" class="text-amber-300">Đang kết nối Firebase...</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN GIÁO VIÊN (HOST DASHBOARD) ==================== -->
+  <section id="screen-host" class="hidden flex-1 flex flex-col lg:flex-row gap-4 p-4 max-w-7xl w-full mx-auto">
+    <div class="lg:w-7/12 flex flex-col gap-4">
+      <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+        <div>
+          <p class="text-xs text-slate-400 uppercase font-bold">Mã Phòng Của Lớp</p>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
+            <span id="host-room-code-display" class="font-pirate text-3xl sm:text-4xl font-black text-amber-400 tracking-widest">------</span>
+            <button id="btn-copy-code" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-bold transition">
+              📋 Sao chép mã
+            </button>
+            <button id="btn-copy-student-link" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 text-xs font-bold transition">
+              🔗 Sao chép link HS
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 text-center">
+          <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+            <div id="host-stat-total" class="text-lg font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 uppercase">Thuyền viên</div>
+          </div>
+          <div class="bg-slate-950 px-3 py-2 rounded-xl border border-emerald-900/50">
+            <div id="host-stat-alive" class="text-lg font-black text-emerald-400">0</div>
+            <div class="text-[10px] text-slate-400 uppercase">Còn sống</div>
+          </div>
+          <div class="bg-slate-950 px-3 py-2 rounded-xl border border-rose-900/50">
+            <div id="host-stat-dead" class="text-lg font-black text-rose-400">0</div>
+            <div class="text-[10px] text-slate-400 uppercase">Bị DIE</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bản đồ hành trình trực tiếp -->
+      <div class="relative w-full aspect-[16/9] rounded-3xl overflow-hidden border-4 border-amber-700/80 shadow-2xl bg-cyan-950">
+        <img id="host-map-img" src="image_eafa9d.jpg" alt="Bản đồ hành trình các hòn đảo" class="w-full h-full object-fill select-none pointer-events-none" onerror="this.style.display='none'; document.getElementById('host-map-fallback').classList.remove('hidden');" />
+        <div id="host-map-fallback" class="hidden w-full h-full">
+          <svg class="w-full h-full" viewBox="0 0 960 540" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hSea" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0284c7"/>
+                <stop offset="50%" stop-color="#0369a1"/>
+                <stop offset="100%" stop-color="#0c4a6e"/>
+              </linearGradient>
+            </defs>
+            <rect width="960" height="540" fill="url(#hSea)"/>
+            <rect x="6" y="6" width="948" height="528" rx="18" fill="none" stroke="#b45309" stroke-width="8"/>
+            <g transform="translate(275, 8)">
+              <rect x="0" y="4" width="410" height="54" rx="12" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+              <text x="205" y="28" font-size="16" font-weight="900" fill="#451a03" text-anchor="middle">BẢN ĐỒ HÀNH TRÌNH</text>
+              <text x="205" y="47" font-size="15" font-weight="900" fill="#451a03" text-anchor="middle">CÁC HÒN ĐẢO</text>
+            </g>
+            <path d="M 125 185 Q 150 250, 215 315 Q 250 385, 485 385 Q 405 305, 435 200 Q 595 165, 745 135 M 485 385 Q 640 400, 775 415 Q 845 355, 825 275 Q 725 215, 745 135" fill="none" stroke="#fef08a" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+            <g transform="translate(125, 175)"><ellipse cx="0" cy="12" rx="75" ry="38" fill="#fcd34d"/><rect x="-42" y="28" width="110" height="22" rx="8" fill="#b91c1c"/><text x="13" y="43" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">Đảo Khởi Hành</text></g>
+            <g transform="translate(215, 315)"><ellipse cx="0" cy="10" rx="72" ry="36" fill="#86efac"/><rect x="-42" y="26" width="104" height="22" rx="8" fill="#b91c1c"/><text x="10" y="41" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">Đảo Hoa Mây</text></g>
+            <g transform="translate(435, 195)"><ellipse cx="0" cy="16" rx="105" ry="48" fill="#4ade80"/><rect x="-48" y="34" width="116" height="22" rx="8" fill="#b91c1c"/><text x="10" y="49" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">Đảo Rừng Xanh</text></g>
+            <g transform="translate(485, 385)"><ellipse cx="0" cy="12" rx="95" ry="42" fill="#f59e0b"/><rect x="-45" y="30" width="110" height="22" rx="8" fill="#b91c1c"/><text x="10" y="45" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">Đảo Cát Vàng</text></g>
+            <g transform="translate(775, 415)"><ellipse cx="0" cy="12" rx="76" ry="34" fill="#e0f2fe"/><rect x="-42" y="26" width="104" height="22" rx="8" fill="#b91c1c"/><text x="10" y="41" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">Đảo Băng Giá</text></g>
+            <g transform="translate(825, 270)"><ellipse cx="0" cy="14" rx="82" ry="38" fill="#57534e"/><rect x="-45" y="30" width="106" height="22" rx="8" fill="#b91c1c"/><text x="8" y="45" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">Đảo Núi Lửa</text></g>
+            <g transform="translate(745, 130)"><ellipse cx="0" cy="12" rx="82" ry="36" fill="#bae6fd"/><rect x="-46" y="28" width="112" height="22" rx="8" fill="#b91c1c"/><text x="10" y="43" font-size="11" font-weight="900" fill="#fde047" text-anchor="middle">👑 Đảo Pha Lê</text></g>
+          </svg>
+        </div>
+
+        <div id="host-map-pins" class="absolute inset-0 pointer-events-none"></div>
+
+        <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-xl border border-amber-500/40 text-xs text-amber-200 flex items-center gap-2">
+          <label for="real-map-picker" class="cursor-pointer hover:text-amber-400 font-bold flex items-center gap-1.5">
+            <span>🖼️ Chọn ảnh bản đồ thật (image_eafa9d.jpg)</span>
+          </label>
+          <input id="real-map-picker" type="file" accept="image/*" class="hidden" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột Phải: Bảng Xếp Hạng & Trạng Thái Sinh Tử -->
+    <div class="lg:w-5/12 bg-slate-900 border border-amber-500/40 rounded-3xl p-4 sm:p-5 flex flex-col shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-pirate text-lg font-bold text-amber-400">Bảng Phong Thần & Sinh Tử</h3>
+          <p class="text-xs text-slate-400">Tự động sắp xếp theo chặng vượt qua & điểm số</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-export-csv" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-bold transition">
+            📥 Xuất CSV
+          </button>
+          <button id="btn-revive-all" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 text-xs font-bold transition">
+            ✨ Hồi sinh tất cả
+          </button>
+        </div>
+      </div>
+
+      <div id="host-leaderboard-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 max-h-[460px]">
+        <div class="text-center py-12 text-slate-500 text-sm">Đang chờ các nhà thám hiểm lên tàu...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MÀN HÌNH 3: BOONG TÀU & CUỘN BẢN ĐỒ THỬ THÁCH (PLAYER) ==================== -->
+  <section id="screen-player" class="hidden flex-1 flex flex-col relative overflow-hidden">
+    <div id="player-deck-bg" class="absolute inset-0 z-0 bg-cover bg-center">
+      <svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="55%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#bae6fd"/>
+          </linearGradient>
+          <linearGradient id="oceanWave" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0369a1"/>
+            <stop offset="100%" stop-color="#082f49"/>
+          </linearGradient>
+          <linearGradient id="woodDeck" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#78350f"/>
+            <stop offset="100%" stop-color="#451a03"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="1440" height="460" fill="url(#skyGrad)"/>
+        <polygon points="180,0 420,0 760,460 540,460" fill="#ffffff" opacity="0.16"/>
+        <polygon points="50,0 160,0 480,460 320,460" fill="#ffffff" opacity="0.12"/>
+
+        <circle cx="1180" cy="360" r="70" fill="#f8fafc" opacity="0.85"/>
+        <circle cx="1260" cy="350" r="85" fill="#f8fafc" opacity="0.9"/>
+        <circle cx="1340" cy="370" r="65" fill="#f8fafc" opacity="0.85"/>
+
+        <path d="M0 430 Q 360 390, 720 430 T 1440 430 L 1440 900 L 0 900 Z" fill="url(#oceanWave)"/>
+        <path d="M0 480 Q 180 440, 360 490 T 720 480 T 1080 490 T 1440 470" fill="none" stroke="#e0f2fe" stroke-width="6" opacity="0.45"/>
+
+        <polygon points="220,900 470,450 970,450 1220,900" fill="url(#woodDeck)" stroke="#290e02" stroke-width="5"/>
+        <line x1="720" y1="450" x2="720" y2="900" stroke="#290e02" stroke-width="3" opacity="0.6"/>
+        <line x1="595" y1="450" x2="470" y2="900" stroke="#290e02" stroke-width="3" opacity="0.6"/>
+        <line x1="845" y1="450" x2="970" y2="900" stroke="#290e02" stroke-width="3" opacity="0.6"/>
+
+        <polygon points="160,900 455,445 480,445 235,900" fill="#92400e" stroke="#290e02" stroke-width="3"/>
+        <polygon points="1280,900 985,445 960,445 1205,900" fill="#92400e" stroke="#290e02" stroke-width="3"/>
+
+        <rect x="704" y="40" width="32" height="430" fill="#78350f" stroke="#290e02" stroke-width="3"/>
+        <path d="M 440 90 Q 720 130, 1000 90 L 960 270 Q 720 240, 480 270 Z" fill="#fef3c7" opacity="0.92" stroke="#d97706" stroke-width="3"/>
+
+        <g class="animate-wheel">
+          <circle cx="720" cy="545" r="105" fill="none" stroke="#92400e" stroke-width="16"/>
+          <circle cx="720" cy="545" r="105" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.5"/>
+          <circle cx="720" cy="545" r="24" fill="#78350f" stroke="#f59e0b" stroke-width="3"/>
+          <line x1="720" y1="415" x2="720" y2="675" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+          <line x1="590" y1="545" x2="850" y2="545" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+          <line x1="628" y1="453" x2="812" y2="637" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+          <line x1="812" y1="453" x2="628" y2="637" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="absolute inset-0 bg-slate-950/35"></div>
+    </div>
+
+    <!-- HUD Trạng Thái Người Chơi -->
+    <div class="relative z-20 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+      <div class="bg-slate-950/85 backdrop-blur-md border border-amber-500/40 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-500/20 border border-amber-400/40 px-3 py-1 rounded-xl">
+            <span class="text-[10px] text-amber-300 uppercase block font-bold">Nhà Thám Hiểm</span>
+            <span id="hud-player-name" class="text-xs sm:text-sm font-extrabold text-white">Khách Thám Hiểm</span>
+          </div>
+
+          <div class="flex items-center gap-1 bg-slate-900 px-3 py-1.5 rounded-xl border border-rose-500/30" title="Độ bền thân tàu (3 mạng)">
+            <span id="heart-1" class="text-lg sm:text-xl transition-transform duration-300">❤️</span>
+            <span id="heart-2" class="text-lg sm:text-xl transition-transform duration-300">❤️</span>
+            <span id="heart-3" class="text-lg sm:text-xl transition-transform duration-300">❤️</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs text-slate-400 hidden md:inline mr-1">Hải trình:</span>
+          <div id="hud-stage-dots" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-900 px-3 py-1 rounded-xl border border-amber-500/40 text-center min-w-[76px]">
+            <span class="text-[10px] text-slate-400 uppercase block">Thời gian</span>
+            <span id="hud-timer" class="text-sm sm:text-base font-black text-amber-400">45s</span>
+          </div>
+          <div class="bg-slate-900 px-3 py-1 rounded-xl border border-emerald-500/40 text-center min-w-[76px]">
+            <span class="text-[10px] text-slate-400 uppercase block">Kho báu</span>
+            <span id="hud-score" class="text-sm sm:text-base font-black text-emerald-400">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khu vực trung tâm: Cuộn Bản Đồ Cổ Giấy Da Rách Mép + Hải Trình Đồng Đội -->
+    <div id="ship-deck-container" class="relative z-20 flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 px-3 sm:px-6 py-3 max-w-7xl w-full mx-auto">
+
+      <!-- CỘT CHÍNH: CHƯỚNG NGẠI VẬT & CUỘN GIẤY DA CỔ ĐIỂN RÁCH MÉP -->
+      <div class="flex-1 flex flex-col items-center w-full max-w-3xl">
+        <div class="w-full mb-2.5 flex items-center gap-3 bg-slate-950/85 border border-rose-500/50 px-4 py-2 rounded-2xl shadow-lg animate-bob">
+          <span id="obstacle-icon" class="text-2xl sm:text-3xl">🐙</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="stage-badge" class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500 text-slate-950">CHẶNG 1/7</span>
+              <h3 id="obstacle-title" class="font-pirate font-bold text-rose-300 text-sm sm:text-base">Đảo Khởi Hành - Cơn Bão Chữ Cổ</h3>
+            </div>
+            <p id="obstacle-desc" class="text-xs text-slate-300">Giải mã trục đối xứng trên bản đồ để bẻ lái vượt qua!</p>
+          </div>
+        </div>
+
+        <!-- CUỘN BẢN ĐỒ CỔ GIẤY DA RÁCH MÉP -->
+        <div class="w-full flex items-stretch justify-center scroll-wrapper-shadow relative">
+          <div class="w-4 sm:w-6 rounded-l-full scroll-roller-left border-y-2 border-l-2 border-amber-950 flex-shrink-0"></div>
+
+          <div class="parchment-scroll flex-1 p-4 sm:p-6 relative">
+            <svg class="absolute top-2 right-3 w-12 h-12 opacity-20 pointer-events-none text-amber-950" viewBox="0 0 64 64" fill="currentColor">
+              <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+              <polygon points="32,6 37,27 58,32 37,37 32,58 27,37 6,32 27,27"/>
+            </svg>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-amber-900/30">
+              <span id="question-source" class="text-[11px] font-bold uppercase tracking-wider text-amber-950 bg-amber-900/15 px-2.5 py-0.5 rounded-lg border border-amber-900/20">
+                Bài 21 - Ví dụ 3 & Bài 22 - Bài 3
+              </span>
+              <span id="question-type-hint" class="text-xs font-bold text-amber-950/85">
+                Chọn đáp án chính xác
+              </span>
+            </div>
+
+            <h4 id="question-text" class="text-base sm:text-lg font-extrabold text-amber-950 leading-snug mb-3.5">
+              Đang tải mật mã trên bản đồ...
+            </h4>
+
+            <div id="question-svg-box" class="w-full bg-amber-50/75 border-2 border-amber-900/35 rounded-2xl p-3 mb-4 flex items-center justify-center min-h-[150px] sm:min-h-[175px] shadow-inner">
+            </div>
+
+            <div id="question-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            </div>
+
+            <div id="multi-submit-wrap" class="hidden mt-4 flex justify-end">
+              <button id="btn-submit-multi" class="px-6 py-2.5 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-sm shadow-md transition">
+                ⚓ Xác Nhận Lộ Trình
+              </button>
+            </div>
+          </div>
+
+          <div class="w-4 sm:w-6 rounded-r-full scroll-roller-right border-y-2 border-r-2 border-amber-950 flex-shrink-0"></div>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: BẢN ĐỒ HÀNH TRÌNH ĐẢO & ĐOÀN TÀU ĐỒNG ĐỘI -->
+      <aside class="w-full lg:w-[370px] flex-shrink-0 bg-slate-950/90 border border-amber-500/40 rounded-3xl p-4 shadow-2xl backdrop-blur-md flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🧭</span>
+            <div>
+              <h4 class="font-pirate font-bold text-amber-400 text-sm leading-tight">BẢN ĐỒ HÀNH TRÌNH ĐẢO</h4>
+              <p class="text-[11px] text-slate-400">Lộ trình của bạn &amp; các thuyền viên</p>
+            </div>
+          </div>
+          <span id="fleet-room-tag" class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+            HẢI TRÌNH MẪU
+          </span>
+        </div>
+
+        <div id="fleet-radar-bg" class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amber-500/80 bg-cyan-950 shadow-inner">
+          <img id="fleet-map-img" src="image_eafa9d.jpg" alt="Bản đồ hành trình các hòn đảo" class="w-full h-full object-fill select-none pointer-events-none" onerror="this.style.display='none'; document.getElementById('fleet-map-fallback').classList.remove('hidden');" />
+          <div id="fleet-map-fallback" class="hidden w-full h-full">
+            <svg viewBox="0 0 360 202" class="w-full h-full block" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="202" fill="#0369a1"/>
+              <rect x="3" y="3" width="354" height="196" rx="12" fill="none" stroke="#d97706" stroke-width="4"/>
+              <g transform="translate(88, 5)">
+                <rect x="0" y="0" width="184" height="26" rx="7" fill="#fde68a" stroke="#78350f" stroke-width="1.6"/>
+                <text x="92" y="12" font-size="8" font-weight="900" fill="#451a03" text-anchor="middle">BẢN ĐỒ HÀNH TRÌNH</text>
+                <text x="92" y="22" font-size="8" font-weight="900" fill="#451a03" text-anchor="middle">CÁC HÒN ĐẢO</text>
+              </g>
+              <path d="M 46 66 Q 55 95, 82 120 Q 105 152, 182 150 Q 152 115, 164 80 Q 225 65, 282 54 M 182 150 Q 240 158, 290 162 Q 320 135, 312 106 Q 275 82, 282 54" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="5 4"/>
+              <g transform="translate(46, 62)"><ellipse cx="0" cy="4" rx="28" ry="14" fill="#fcd34d"/><rect x="-25" y="10" width="50" height="11" rx="4" fill="#b91c1c"/><text x="0" y="18" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle">Đảo Khởi Hành</text></g>
+              <g transform="translate(82, 120)"><ellipse cx="0" cy="4" rx="26" ry="13" fill="#86efac"/><rect x="-23" y="10" width="46" height="11" rx="4" fill="#b91c1c"/><text x="0" y="18" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle">Đảo Hoa Mây</text></g>
+              <g transform="translate(164, 78)"><ellipse cx="0" cy="6" rx="38" ry="17" fill="#4ade80"/><rect x="-26" y="12" width="52" height="11" rx="4" fill="#b91c1c"/><text x="0" y="20" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle">Đảo Rừng Xanh</text></g>
+              <g transform="translate(182, 150)"><ellipse cx="0" cy="5" rx="34" ry="15" fill="#f59e0b"/><rect x="-25" y="11" width="50" height="11" rx="4" fill="#b91c1c"/><text x="0" y="19" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle">Đảo Cát Vàng</text></g>
+              <g transform="translate(290, 162)"><ellipse cx="0" cy="4" rx="28" ry="13" fill="#e0f2fe"/><rect x="-24" y="10" width="48" height="11" rx="4" fill="#b91c1c"/><text x="0" y="18" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle">Đảo Băng Giá</text></g>
+              <g transform="translate(312, 106)"><ellipse cx="0" cy="5" rx="30" ry="14" fill="#57534e"/><rect x="-23" y="11" width="46" height="11" rx="4" fill="#b91c1c"/><text x="0" y="19" font-size="6.2" font-weight="bold" fill="#fff" text-anchor="middle">Đảo Núi Lửa</text></g>
+              <g transform="translate(282, 52)"><ellipse cx="0" cy="5" rx="30" ry="13" fill="#bae6fd"/><rect x="-25" y="10" width="50" height="11" rx="4" fill="#b91c1c"/><text x="0" y="18" font-size="6.2" font-weight="bold" fill="#fde047" text-anchor="middle">Đảo Pha Lê</text></g>
+            </svg>
+          </div>
+
+          <div id="fleet-radar-pins" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>Bảng xếp hạng đoàn tàu</span>
+          <span id="fleet-count-label">1 thuyền viên</span>
+        </div>
+        <div id="fleet-mates-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL PHẢN HỒI SAU MỖI CÂU ==================== -->
+  <div id="modal-feedback" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="feedback-card" class="max-w-lg w-full bg-slate-900 border-2 border-amber-500/50 rounded-3xl p-5 sm:p-6 text-center shadow-2xl overflow-hidden">
+      <div id="sail-animation-scene" class="hidden mb-4 rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-inner bg-sky-900 relative">
+        <svg viewBox="0 0 480 185" class="w-full h-40 sm:h-44 block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sailSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="65%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#fef08a"/>
+            </linearGradient>
+            <linearGradient id="sailSeaBack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0369a1"/>
+              <stop offset="100%" stop-color="#0c4a6e"/>
+            </linearGradient>
+            <linearGradient id="sailSeaFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="480" height="185" fill="url(#sailSky)"/>
+          <circle cx="390" cy="44" r="24" fill="#fde047" opacity="0.95"/>
+          <circle cx="390" cy="44" r="34" fill="#fef08a" opacity="0.3"/>
+
+          <g class="animate-seagull" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round">
+            <path d="M 110 38 Q 118 30, 125 38 Q 132 30, 140 38"/>
+            <path d="M 155 26 Q 161 20, 167 26 Q 173 20, 179 26"/>
+          </g>
+
+          <g transform="translate(8, 92)">
+            <path d="M 0 38 Q 28 8, 62 38 Z" fill="#15803d"/>
+            <path d="M -5 38 Q 30 28, 70 38 Z" fill="#f59e0b"/>
+            <text x="32" y="52" font-size="9" font-weight="bold" fill="#fef3c7" text-anchor="middle" id="sail-from-label">Chặng cũ</text>
+          </g>
+
+          <g transform="translate(382, 82)">
+            <polygon points="15,48 45,10 75,48" fill="#475569"/>
+            <polygon points="45,10 36,24 45,21 53,25" fill="#f8fafc"/>
+            <path d="M 5 48 Q 45 36, 88 48 Z" fill="#d97706"/>
+            <text x="46" y="62" font-size="9" font-weight="bold" fill="#fde047" text-anchor="middle" id="sail-to-label">Chặng mới</text>
+          </g>
+
+          <path d="M 0 125 Q 60 116, 120 125 T 240 125 T 360 125 T 480 125 L 480 185 L 0 185 Z" fill="url(#sailSeaBack)"/>
+
+          <g class="animate-sail-ship">
+            <g transform="translate(135, 58)">
+              <rect x="33" y="8" width="4" height="54" fill="#451a03"/>
+              <polygon points="37,8 54,13 37,18" fill="#ef4444"/>
+              <path d="M 37 16 Q 66 32, 37 52 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M 32 20 Q 12 34, 32 50 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M 10 56 L 64 56 L 54 72 L 18 72 Z" fill="#78350f" stroke="#290e02" stroke-width="2"/>
+              <line x1="14" y1="62" x2="60" y2="62" stroke="#f59e0b" stroke-width="2"/>
+              <path d="M 4 72 Q 16 65, 28 72 T 52 72 T 72 70" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <g class="animate-wave-scroll">
+            <path d="M 0 142 Q 30 133, 60 142 T 120 142 T 180 142 T 240 142 T 300 142 T 360 142 T 420 142 T 480 142 T 540 142 T 600 142 L 600 185 L 0 185 Z" fill="url(#sailSeaFront)" opacity="0.92"/>
+            <path d="M 10 154 Q 40 147, 70 154 T 130 154 T 190 154 T 250 154 T 310 154 T 370 154 T 430 154 T 490 154 T 550 154" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          </g>
+        </svg>
+        <div id="sail-progress-caption" class="bg-slate-950/90 text-amber-300 text-xs font-extrabold py-1.5 px-3 border-t border-amber-500/30">
+          ⛵ Chiến thuyền đang rẽ sóng tiến sang vùng biển tiếp theo...
+        </div>
+      </div>
+
+      <div id="feedback-emoji" class="text-5xl mb-2">⚔️</div>
+      <h3 id="feedback-title" class="font-pirate text-xl sm:text-2xl font-black text-amber-400 mb-2">Vượt Ải Thành Công!</h3>
+      <p id="feedback-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-950/75 p-3.5 rounded-2xl border border-slate-800 mb-4 text-left">
+        Giải thích chi tiết...
+      </p>
+      <button id="btn-next-stage" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition">
+        Tiếp Tục Ra Khơi ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MÀN HÌNH 4: YOU DIED ==================== -->
+  <div id="screen-died" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-red-950/95 via-slate-950/98 to-black flex items-center justify-center p-4">
+    <div class="max-w-lg w-full text-center space-y-5 p-6 sm:p-8 rounded-3xl border-2 border-rose-600/60 bg-slate-950/90 shadow-2xl shadow-rose-950">
+      <div class="text-6xl animate-bounce">💀🚢</div>
+      <h2 class="font-pirate text-4xl sm:text-5xl font-black text-rose-500 tracking-wider drop-shadow">
+        YOU DIED!
+      </h2>
+      <p class="text-lg font-bold text-rose-200">
+        Chiến thuyền của bạn đã bị Quái Vật Đại Dương đánh đắm!
+      </p>
+      <p id="died-reason-text" class="text-sm text-slate-300 bg-rose-950/40 border border-rose-800/50 p-3.5 rounded-2xl">
+        Bạn đã hết cả 3 mạng sinh tồn. Trạng thái <strong>DIE</strong> đã được gửi lên Bảng Giám Sát của Giáo Viên.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button id="btn-retry-voyage" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+          🔄 Chơi Lại Từ Bến Cảng
+        </button>
+        <button id="btn-check-revive" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/50 text-emerald-300 font-bold text-sm transition">
+          ✨ Chờ Giáo Viên Hồi Sinh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MÀN HÌNH 5: CHIẾN THẮNG & CHIẾM KHO BÁU ==================== -->
+  <div id="screen-victory" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-lg w-full text-center space-y-5 p-6 sm:p-8 rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-slate-900 to-amber-950/40 shadow-2xl">
+      <div class="text-6xl">👑🏆💰</div>
+      <h2 class="font-pirate text-3xl sm:text-4xl font-black text-amber-400 tracking-wide">
+        CHINH PHỤC ĐỈNH KHO BÁU!
+      </h2>
+      <p class="text-sm sm:text-base text-slate-200">
+        Chúc mừng nhà thám hiểm <strong id="victory-name" class="text-amber-300">...</strong> đã giải mã toàn bộ bí ẩn về <strong>Hình Có Trục Đối Xứng</strong> và đánh bại Kraken!
+      </p>
+      <div class="grid grid-cols-2 gap-3 bg-slate-950/80 p-4 rounded-2xl border border-amber-500/30">
+        <div>
+          <span class="text-xs text-slate-400 block">Tổng Kho Báu</span>
+          <span id="victory-score" class="text-2xl font-black text-emerald-400">0</span>
+        </div>
+        <div>
+          <span class="text-xs text-slate-400 block">Mạng Còn Lại</span>
+          <span id="victory-lives" class="text-2xl font-black text-rose-400">3 ❤️</span>
+        </div>
+      </div>
+      <button id="btn-victory-replay" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition">
+        ⛵ Ra Khơi Chuyến Mới
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT & REALTIME DATABASE ENGINE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    // ==================== 1. CẤU HÌNH FIREBASE CHUẨN (gamec6-1ca83) ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get("teacher")
+      || sessionStorage.getItem("gamec6_teacher_token")
+      || "";
+    let teacherSessionReady = false;
+    let authReadyResolve;
+    const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
+
+    function updateConnectionStatus(isOk, label) {
+      const badge = document.getElementById("fb-status-badge");
+      if (!badge) return;
+      badge.textContent = label;
+      badge.style.color = isOk ? "#86efac" : "#fca5a5";
+    }
+
+    const FirebaseBridge = {
+      get uid() { return currentUser?.uid || null; },
+      get isTeacher() { return Boolean(teacherToken); },
+
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          return currentUser.uid;
+        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+
+      async setTeacherToken(token) {
+        teacherToken = (token || "").trim();
+        sessionStorage.setItem("gamec6_teacher_token", teacherToken);
+        teacherSessionReady = false;
+        const uid = await this.ensureAuth();
+        await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+        teacherSessionReady = true;
+        updateConnectionStatus(true, "Đã kết nối • Quyền Giáo viên");
+        return uid;
+      },
+
+      async ensureTeacherAuth() {
+        if (!teacherToken) throw new Error("Thiếu mã Teacher Token");
+        const uid = await this.ensureAuth();
+        if (!teacherSessionReady) {
+          await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+          teacherSessionReady = true;
+        }
+        return uid;
+      },
+
+      async createRoom(roomData) {
+        const uid = await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomData.room_id}/meta`), {
+          ...roomData,
+          created_by: uid,
+          created_at: Date.now()
+        });
+      },
+
+      async updateRoomStatus(roomCode, status) {
+        await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomCode}/meta/status`), status);
+      },
+
+      async loadRoomMeta(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+
+      async saveStudentProgress(roomCode, studentObj) {
+        await this.ensureAuth();
+        await set(
+          ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`),
+          { ...studentObj, updated_at: Date.now() }
+        );
+      },
+
+      async reviveStudent(roomCode, studentId) {
+        await this.ensureTeacherAuth();
+        await update(ref(db, `rooms/${roomCode}/students/${studentId}`), {
+          lives: 3,
+          status: "alive",
+          updated_at: Date.now()
+        });
+      },
+
+      async appendAnswer(roomCode, studentId, answerObj) {
+        await this.ensureAuth();
+        const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
+        const snap = await get(listRef);
+        const list = Array.isArray(snap.val()) ? snap.val() : [];
+        list.push({ ...answerObj, answered_at: Date.now() });
+        await set(listRef, list);
+      },
+
+      async clearRoomStudents(roomCode) {
+        await this.ensureTeacherAuth();
+        await Promise.all([
+          remove(ref(db, `rooms/${roomCode}/students`)),
+          remove(ref(db, `rooms/${roomCode}/answers`))
+        ]);
+      },
+
+      watchRoom(roomCode, onUpdate) {
+        if (stopWatch) stopWatch();
+        stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          const students = {};
+          Object.entries(val.students || {}).forEach(([key, st]) => {
+            if (st) {
+              const id = st.student_id || key;
+              students[id] = { ...st, student_id: id };
+            }
+          });
+          const answers = Object.values(val.answers || {}).flatMap((arr) =>
+            Array.isArray(arr) ? arr : []
+          );
+          onUpdate({
+            meta: val.meta || null,
+            students,
+            answers
+          });
+        });
+        return stopWatch;
+      }
+    };
+
+    window.FirebaseBridge = FirebaseBridge;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      authReadyResolve();
+    });
+
+    // ==================== 2. HỆ THỐNG ÂM THANH WEB AUDIO API ====================
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, delay = 0, gainVal = 0.18) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      }
+
+      playSailBell() {
+        this.playTone(587.33, 'sine', 0.5, 0, 0.2);
+        this.playTone(880, 'triangle', 0.8, 0.15, 0.18);
+      }
+
+      playSuccess() {
+        this.playTone(523.25, 'triangle', 0.2, 0, 0.2);
+        this.playTone(659.25, 'triangle', 0.2, 0.12, 0.2);
+        this.playTone(783.99, 'triangle', 0.35, 0.24, 0.22);
+        this.playTone(1046.50, 'sine', 0.5, 0.38, 0.25);
+      }
+
+      playDamage() {
+        this.playTone(130, 'sawtooth', 0.45, 0, 0.28);
+        this.playTone(85, 'square', 0.5, 0.08, 0.25);
+        this.playTone(55, 'sawtooth', 0.6, 0.15, 0.3);
+      }
+
+      playGameOver() {
+        this.playTone(392.00, 'sawtooth', 0.35, 0, 0.2);
+        this.playTone(369.99, 'sawtooth', 0.35, 0.32, 0.2);
+        this.playTone(349.23, 'sawtooth', 0.35, 0.64, 0.2);
+        this.playTone(311.13, 'sawtooth', 0.8, 0.96, 0.25);
+      }
+
+      playVictory() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', idx === 5 ? 0.7 : 0.22, idx * 0.16, 0.22);
+        });
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    // ==================== 3. KHO DỮ LIỆU 7 CHẶNG THỬ THÁCH TOÁN HỌC ====================
+    const STAGES = [
+      {
+        id: 1,
+        locationName: "Đảo Khởi Hành",
+        obstacleTitle: "Đảo Khởi Hành - Cơn Bão Chữ Cổ",
+        obstacleIcon: "🌪️",
+        obstacleDesc: "Chọn TẤT CẢ các chữ cái có trục đối xứng để căng buồm rời Đảo Khởi Hành!",
+        source: "Bài 21 (Ví dụ 3) & Bài 22 (Bài 3b Tự luận)",
+        type: "multi",
+        timeLimit: 45,
+        question: "Quan sát dãy chữ cái cổ trên cuộn bản đồ: A, B, F, H, W, N, C. Những chữ cái nào CÓ TRỤC ĐỐI XỨNG? (Chọn tất cả đáp án đúng rồi bấm Xác Nhận)",
+        svg: `
+          <svg viewBox="0 0 600 150" class="w-full max-w-xl h-auto">
+            <g font-family="Inter, sans-serif" font-weight="900" font-size="56" text-anchor="middle" fill="#451a03">
+              <rect x="18" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="52" y="92">A</text>
+              <rect x="98" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="132" y="92">B</text>
+              <rect x="178" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="212" y="92">F</text>
+              <rect x="258" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="292" y="92">H</text>
+              <rect x="338" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="372" y="92">W</text>
+              <rect x="418" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="452" y="92">N</text>
+              <rect x="498" y="25" width="68" height="95" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="532" y="92">C</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "Chữ A" },
+          { id: "B", label: "Chữ B" },
+          { id: "F", label: "Chữ F" },
+          { id: "H", label: "Chữ H" },
+          { id: "W", label: "Chữ W" },
+          { id: "N", label: "Chữ N" },
+          { id: "C", label: "Chữ C" }
+        ],
+        correctIds: ["A", "B", "H", "W", "C"],
+        explanation: "Các chữ cái có trục đối xứng là: A (trục dọc), B (trục ngang), H (trục dọc và ngang), W (trục dọc), C (trục ngang). Hai chữ F và N không có trục đối xứng (chữ N chỉ có tâm đối xứng)."
+      },
+      {
+        id: 2,
+        locationName: "Đảo Hoa Mây",
+        obstacleTitle: "Đảo Hoa Mây - Bẫy Đá Ngầm Hình Học",
+        obstacleIcon: "🌸",
+        obstacleDesc: "Xác định hình không có trục đối xứng để vượt qua vùng biển Đảo Hoa Mây!",
+        source: "Bài 21 (Trắc nghiệm Câu 1 & Bài tập mẫu 1, 2)",
+        type: "single",
+        timeLimit: 40,
+        question: "Trong các hình dưới đây, hình nào KHÔNG CÓ trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 600 155" class="w-full max-w-xl h-auto">
+            <rect x="45" y="35" width="84" height="84" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+            <text x="87" y="146" font-size="12" font-weight="bold" text-anchor="middle" fill="#451a03">Hình vuông</text>
+
+            <polygon points="225,32 272,77 225,122 178,77" fill="#fed7aa" stroke="#78350f" stroke-width="3"/>
+            <text x="225" y="146" font-size="12" font-weight="bold" text-anchor="middle" fill="#451a03">Hình thoi</text>
+
+            <polygon points="325,118 355,34 415,118" fill="#bbf7d0" stroke="#78350f" stroke-width="3"/>
+            <text x="368" y="146" font-size="12" font-weight="bold" text-anchor="middle" fill="#451a03">Hình tam giác</text>
+
+            <rect x="458" y="45" width="104" height="64" fill="#bae6fd" stroke="#78350f" stroke-width="3"/>
+            <text x="510" y="146" font-size="12" font-weight="bold" text-anchor="middle" fill="#451a03">Hình chữ nhật</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình vuông" },
+          { id: "B", label: "B. Hình thoi" },
+          { id: "C", label: "C. Hình tam giác" },
+          { id: "D", label: "D. Hình chữ nhật" }
+        ],
+        correctIds: ["C"],
+        explanation: "Hình tam giác thường (ba cạnh không bằng nhau) không có trục đối xứng. Trong khi đó: hình vuông có 4 trục, hình thoi có 2 trục, hình chữ nhật có 2 trục đối xứng."
+      },
+      {
+        id: 3,
+        locationName: "Đảo Rừng Xanh",
+        obstacleTitle: "Đảo Rừng Xanh - Mê Cung Lưới Ô Vuông",
+        obstacleIcon: "🌿",
+        obstacleDesc: "Quan sát 4 ký tự cổ trên lưới ô vuông (Hình a, b, c, d) để tìm lối ra khỏi Đảo Rừng Xanh!",
+        source: "Bài 21 - Bài tập mẫu 4 & Trắc nghiệm Câu 2",
+        type: "single",
+        timeLimit: 50,
+        question: "Quan sát 4 hình trên lưới ô vuông dưới đây. Hình nào KHÔNG CÓ trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 620 175" class="w-full max-w-2xl h-auto">
+            <g transform="translate(20, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <polygon points="15,35 30,20 45,35 80,35 95,20 110,35 95,85 62.5,105 30,85" fill="#fde047" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="148" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Hình a</text>
+            </g>
+
+            <g transform="translate(170, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <path d="M 30 95 Q 30 30, 95 30 Q 95 95, 30 95 Z" fill="#86efac" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="148" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Hình b</text>
+            </g>
+
+            <g transform="translate(320, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <polygon points="50,15 75,45 105,45 75,75 75,110 50,80 20,80 50,50" fill="#fca5a5" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="148" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Hình c</text>
+            </g>
+
+            <g transform="translate(470, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <polygon points="15,48 75,48 75,30 112,62.5 75,95 75,77 15,77" fill="#93c5fd" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="148" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Hình d</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a" },
+          { id: "B", label: "B. Hình b" },
+          { id: "C", label: "C. Hình c" },
+          { id: "D", label: "D. Hình d" }
+        ],
+        correctIds: ["C"],
+        explanation: "Hình c là ngôi sao bị xoay lệch nên không có trục đối xứng (0 trục). Hình a có 1 trục thẳng đứng; Hình d có 1 trục nằm ngang; Hình b có 2 trục đối xứng."
+      },
+      {
+        id: 4,
+        locationName: "Đảo Cát Vàng",
+        obstacleTitle: "Đảo Cát Vàng - Cánh Cổng Kim Cương Khuyết",
+        obstacleIcon: "💎",
+        obstacleDesc: "Lắp mảnh ghép còn thiếu vào Hình 8 để mở cổng xuyên qua Đảo Cát Vàng!",
+        source: "Bài 21 - Trắc nghiệm Câu 8 (Hình 8)",
+        type: "single",
+        timeLimit: 45,
+        question: "Cho Hình 8. Người ta bổ sung thêm vào Hình 8 một hình thoi có kích thước bằng với hình thoi trong hình ở vị trí khuyết. Khi đó Hình 8 tăng thêm mấy trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 460 175" class="w-full max-w-md h-auto">
+            <polygon points="230,90 190,50 150,90 190,130" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 270,50 310,90 270,130" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 190,130 230,170 270,130" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 190,50 230,10 270,50" fill="#fee2e2" fill-opacity="0.5" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="345" y="32" font-size="13" font-weight="bold" fill="#dc2626">← Vị trí khuyết</text>
+            <line x1="255" y1="35" x2="338" y2="28" stroke="#dc2626" stroke-width="1.5"/>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. 1" },
+          { id: "B", label: "B. 2" },
+          { id: "C", label: "C. 3" },
+          { id: "D", label: "D. 4" }
+        ],
+        correctIds: ["C"],
+        explanation: "Ban đầu Hình 8 chỉ có 1 trục đối xứng thẳng đứng. Khi bổ sung thêm 1 hình thoi vào vị trí khuyết, hình trở thành bông hoa 4 cánh đều nhau có tất cả 4 trục đối xứng (dọc, ngang và 2 đường chéo). Vậy số trục đối xứng tăng thêm: 4 - 1 = 3 trục!"
+      },
+      {
+        id: 5,
+        locationName: "Đảo Băng Giá",
+        obstacleTitle: "Đảo Băng Giá - Sông Băng Vỡ Đôi",
+        obstacleIcon: "❄️",
+        obstacleDesc: "Tìm cách vẽ thêm cho Hình 10 để vượt qua vùng băng tuyết Đảo Băng Giá!",
+        source: "Bài 21 - Tự luận Bài 3 (Hình 10)",
+        type: "single",
+        timeLimit: 50,
+        question: "Trong Hình 10 dưới đây, đường thẳng a đi qua điểm chính giữa. Để cả hình nhận đường thẳng a làm trục đối xứng, ta cần vẽ thêm mẩu cánh nhỏ ở vị trí nào?",
+        svg: `
+          <svg viewBox="0 0 460 175" class="w-full max-w-md h-auto">
+            <path d="M80,15 V160 M130,15 V160 M180,15 V160 M230,15 V160 M280,15 V160 M330,15 V160 M380,15 V160 M60,40 H400 M60,90 H400 M60,140 H400" stroke="#cbd5e1" stroke-width="1"/>
+            <polygon points="130,40 130,140 230,90" fill="#93c5fd" fill-opacity="0.65" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="330,40 330,140 230,90" fill="#93c5fd" fill-opacity="0.65" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 230,20 265,45" fill="#f87171" fill-opacity="0.8" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="230" y1="10" x2="230" y2="168" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="242" y="18" font-size="14" font-weight="bold" font-style="italic" fill="#dc2626">a</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Phía trên, bên trái đường thẳng a" },
+          { id: "B", label: "B. Phía dưới, bên trái đường thẳng a" },
+          { id: "C", label: "C. Phía dưới, bên phải đường thẳng a" },
+          { id: "D", label: "D. Không cần vẽ thêm chi tiết nào" }
+        ],
+        correctIds: ["A"],
+        explanation: "Hai cánh lớn bên trái và bên phải đã đối xứng qua đường thẳng dọc a. Chỉ có mẩu nhỏ màu đỏ nằm lệch ở phía trên bên phải trục a nên ta cần vẽ thêm 1 mẩu đối xứng với nó ở phía trên bên trái đường thẳng a."
+      },
+      {
+        id: 6,
+        locationName: "Đảo Núi Lửa",
+        obstacleTitle: "Đảo Núi Lửa - Dung Nham Lục Giác",
+        obstacleIcon: "🌋",
+        obstacleDesc: "Giải mã trục đối xứng của hình lục giác đều để vượt qua nham thạch Đảo Núi Lửa!",
+        source: "Bài 21 - Bài tập mẫu 2 & Câu 6",
+        type: "single",
+        timeLimit: 40,
+        question: "Hình lục giác đều (như mặt cắt tinh thể đá núi lửa) có bao nhiêu trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 460 165" class="w-full max-w-md h-auto">
+            <polygon points="230,22 285,54 285,118 230,150 175,118 175,54" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+            <circle cx="230" cy="86" r="4" fill="#9a3412"/>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. 3 trục đối xứng" },
+          { id: "B", label: "B. 4 trục đối xứng" },
+          { id: "C", label: "C. 6 trục đối xứng" },
+          { id: "D", label: "D. Vô số trục đối xứng" }
+        ],
+        correctIds: ["C"],
+        explanation: "Hình lục giác đều có tất cả 6 trục đối xứng: 3 đường chéo chính đi qua các cặp đỉnh đối diện và 3 đường thẳng đi qua trung điểm các cặp cạnh đối diện."
+      },
+      {
+        id: 7,
+        locationName: "Đảo Pha Lê",
+        obstacleTitle: "Đảo Pha Lê - Đại Quái Vật Kraken!",
+        obstacleIcon: "🐙",
+        obstacleDesc: "Đòn quyết định! Giải mã Hình 26 để đánh bại Kraken và mở rương kho báu trên Đảo Pha Lê!",
+        source: "Bài 22 - Trắc nghiệm Câu 4, 5 & Tự luận Bài 6 (Hình 26)",
+        type: "single",
+        timeLimit: 55,
+        question: "Quan sát Hình 26 dưới đây. Khẳng định nào sau đây là ĐÚNG về tính đối xứng của Hình 26?",
+        svg: `
+          <svg viewBox="0 0 460 175" class="w-full max-w-md h-auto">
+            <path d="M110,15 V160 M150,15 V160 M190,15 V160 M230,15 V160 M270,15 V160 M310,15 V160 M350,15 V160 M90,47 H370 M90,87 H370 M90,127 H370" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="230" cy="87" r="65" fill="#fef3c7" fill-opacity="0.5" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,77 272,77 272,62 295,87 272,112 272,97 230,97" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="145" y1="87" x2="315" y2="87" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Có 1 trục đối xứng, không có tâm đối xứng" },
+          { id: "B", label: "B. Không có trục đối xứng, có tâm đối xứng" },
+          { id: "C", label: "C. Vừa có trục đối xứng, vừa có tâm đối xứng" },
+          { id: "D", label: "D. Không có trục đối xứng và không có tâm đối xứng" }
+        ],
+        correctIds: ["A"],
+        explanation: "Hình 26 gồm hình tròn và mũi tên chỉ sang phải xuất phát từ tâm nên có 1 trục đối xứng nằm ngang đi qua tâm, nhưng không có tâm đối xứng."
+      }
+    ];
+
+    const HOST_MAP_COORDS = [
+      { left: "13.5%", top: "33.0%" },
+      { left: "23.0%", top: "58.0%" },
+      { left: "45.5%", top: "38.0%" },
+      { left: "51.5%", top: "71.5%" },
+      { left: "82.0%", top: "76.0%" },
+      { left: "85.5%", top: "51.0%" },
+      { left: "77.5%", top: "27.0%" }
+    ];
+
+    const FLEET_RADAR_COORDS = [
+      { left: "13.5%", top: "33.0%" },
+      { left: "23.0%", top: "58.0%" },
+      { left: "45.5%", top: "38.0%" },
+      { left: "51.5%", top: "71.5%" },
+      { left: "82.0%", top: "76.0%" },
+      { left: "85.5%", top: "51.0%" },
+      { left: "77.5%", top: "27.0%" }
+    ];
+
+    // ==================== 4. TRẠNG THÁI ỨNG DỤNG ====================
+    const state = {
+      role: 'student',
+      isSoloDemo: false,
+      roomCode: '',
+      playerName: '',
+      studentId: '',
+      lives: 3,
+      score: 0,
+      stageIndex: 0,
+      status: 'alive',
+      timer: 45,
+      timerInterval: null,
+      selectedMulti: new Set(),
+      demoMates: []
+    };
+
+    // ==================== 5. HÀM TIỆN ÍCH GIAO DIỆN ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 border-amber-500/60 text-amber-200',
+        success: 'bg-emerald-950 border-emerald-400 text-emerald-200',
+        error: 'bg-rose-950 border-rose-500 text-rose-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function switchScreen(screenId) {
+      ['screen-lobby', 'screen-host', 'screen-player'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const btnHome = document.getElementById('btn-home');
+      if (screenId === 'screen-lobby') {
+        btnHome.classList.add('hidden');
+      } else {
+        btnHome.classList.remove('hidden');
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== 6. ĐỒNG BỘ DỮ LIỆU REALTIME DATABASE ====================
+    async function syncPlayerStateToCloud() {
+      if (state.isSoloDemo || !state.roomCode || !state.studentId) return;
+      try {
+        await FirebaseBridge.saveStudentProgress(state.roomCode, {
+          student_id: state.studentId,
+          uid: state.studentId,
+          name: state.playerName,
+          lives: state.lives,
+          score: state.score,
+          stageIndex: state.stageIndex,
+          island: STAGES[Math.min(state.stageIndex, STAGES.length - 1)].locationName,
+          status: state.status
+        });
+      } catch (e) {
+        console.error("Lỗi đồng bộ tiến trình học sinh:", e);
+      }
+    }
+
+    async function handleCreateRoom() {
+      const hostName = document.getElementById('input-host-name').value.trim() || "Lớp 6A - Toán 6";
+      const tokenInput = document.getElementById('input-teacher-token').value.trim();
+
+      if (!tokenInput && !teacherToken) {
+        showToast("Vui lòng nhập Mã Giáo Viên (ví dụ: GV6A1) để tạo phòng!", "error");
+        document.getElementById('input-teacher-token').focus();
+        return;
+      }
+
+      try {
+        await FirebaseBridge.setTeacherToken(tokenInput || teacherToken);
+        const code = generateRoomCode();
+        state.role = 'teacher';
+        state.roomCode = code;
+
+        await FirebaseBridge.createRoom({
+          room_id: code,
+          class_name: hostName,
+          lesson_title: "Hải Trình Trục Đối Xứng (Toán 6)",
+          status: "RACING",
+          total_questions: STAGES.length
+        });
+
+        document.getElementById('host-room-code-display').textContent = code;
+        switchScreen('screen-host');
+        sfx.playSailBell();
+        showToast(`Đã tạo phòng ${code} trên Firebase (gamec6-1ca83)!`, "success");
+
+        FirebaseBridge.watchRoom(code, ({ students }) => {
+          const players = Object.values(students || {});
+          players.sort((a, b) => {
+            if (a.status === 'dead' && b.status !== 'dead') return 1;
+            if (a.status !== 'dead' && b.status === 'dead') return -1;
+            if ((b.stageIndex || 0) !== (a.stageIndex || 0)) return (b.stageIndex || 0) - (a.stageIndex || 0);
+            return (b.score || 0) - (a.score || 0);
+          });
+          renderHostDashboard(players);
+        });
+      } catch (err) {
+        console.error("Lỗi tạo phòng Firebase:", err);
+        showToast("Lỗi tạo phòng! Hãy kiểm tra lại Mã Giáo Viên hoặc Database Rules.", "error");
+      }
+    }
+
+    function renderHostDashboard(players) {
+      const total = players.length;
+      const deadCount = players.filter(p => p.status === 'dead').length;
+      const aliveCount = total - deadCount;
+
+      document.getElementById('host-stat-total').textContent = total;
+      document.getElementById('host-stat-alive').textContent = aliveCount;
+      document.getElementById('host-stat-dead').textContent = deadCount;
+
+      const listEl = document.getElementById('host-leaderboard-list');
+      const mapPinsEl = document.getElementById('host-map-pins');
+
+      if (total === 0) {
+        listEl.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Đang chờ các nhà thám hiểm nhập mã <strong class="text-amber-400">${state.roomCode}</strong> để lên tàu...</div>`;
+        mapPinsEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = players.map((p, idx) => {
+        const isDead = p.status === 'dead';
+        const isVictory = p.status === 'victory';
+        const stageNum = Math.min((p.stageIndex || 0) + 1, STAGES.length);
+        const heartsStr = isDead ? '💀 ĐẮM TÀU (DIE)' : '❤️'.repeat(Math.max(0, p.lives ?? 3));
+        const sid = p.student_id || p.uid;
+
+        return `
+          <div class="p-3 rounded-2xl border ${isDead ? 'bg-rose-950/40 border-rose-700/60' : isVictory ? 'bg-amber-950/40 border-amber-400' : 'bg-slate-950/80 border-slate-800'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-full ${isDead ? 'bg-rose-700' : 'bg-amber-500 text-slate-950'} font-black text-xs flex items-center justify-center flex-shrink-0">
+                ${isDead ? '💀' : idx + 1}
+              </div>
+              <div class="truncate">
+                <div class="font-bold text-sm text-white truncate flex items-center gap-1.5">
+                  <span>${escapeHtml(p.name || 'Học sinh')}</span>
+                  ${isVictory ? '<span class="text-xs px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black">ĐẢO PHA LÊ</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  Chặng ${stageNum}/${STAGES.length} • Điểm: <strong class="text-emerald-400">${p.score || 0}</strong> • <span>${heartsStr}</span>
+                </div>
+              </div>
+            </div>
+
+            ${isDead ? `
+              <button data-revive-uid="${escapeHtml(sid)}" class="btn-revive-one px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold text-xs flex-shrink-0 transition">
+                ✨ Hồi sinh
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-revive-one').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const sid = btn.getAttribute('data-revive-uid');
+          await revivePlayerByUid(sid);
+        });
+      });
+
+      mapPinsEl.innerHTML = players.map((p, i) => {
+        const coord = HOST_MAP_COORDS[Math.min(p.stageIndex || 0, HOST_MAP_COORDS.length - 1)];
+        const offsetX = ((i % 3) - 1) * 14;
+        const offsetY = (Math.floor(i / 3) % 2) * 14;
+        const isDead = p.status === 'dead';
+        return `
+          <div style="left: calc(${coord.left} + ${offsetX}px); top: calc(${coord.top} + ${offsetY}px); transition: all 1.1s cubic-bezier(0.22, 1, 0.36, 1);" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+            <div class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow-lg ${isDead ? 'bg-rose-600 text-white' : 'bg-slate-950/90 text-amber-300 border border-amber-400'}">
+              ${isDead ? '💀' : '⛵'} ${escapeHtml(p.name || 'HS')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function revivePlayerByUid(sid) {
+      if (!state.roomCode || !sid) return;
+      try {
+        await FirebaseBridge.reviveStudent(state.roomCode, sid);
+        showToast("Đã gửi phép hồi sinh cho chiến thuyền!", "success");
+      } catch (e) {
+        console.error("Lỗi hồi sinh:", e);
+        showToast("Lỗi khi hồi sinh học sinh.", "error");
+      }
+    }
+
+    async function handleJoinRoom(isSolo = false) {
+      const rawName = document.getElementById('input-player-name').value.trim();
+      const rawCode = document.getElementById('input-room-code').value.trim().toUpperCase();
+
+      if (!isSolo) {
+        if (!rawName) {
+          showToast("Vui lòng nhập Tên Nhà Thám Hiểm của bạn!", "error");
+          return;
+        }
+        if (rawCode.length < 4) {
+          showToast("Vui lòng nhập Mã Phòng do giáo viên cung cấp!", "error");
+          return;
+        }
+
+        try {
+          const uid = await FirebaseBridge.ensureAuth();
+          const roomMeta = await FirebaseBridge.loadRoomMeta(rawCode);
+          if (!roomMeta) {
+            showToast(`Không tìm thấy phòng có mã "${rawCode}". Hãy kiểm tra lại!`, "error");
+            return;
+          }
+          state.studentId = uid;
+        } catch (e) {
+          console.error("Lỗi kiểm tra phòng:", e);
+          showToast("Không thể kết nối tới phòng học. Vui lòng thử lại!", "error");
+          return;
+        }
+      } else {
+        state.studentId = "solo-me";
+      }
+
+      state.role = 'student';
+      state.isSoloDemo = isSolo;
+      state.playerName = rawName || "Thuyền Viên Tập Sự";
+      state.roomCode = isSolo ? "SOLO" : rawCode;
+      state.lives = 3;
+      state.score = 0;
+      state.stageIndex = 0;
+      state.status = 'alive';
+
+      document.getElementById('hud-player-name').textContent = state.playerName;
+      document.getElementById('fleet-room-tag').textContent = isSolo ? "HẢI TRÌNH MẪU" : `PHÒNG: ${rawCode}`;
+      switchScreen('screen-player');
+      sfx.playSailBell();
+
+      if (!isSolo) {
+        await syncPlayerStateToCloud();
+        listenForRoomAndRevive();
+      } else {
+        state.demoMates = [
+          { student_id: 'bot-1', name: 'Bảo Ngọc (6A1)', lives: 3, score: 250, stageIndex: 1, status: 'alive' },
+          { student_id: 'bot-2', name: 'Gia Huy (6A2)', lives: 2, score: 120, stageIndex: 0, status: 'alive' }
+        ];
+        updateSoloRadar();
+      }
+
+      loadStage(0);
+    }
+
+    function updateSoloRadar() {
+      const me = {
+        student_id: 'solo-me',
+        name: state.playerName,
+        lives: state.lives,
+        score: state.score,
+        stageIndex: state.stageIndex,
+        status: state.status
+      };
+      const all = [me, ...state.demoMates];
+      all.sort((a, b) => {
+        if (a.status === 'dead' && b.status !== 'dead') return 1;
+        if (a.status !== 'dead' && b.status === 'dead') return -1;
+        if (b.stageIndex !== a.stageIndex) return b.stageIndex - a.stageIndex;
+        return b.score - a.score;
+      });
+      renderFleetRadar(all);
+    }
+
+    function listenForRoomAndRevive() {
+      if (state.isSoloDemo || !state.roomCode) return;
+
+      FirebaseBridge.watchRoom(state.roomCode, ({ students }) => {
+        const players = Object.values(students || {});
+        const myData = students[state.studentId];
+
+        if (myData && state.status === 'dead' && myData.status === 'alive' && (myData.lives || 0) > 0) {
+          state.lives = myData.lives;
+          state.status = 'alive';
+          document.getElementById('screen-died').classList.add('hidden');
+          updateHUD();
+          sfx.playSuccess();
+          showToast("✨ Thuyền Trưởng đã hồi sinh tàu của bạn! Tiếp tục chiến đấu!", "success");
+          loadStage(state.stageIndex);
+        }
+
+        players.sort((a, b) => {
+          if (a.status === 'dead' && b.status !== 'dead') return 1;
+          if (a.status !== 'dead' && b.status === 'dead') return -1;
+          if ((b.stageIndex || 0) !== (a.stageIndex || 0)) return (b.stageIndex || 0) - (a.stageIndex || 0);
+          return (b.score || 0) - (a.score || 0);
+        });
+
+        renderFleetRadar(players);
+      });
+    }
+
+    function renderFleetRadar(players) {
+      const pinsEl = document.getElementById('fleet-radar-pins');
+      const listEl = document.getElementById('fleet-mates-list');
+      const countEl = document.getElementById('fleet-count-label');
+      if (!pinsEl || !listEl) return;
+
+      const myUid = state.studentId || 'solo-me';
+      countEl.textContent = `${players.length} thuyền viên`;
+
+      pinsEl.innerHTML = players.map((p, idx) => {
+        const sid = p.student_id || p.uid;
+        const isMe = sid === myUid;
+        const isDead = p.status === 'dead';
+        const coord = FLEET_RADAR_COORDS[Math.min(p.stageIndex || 0, FLEET_RADAR_COORDS.length - 1)];
+        const offsetX = isMe ? 0 : ((idx % 3) - 1) * 8;
+        const offsetY = isMe ? -4 : (Math.floor(idx / 3) % 2) * 8;
+
+        const badgeClass = isDead
+          ? 'bg-rose-700/95 text-white border-rose-300'
+          : isMe
+            ? 'bg-slate-900/95 text-amber-300 border-amber-400 ring-2 ring-amber-300/70 z-20 scale-105'
+            : 'bg-slate-900/90 text-sky-200 border-sky-400/70 z-10';
+
+        const pName = p.name || 'HS';
+        const shortName = pName.length > 11 ? pName.slice(0, 11) + '...' : pName;
+
+        return `
+          <div style="left: calc(${coord.left} + ${offsetX}px); top: calc(${coord.top} + ${offsetY}px); transition: all 1.1s cubic-bezier(0.22, 1, 0.36, 1);" class="absolute -translate-x-1/2 -translate-y-1/2">
+            <div class="px-2 py-0.5 rounded-full border text-[9px] font-extrabold whitespace-nowrap shadow-md ${badgeClass}">
+              ${isDead ? '💀' : '⛵'} ${escapeHtml(shortName)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = players.map((p, idx) => {
+        const sid = p.student_id || p.uid;
+        const isMe = sid === myUid;
+        const isDead = p.status === 'dead';
+        const isVictory = p.status === 'victory';
+        const stageNum = Math.min((p.stageIndex || 0) + 1, STAGES.length);
+        const isLeader = idx === 0 && !isDead && players.length > 1;
+
+        return `
+          <div class="px-2.5 py-1.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+            isDead
+              ? 'bg-rose-950/40 border-rose-800/60 text-rose-200'
+              : isMe
+                ? 'bg-amber-500/20 border-amber-400/70 text-amber-100'
+                : 'bg-slate-900/80 border-slate-800 text-slate-200'
+          }">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-black text-[11px] w-4 text-center ${isLeader ? 'text-amber-400' : 'text-slate-400'}">
+                ${isDead ? '💀' : isLeader ? '👑' : idx + 1}
+              </span>
+              <span class="font-bold truncate ${isMe ? 'text-amber-300' : ''}">
+                ${escapeHtml(p.name || 'Học sinh')}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0 text-[10px]">
+              <span class="px-1.5 py-0.5 rounded bg-slate-950/80 font-bold text-sky-300">
+                ${isVictory ? 'Pha Lê' : `C.${stageNum}/${STAGES.length}`}
+              </span>
+              <span>${isDead ? 'DIE' : '❤️'.repeat(Math.max(0, p.lives ?? 3))}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 7. LOGIC TRÒ CHƠI & CHƯỚNG NGẠI VẬT ====================
+    function loadStage(index) {
+      if (index < 0 || index >= STAGES.length) return;
+      state.stageIndex = index;
+      state.selectedMulti.clear();
+      clearInterval(state.timerInterval);
+
+      const stage = STAGES[index];
+      document.getElementById('stage-badge').textContent = `CHẶNG ${index + 1}/${STAGES.length}`;
+      document.getElementById('obstacle-icon').textContent = stage.obstacleIcon;
+      document.getElementById('obstacle-title').textContent = stage.obstacleTitle;
+      document.getElementById('obstacle-desc').textContent = stage.obstacleDesc;
+      document.getElementById('question-source').textContent = stage.source;
+      document.getElementById('question-type-hint').textContent =
+        stage.type === 'multi' ? 'Chọn nhiều đáp án đúng' : 'Chọn 1 đáp án đúng';
+      document.getElementById('question-text').textContent = stage.question;
+      document.getElementById('question-svg-box').innerHTML = stage.svg;
+
+      const optionsEl = document.getElementById('question-options');
+      const multiWrap = document.getElementById('multi-submit-wrap');
+
+      if (stage.type === 'multi') {
+        multiWrap.classList.remove('hidden');
+        optionsEl.innerHTML = stage.options.map(opt => `
+          <button type="button" data-opt-id="${opt.id}" class="opt-multi-btn p-3 rounded-2xl bg-amber-50/85 hover:bg-amber-100 border-2 border-amber-900/35 text-amber-950 font-extrabold text-sm flex items-center gap-3 text-left transition shadow-sm">
+            <span class="opt-checkbox w-5 h-5 rounded-md border-2 border-amber-900/60 bg-white flex items-center justify-center text-xs font-black text-amber-950"></span>
+            <span>${escapeHtml(opt.label)}</span>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('.opt-multi-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-opt-id');
+            const box = btn.querySelector('.opt-checkbox');
+            if (state.selectedMulti.has(id)) {
+              state.selectedMulti.delete(id);
+              btn.classList.remove('bg-amber-300', 'border-amber-800');
+              btn.classList.add('bg-amber-50/85', 'border-amber-900/35');
+              box.textContent = '';
+            } else {
+              state.selectedMulti.add(id);
+              btn.classList.remove('bg-amber-50/85', 'border-amber-900/35');
+              btn.classList.add('bg-amber-300', 'border-amber-800');
+              box.textContent = '✓';
+            }
+          });
+        });
+      } else {
+        multiWrap.classList.add('hidden');
+        optionsEl.innerHTML = stage.options.map(opt => `
+          <button type="button" data-opt-id="${opt.id}" class="opt-single-btn p-3.5 rounded-2xl bg-amber-50/85 hover:bg-amber-200/90 border-2 border-amber-900/35 hover:border-amber-800 text-amber-950 font-extrabold text-sm text-left transition shadow-sm">
+            ${escapeHtml(opt.label)}
+          </button>
+        `).join('');
+
+        document.querySelectorAll('.opt-single-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosenId = btn.getAttribute('data-opt-id');
+            evaluateAnswer([chosenId]);
+          });
+        });
+      }
+
+      updateHUD();
+      startStageTimer(stage.timeLimit);
+    }
+
+    function startStageTimer(seconds) {
+      state.timer = seconds;
+      const timerEl = document.getElementById('hud-timer');
+      timerEl.textContent = `${state.timer}s`;
+      timerEl.classList.remove('text-rose-500', 'animate-pulse');
+      timerEl.classList.add('text-amber-400');
+
+      state.timerInterval = setInterval(() => {
+        state.timer -= 1;
+        timerEl.textContent = `${Math.max(0, state.timer)}s`;
+        if (state.timer <= 10) {
+          timerEl.classList.remove('text-amber-400');
+          timerEl.classList.add('text-rose-500', 'animate-pulse');
+        }
+        if (state.timer <= 0) {
+          clearInterval(state.timerInterval);
+          handleWrongOrTimeout("Hết thời gian giải mã bản đồ! Quái vật đại dương đã tấn công chiến thuyền.");
+        }
+      }, 1000);
+    }
+
+    async function evaluateAnswer(chosenIds) {
+      clearInterval(state.timerInterval);
+      const stage = STAGES[state.stageIndex];
+      const correctSet = new Set(stage.correctIds);
+      const isCorrect = chosenIds.length === correctSet.size && chosenIds.every(id => correctSet.has(id));
+
+      if (!state.isSoloDemo && state.roomCode && state.studentId) {
+        FirebaseBridge.appendAnswer(state.roomCode, state.studentId, {
+          student_id: state.studentId,
+          student_name: state.playerName,
+          stage_id: stage.id,
+          island: stage.locationName,
+          chosen: chosenIds.join(","),
+          is_correct: isCorrect
+        }).catch(err => console.error("Lỗi lưu lịch sử trả lời:", err));
+      }
+
+      if (isCorrect) {
+        const timeBonus = Math.max(10, state.timer * 2);
+        state.score += 100 + timeBonus;
+        const completedStage = STAGES[state.stageIndex];
+        const nextIdx = Math.min(state.stageIndex + 1, STAGES.length - 1);
+        const isFinalWin = state.stageIndex + 1 >= STAGES.length;
+        state.stageIndex = nextIdx;
+        if (isFinalWin) state.status = 'victory';
+
+        sfx.playSuccess();
+        updateHUD();
+        await syncPlayerStateToCloud();
+        showFeedbackModal(true, `Vượt Qua ${completedStage.locationName}! (+${100 + timeBonus} điểm)`, completedStage.explanation, isFinalWin);
+      } else {
+        await handleWrongOrTimeout(`Đáp án chưa chính xác! ${stage.explanation}`);
+      }
+    }
+
+    async function handleWrongOrTimeout(reasonText) {
+      state.lives = Math.max(0, state.lives - 1);
+      sfx.playDamage();
+
+      const flash = document.getElementById('damage-flash');
+      flash.classList.remove('damage-overlay');
+      void flash.offsetWidth;
+      flash.classList.add('damage-overlay');
+
+      const deck = document.getElementById('ship-deck-container');
+      deck.classList.remove('animate-shake');
+      void deck.offsetWidth;
+      deck.classList.add('animate-shake');
+
+      updateHUD();
+
+      if (state.lives <= 0) {
+        state.status = 'dead';
+        await syncPlayerStateToCloud();
+        sfx.playGameOver();
+        document.getElementById('died-reason-text').innerHTML = `Bạn đã hết cả 3 mạng sinh tồn (${escapeHtml(reasonText)}). Trạng thái <strong>DIE</strong> đã được gửi lên Bảng Giám Sát của Giáo Viên.`;
+        document.getElementById('screen-died').classList.remove('hidden');
+      } else {
+        await syncPlayerStateToCloud();
+        showFeedbackModal(false, `Trúng Đòn Tấn Công! Còn ${state.lives} Mạng`, reasonText);
+      }
+    }
+
+    document.getElementById('btn-submit-multi').addEventListener('click', () => {
+      if (state.selectedMulti.size === 0) {
+        showToast("Hãy chọn ít nhất 1 chữ cái trên bản đồ trước khi xác nhận!", "error");
+        return;
+      }
+      evaluateAnswer(Array.from(state.selectedMulti));
+    });
+
+    document.getElementById('btn-retry-voyage').addEventListener('click', async () => {
+      state.lives = 3;
+      state.score = 0;
+      state.stageIndex = 0;
+      state.status = 'alive';
+      document.getElementById('screen-died').classList.add('hidden');
+      await syncPlayerStateToCloud();
+      sfx.playSailBell();
+      loadStage(0);
+    });
+
+    document.getElementById('btn-check-revive').addEventListener('click', () => {
+      if (state.isSoloDemo) {
+        showToast("Bạn đang ở chế độ Chơi Thử Đơn. Hãy bấm 'Chơi Lại Từ Bến Cảng'!", "info");
+      } else {
+        showToast("Đang lắng nghe tín hiệu hồi sinh từ Thuyền Trưởng...", "info");
+      }
+    });
+
+    document.getElementById('btn-victory-replay').addEventListener('click', async () => {
+      state.lives = 3;
+      state.score = 0;
+      state.stageIndex = 0;
+      state.status = 'alive';
+      document.getElementById('screen-victory').classList.add('hidden');
+      await syncPlayerStateToCloud();
+      sfx.playSailBell();
+      loadStage(0);
+    });
+
+    function updateHUD() {
+      for (let i = 1; i <= 3; i++) {
+        const heartEl = document.getElementById(`heart-${i}`);
+        if (i <= state.lives) {
+          heartEl.textContent = '❤️';
+          heartEl.classList.remove('opacity-30', 'grayscale');
+        } else {
+          heartEl.textContent = '🖤';
+          heartEl.classList.add('opacity-30', 'grayscale');
+        }
+      }
+
+      const dotsEl = document.getElementById('hud-stage-dots');
+      dotsEl.innerHTML = STAGES.map((st, idx) => {
+        let cls = 'bg-slate-800 text-slate-400 border-slate-700';
+        if (idx < state.stageIndex) cls = 'bg-emerald-500 text-slate-950 border-emerald-300';
+        else if (idx === state.stageIndex) cls = 'bg-amber-400 text-slate-950 border-white scale-110';
+        return `<span class="w-6 h-6 rounded-full border text-[11px] font-black flex items-center justify-center transition ${cls}">${idx + 1}</span>`;
+      }).join('');
+
+      document.getElementById('hud-score').textContent = state.score;
+
+      if (state.isSoloDemo) {
+        updateSoloRadar();
+      }
+    }
+
+    function showFeedbackModal(isSuccess, title, explanation, isFinalWin = false) {
+      const modal = document.getElementById('modal-feedback');
+      const card = document.getElementById('feedback-card');
+      const sailScene = document.getElementById('sail-animation-scene');
+      const emoji = document.getElementById('feedback-emoji');
+      const titleEl = document.getElementById('feedback-title');
+      const expEl = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('btn-next-stage');
+
+      if (isSuccess) {
+        sailScene.classList.remove('hidden');
+        emoji.classList.add('hidden');
+
+        const shipEl = sailScene.querySelector('.animate-sail-ship');
+        if (shipEl) {
+          shipEl.classList.remove('animate-sail-ship');
+          void shipEl.offsetWidth;
+          shipEl.classList.add('animate-sail-ship');
+        }
+
+        const prevIdx = isFinalWin ? STAGES.length - 1 : Math.max(0, state.stageIndex - 1);
+        const prevStage = STAGES[prevIdx];
+        const currStage = STAGES[state.stageIndex];
+        document.getElementById('sail-from-label').textContent = prevStage.locationName;
+        document.getElementById('sail-to-label').textContent = isFinalWin ? "Kho Báu Pha Lê" : currStage.locationName;
+        document.getElementById('sail-progress-caption').textContent = isFinalWin
+          ? `👑 Chiến thuyền đã cập bến Đảo Pha Lê! Mở kho báu ngay!`
+          : `⛵ Tàu đang rẽ sóng từ ${prevStage.locationName} tiến tới ${currStage.locationName}!`;
+      } else {
+        sailScene.classList.add('hidden');
+        emoji.classList.remove('hidden');
+        emoji.textContent = '🔥🐙';
+      }
+
+      titleEl.textContent = title;
+      titleEl.className = `font-pirate text-xl sm:text-2xl font-black mb-2 ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`;
+      card.className = `max-w-lg w-full bg-slate-900 border-2 ${isSuccess ? 'border-emerald-500/60' : 'border-rose-500/60'} rounded-3xl p-5 sm:p-6 text-center shadow-2xl overflow-hidden`;
+      expEl.innerText = explanation;
+
+      if (isSuccess && isFinalWin) {
+        nextBtn.textContent = "👑 Mở Rương Kho Báu Đảo Pha Lê!";
+      } else if (isSuccess) {
+        nextBtn.textContent = `Cập Bến ${STAGES[state.stageIndex].locationName} ➔`;
+      } else {
+        nextBtn.textContent = "🔄 Thử Lại Chặng Này";
+      }
+
+      modal.classList.remove('hidden');
+      modal.dataset.wasSuccess = isSuccess ? '1' : '0';
+      modal.dataset.isFinalWin = isFinalWin ? '1' : '0';
+    }
+
+    document.getElementById('btn-next-stage').addEventListener('click', () => {
+      const modal = document.getElementById('modal-feedback');
+      const wasSuccess = modal.dataset.wasSuccess === '1';
+      const isFinalWin = modal.dataset.isFinalWin === '1';
+      modal.classList.add('hidden');
+
+      if (wasSuccess && isFinalWin) {
+        sfx.playVictory();
+        document.getElementById('victory-name').textContent = state.playerName;
+        document.getElementById('victory-score').textContent = state.score;
+        document.getElementById('victory-lives').textContent = `${state.lives} ❤️`;
+        document.getElementById('screen-victory').classList.remove('hidden');
+      } else {
+        loadStage(state.stageIndex);
+      }
+    });
+
+    // ==================== 8. ĐIỀU HƯỚNG & KHỞI TẠO ====================
+    const tabStudent = document.getElementById('tab-student');
+    const tabTeacher = document.getElementById('tab-teacher');
+    const panelStudent = document.getElementById('panel-student');
+    const panelTeacher = document.getElementById('panel-teacher');
+
+    function activateTeacherTab() {
+      tabTeacher.className = "py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm bg-[#7c4a21] text-amber-100 shadow transition";
+      tabStudent.className = "py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm text-[#5c3614] hover:bg-[#d4c292] transition";
+      panelTeacher.classList.remove('hidden');
+      panelStudent.classList.add('hidden');
+    }
+
+    function activateStudentTab() {
+      tabStudent.className = "py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm bg-[#7c4a21] text-amber-100 shadow transition";
+      tabTeacher.className = "py-2 px-2 rounded-lg font-extrabold text-xs sm:text-sm text-[#5c3614] hover:bg-[#d4c292] transition";
+      panelStudent.classList.remove('hidden');
+      panelTeacher.classList.add('hidden');
+    }
+
+    tabStudent.addEventListener('click', activateStudentTab);
+    tabTeacher.addEventListener('click', activateTeacherTab);
+
+    document.getElementById('btn-create-room').addEventListener('click', handleCreateRoom);
+    document.getElementById('btn-join-room').addEventListener('click', () => handleJoinRoom(false));
+    document.getElementById('btn-solo-demo').addEventListener('click', () => handleJoinRoom(true));
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      navigator.clipboard?.writeText(state.roomCode);
+      showToast(`Đã sao chép Mã Phòng: ${state.roomCode}`, "success");
+    });
+
+    document.getElementById('btn-copy-student-link').addEventListener('click', () => {
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const studentLink = `${baseUrl}?room=${state.roomCode}`;
+      navigator.clipboard?.writeText(studentLink);
+      showToast(`Đã sao chép Link Học Sinh: ${studentLink}`, "success");
+    });
+
+    document.getElementById('btn-revive-all').addEventListener('click', async () => {
+      const reviveBtns = document.querySelectorAll('.btn-revive-one');
+      if (reviveBtns.length === 0) {
+        showToast("Hiện không có học sinh nào bị đắm tàu!", "info");
+        return;
+      }
+      for (const btn of reviveBtns) {
+        await revivePlayerByUid(btn.getAttribute('data-revive-uid'));
+      }
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [["STT", "Ho va Ten", "Thong Tin Chang & Diem"]];
+      const listItems = document.querySelectorAll('#host-leaderboard-list > div');
+      if (listItems.length === 0 || !state.roomCode) {
+        showToast("Chưa có dữ liệu học sinh để xuất file!", "info");
+        return;
+      }
+      let idx = 1;
+      listItems.forEach(item => {
+        const nameEl = item.querySelector('.font-bold.text-sm span');
+        const subEl = item.querySelector('.text-\\[11px\\]');
+        if (nameEl && subEl) {
+          rows.push([idx++, `"${nameEl.textContent.trim()}"`, `"${subEl.textContent.trim().replace(/\s+/g, ' ')}"`]);
+        }
+      });
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KetQua_HaiTrinhTrucDoiXung_${state.roomCode}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải xuống báo cáo kết quả CSV!", "success");
+    });
+
+    document.getElementById('btn-home').addEventListener('click', () => {
+      clearInterval(state.timerInterval);
+      if (stopWatch) stopWatch();
+      document.getElementById('screen-died').classList.add('hidden');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('modal-feedback').classList.add('hidden');
+      switchScreen('screen-lobby');
+    });
+
+    document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('sound-icon').textContent = sfx.enabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = sfx.enabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+      if (sfx.enabled) sfx.playSailBell();
+    });
+
+    const realMapPicker = document.getElementById('real-map-picker');
+    if (realMapPicker) {
+      realMapPicker.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          ['host-map-img', 'fleet-map-img'].forEach(id => {
+            const img = document.getElementById(id);
+            if (img) {
+              img.src = dataUrl;
+              img.style.display = 'block';
+            }
+          });
+          ['host-map-fallback', 'fleet-map-fallback'].forEach(id => {
+            const fb = document.getElementById(id);
+            if (fb) fb.classList.add('hidden');
+          });
+          showToast("Đã cập nhật ảnh bản đồ thật thành công!", "success");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const params = new URLSearchParams(location.search);
+    const roomParam = params.get("room");
+    if (roomParam) {
+      document.getElementById("input-room-code").value = roomParam.trim().toUpperCase();
+    }
+    if (teacherToken) {
+      document.getElementById("input-teacher-token").value = teacherToken;
+      activateTeacherTab();
+    }
+
+    FirebaseBridge.ensureAuth()
+      .then(async () => {
+        if (teacherToken) {
+          await FirebaseBridge.setTeacherToken(teacherToken);
+        } else {
+          updateConnectionStatus(true, "Đã kết nối Firebase");
+        }
+      })
+      .catch((err) => {
+        console.error("Firebase init error:", err);
+        updateConnectionStatus(false, "Lỗi kết nối Firebase");
+      });
+  </script>
+</body>
+</html>

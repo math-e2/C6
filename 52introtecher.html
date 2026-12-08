@@ -317,7 +317,8 @@
           <div class="flex items-center gap-2 bg-emerald-950/90 border-2 border-amber-300 rounded-2xl px-4 py-2">
             <span class="text-xs font-bold text-amber-200">MÃ PHÒNG:</span>
             <strong id="teacher-room-code" class="text-xl sm:text-2xl font-black tracking-widest text-yellow-300">------</strong>
-            <button type="button" id="btn-copy-room" class="adv-btn btn-gold px-2.5 py-1 text-xs" title="Sao chép mã phòng">📋 Copy</button>
+            <button type="button" id="btn-copy-room" class="adv-btn btn-gold px-2.5 py-1 text-xs" title="Sao chép mã phòng">📋 Copy mã</button>
+            <button type="button" id="btn-share-student-link" class="adv-btn btn-emerald px-2.5 py-1 text-xs" title="Tạo và sao chép link vào thẳng phòng cho học sinh">🔗 Phát link cho HS</button>
           </div>
 
           <button type="button" id="btn-teacher-start" class="adv-btn btn-emerald px-4 py-2.5 text-sm">🚀 Bắt đầu leo núi</button>
@@ -2044,6 +2045,71 @@
         document.body.removeChild(ta);
         showToast(`📋 Đã sao chép mã phòng: ${state.roomCode}`);
       });
+
+      // Giáo viên: Phát link & mã QR cho học sinh vào thẳng phòng
+      const buildStudentJoinUrl = () => {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("room", state.roomCode);
+          return url.toString();
+        } catch (e) {
+          const base = window.location.href.split("?")[0].split("#")[0];
+          return `${base}?room=${encodeURIComponent(state.roomCode)}`;
+        }
+      };
+
+      const copyTextSafe = (text) => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+
+      document.getElementById("btn-share-student-link").addEventListener("click", () => {
+        SoundFX.click();
+        const joinLink = buildStudentJoinUrl();
+        copyTextSafe(joinLink);
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(joinLink)}`;
+
+        showModal({
+          icon: "🔗",
+          title: `Phát Link Tham Gia Phòng ${state.roomCode}`,
+          message: `
+            <div class="flex flex-col items-center gap-3 text-left">
+              <p class="text-xs sm:text-sm text-center text-emerald-100">
+                Đã tự động sao chép đường dẫn vào bộ nhớ tạm! Gửi link này hoặc cho học sinh quét mã QR để vào thẳng phòng <strong>${state.roomCode}</strong>:
+              </p>
+              <div class="bg-white p-2.5 rounded-2xl border-2 border-amber-300 shadow-md">
+                <img src="${qrUrl}" alt="Mã QR vào phòng ${state.roomCode}" class="w-36 h-36 block" onerror="this.parentElement.style.display='none'" />
+              </div>
+              <div class="w-full bg-emerald-950/95 border border-amber-300/60 rounded-xl px-3 py-2 text-xs font-mono text-yellow-300 break-all select-all">
+                ${joinLink}
+              </div>
+            </div>
+          `,
+          showCancel: true,
+          confirmText: "📋 Sao chép lại Link",
+          onConfirm: () => {
+            copyTextSafe(joinLink);
+            showToast(`✅ Đã sao chép link phòng ${state.roomCode} cho học sinh!`);
+          }
+        });
+      });
+
+      // Tự động nhận diện tham số ?room=... trên link khi học sinh mở
+      const initialRoomParam = new URLSearchParams(window.location.search).get("room");
+      if (initialRoomParam) {
+        const cleanCode = initialRoomParam.trim().toUpperCase();
+        if (cleanCode) {
+          document.getElementById("input-room-code").value = cleanCode;
+          switchView("view-student-join");
+          showToast(`🎯 Đã tự động điền mã phòng ${cleanCode}, em hãy nhập tên để vào thi!`);
+        }
+      }
 
       // Giáo viên: Bắt đầu / Kết thúc / Làm mới / Hiện đáp án / Xuất Excel
       document.getElementById("btn-teacher-start").addEventListener("click", async () => {

@@ -22,6 +22,15 @@
       padding: 12px;
     }
 
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .sweet-card {
       background: rgba(20, 56, 36, 0.90);
       backdrop-filter: blur(14px);
@@ -92,7 +101,7 @@
 </head>
 <body>
   <!-- =====================================================================
-       CHẾ ĐỘ GIÁO VIÊN (TEACHER CONSOLE) - HIỆN KHI CÓ ?teacher=... HOẶC CHỌN GV
+       CHẾ ĐỘ GIÁO VIÊN (TEACHER CONSOLE)
        ===================================================================== -->
   <div id="view-teacher" class="hidden max-w-[1520px] mx-auto flex flex-col gap-3.5 animate-pop">
     <!-- THANH ĐIỀU HÀNH PHÒNG SWEET CROSSING -->
@@ -118,7 +127,7 @@
           <label class="block text-[11px] font-bold text-amber-200 uppercase mb-1">🔑 Mã bảo mật Teacher Token (tự nhận từ ?teacher=...)</label>
           <div class="flex gap-2">
             <input id="tc-token-input" type="password" placeholder="Nhập teacherToken (VD: GV6A2)..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-xs font-bold text-white" />
-            <button type="button" onclick="TeacherMode.applyToken()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-black shrink-0">
+            <button type="button" id="tc-btn-apply-token" onclick="TeacherMode.applyToken()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-black shrink-0">
               Xác thực
             </button>
           </div>
@@ -127,7 +136,7 @@
           <label class="block text-[11px] font-bold text-sky-200 uppercase mb-1">📡 Kết nối lại phòng đang mở trên Firebase</label>
           <div class="flex gap-2">
             <input id="tc-reconnect-code" type="text" placeholder="VD: SC4821" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-xs font-black uppercase tracking-widest text-white" />
-            <button type="button" onclick="TeacherMode.reconnectRoom()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black shrink-0">
+            <button type="button" id="tc-btn-reconnect" onclick="TeacherMode.reconnectRoom()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black shrink-0">
               Vào lại phòng
             </button>
           </div>
@@ -146,7 +155,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Chủ đề ôn tập</label>
-          <input id="tc-topic-input" type="text" value="Phép tính số nguyên & Quy tắc bỏ ngoặc" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white" />
+          <input id="tc-topic-input" type="text" value="Lũy thừa & Ngoặc lồng nhau" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-sm font-bold text-white" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1">Số nấm trên bãi</label>
@@ -163,7 +172,7 @@
           </div>
         </div>
         <div class="flex flex-col gap-1.5">
-          <button type="button" onclick="TeacherMode.createRoom()" class="sweet-btn btn-candy-gold w-full py-2.5 px-3 text-xs sm:text-sm">
+          <button type="button" id="tc-btn-create-room" onclick="TeacherMode.createRoom()" class="sweet-btn btn-candy-gold w-full py-2.5 px-3 text-xs sm:text-sm">
             ➕ Tạo Phòng Sweet
           </button>
           <button type="button" id="tc-btn-copy-link" onclick="TeacherMode.copyStudentLink()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-[11px] font-extrabold text-sky-200">
@@ -187,7 +196,7 @@
           <button type="button" id="tc-btn-end" onclick="TeacherMode.setRoomStatus('ENDED')" disabled class="sweet-btn btn-candy-rose px-4 py-2 text-xs sm:text-sm">
             ⏹ Kết thúc trận
           </button>
-          <button type="button" onclick="TeacherMode.addDemoStudent()" class="px-3 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-xs font-extrabold text-purple-200">
+          <button type="button" id="tc-btn-demo" onclick="TeacherMode.addDemoStudent()" class="px-3 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-xs font-extrabold text-purple-200">
             + Thêm HS mẫu
           </button>
           <button type="button" id="tc-btn-clear" onclick="TeacherMode.clearStudents()" disabled class="px-3 py-2 rounded-xl bg-rose-950/75 hover:bg-rose-900 border border-rose-500/40 text-xs font-extrabold text-rose-200">
@@ -251,7 +260,7 @@
       <div class="lg:col-span-5 sweet-card p-4 flex flex-col gap-3 max-h-[420px]">
         <div class="flex items-center justify-between border-b border-white/15 pb-2">
           <span class="text-xs sm:text-sm font-black uppercase text-amber-300">⚡ Nhật Ký Giải Toán Của Lớp</span>
-          <span class="text-[11px] font-bold text-pink-200">Số nguyên &amp; Bỏ ngoặc</span>
+          <span class="text-[11px] font-bold text-pink-200">Lũy thừa &amp; Ngoặc lồng nhau</span>
         </div>
         <div id="tc-feed-box" class="flex flex-col gap-2 overflow-y-auto text-xs"></div>
       </div>
@@ -265,7 +274,7 @@
     <div class="flex items-center justify-between gap-2 border-b border-amber-200/25 pb-3">
       <div class="flex items-center gap-2">
         <span class="px-3 py-1 rounded-full bg-pink-400 text-pink-950 font-black text-xs uppercase">🍄 SWEET CROSSING</span>
-        <span class="text-sm font-black text-amber-200">TOÁN 6 • SỐ NGUYÊN & BỎ NGOẶC</span>
+        <span class="text-sm font-black text-amber-200">TOÁN 6 • LŨY THỪA & NGOẶC LỒNG NHAU</span>
       </div>
       <div class="flex items-center gap-1.5">
         <button type="button" onclick="TeacherMode.openTeacherConsole()" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/50 text-[11px] font-black text-amber-200">
@@ -278,9 +287,9 @@
     </div>
 
     <div class="text-center">
-      <h1 class="text-2xl sm:text-3xl font-black text-white">🐦 Sweet Crossing: Chim Săn Nấm Số Nguyên</h1>
+      <h1 class="text-2xl sm:text-3xl font-black text-white">🐦 Sweet Crossing: Chim Săn Nấm Toán 6</h1>
       <p class="text-xs sm:text-sm text-emerald-100/85 mt-1">
-        Nhiều chiếc nấm xuất hiện trên bãi cỏ ô vuông — <b>chim tự chạy và chạm vào chiếc nấm nào thì câu hỏi số nguyên &amp; bỏ ngoặc của nấm đó sẽ bật lên</b>!
+        Nhiều chiếc nấm xuất hiện trên bãi cỏ ô vuông — <b>chim tự chạy và chạm vào chiếc nấm nào thì câu hỏi lũy thừa &amp; ngoặc lồng nhau của nấm đó sẽ bật lên</b>!
       </p>
       <div id="fb-status-badge" class="inline-block mt-2.5 px-3 py-1 rounded-full bg-slate-950/80 border border-amber-300/40 text-[11px] font-extrabold text-amber-200">
         🔄 Đang kết nối Firebase (gamec6-1ca83)...
@@ -380,7 +389,7 @@
           <div class="text-4xl animate-bounce">🐦🍄</div>
           <div id="idle-roam-title" class="text-lg sm:text-xl font-black text-amber-300">Chú chim đang tự chạy trên bãi cỏ...</div>
           <p class="text-xs sm:text-sm text-emerald-100/85 max-w-md">
-            Khi chim <b>chạm vào chiếc nấm nào</b>, câu hỏi <b>Phép tính số nguyên &amp; Quy tắc bỏ ngoặc</b> của nấm đó sẽ bật lên. Trả lời đúng nối thêm nấc đuôi; trả lời sai sẽ <b>rụng mất 1 nấc đuôi</b> (và không hiện đáp án)!
+            Khi chim <b>chạm vào chiếc nấm nào</b>, câu hỏi <b>Lũy thừa &amp; Ngoặc lồng nhau</b> của nấm đó sẽ bật lên. Trả lời đúng nối thêm nấc đuôi; trả lời sai sẽ <b>rụng mất 1 nấc đuôi</b> (và không hiện đáp án)!
           </p>
           <button type="button" onclick="GameApp.steerToNearestMushroom()" class="sweet-btn btn-candy-gold px-4 py-2 text-xs sm:text-sm mt-1">
             ⚡ Lao nhanh tới chiếc nấm gần nhất
@@ -393,7 +402,7 @@
               <span id="q-mush-icon" class="text-2xl">🍄</span>
               <span id="q-badge" class="px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-black">ĐÃ CHẠM NẤM</span>
             </div>
-            <span id="q-topic" class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-300/40 text-xs font-extrabold text-pink-200">Quy tắc bỏ ngoặc</span>
+            <span id="q-topic" class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-300/40 text-xs font-extrabold text-pink-200">Lũy thừa &amp; ngoặc lồng nhau</span>
           </div>
 
           <div>
@@ -403,7 +412,7 @@
             </div>
           </div>
 
-          <form onsubmit="GameApp.submitTypedAnswer(event)" class="flex flex-col gap-3">
+          <form id="game-answer-form" class="flex flex-col gap-3">
             <label for="answer-input" class="text-xs font-extrabold uppercase text-amber-200">
               Nhập đáp án số nguyên của em (VD: -12 hoặc 18):
             </label>
@@ -443,7 +452,7 @@
     <div class="text-6xl">🐦🍄👑</div>
     <div>
       <h2 class="text-2xl sm:text-3xl font-black text-amber-300">TỔNG KẾT SWEET CROSSING</h2>
-      <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 font-bold">Hoàn thành phiên ôn tập phép tính số nguyên &amp; quy tắc bỏ ngoặc!</p>
+      <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 font-bold">Hoàn thành phiên ôn tập lũy thừa &amp; ngoặc lồng nhau!</p>
     </div>
 
     <div id="sum-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -528,46 +537,58 @@
     })();
 
     /* ===================================================================
-     * 2. NGÂN HÀNG CÂU HỎI: PHÉP TÍNH SỐ NGUYÊN & QUY TẮC BỎ NGOẶC
+     * 2. NGÂN HÀNG CÂU HỎI: LŨY THỪA & NGOẶC LỒNG NHAU
      * =================================================================== */
     const MathBank = (() => {
       const BANK = [
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc và tính: −(15 − 8) + 4 = ?', ans: -3 },
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Tính nhanh: (24 − 17) − (24 + 3) = ?', ans: -20 },
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc và tính: 18 − (6 − 11 + 5) = ?', ans: 18 },
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Tính: −(−12 + 7) − (9 − 4) = ?', ans: 0 },
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc rồi tính: (35 − 14) − (15 − 14) = ?', ans: 20 },
-        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−8) + 15 − (−3) = ?', ans: 10 },
-        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−4) × 6 + 18 : (−3) = ?', ans: -30 },
-        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−5) × (−7) − 12 = ?', ans: 23 },
-        { topic: 'Phép tính số nguyên', prompt: 'Tính: 25 − (−3) × (−4) = ?', ans: 13 },
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Tính: −(10 + 5 − 2) + (13 − 6) = ?', ans: -6 },
-        { topic: 'Phép tính số nguyên', prompt: 'Tính: (−48) : 8 + (−9) × (−2) = ?', ans: 12 },
-        { topic: 'Quy tắc bỏ ngoặc', prompt: 'Bỏ ngoặc và tính: 30 − [12 − (−5 + 2)] = ?', ans: 15 }
+        {
+          topic: 'Lũy thừa & ngoặc lồng nhau',
+          prompt: 'Tính: (−2)³ + 15 − (7 − 12) = ?',
+          ans: 12
+        },
+        {
+          topic: 'Lũy thừa & giá trị tuyệt đối',
+          prompt: 'Tính: (−3)² · 4 − |25 − (−5)| = ?',
+          ans: 6
+        },
+        {
+          topic: 'Lũy thừa & ngoặc vuông',
+          prompt: 'Tính: 40 − [18 − (−2)⁴ + (−7)] = ?',
+          ans: 45
+        },
+        {
+          topic: 'Thứ tự thực hiện phép tính',
+          prompt: 'Tính: (−5)² − (−36) : (−3)² + (−9) = ?',
+          ans: 20
+        },
+        {
+          topic: 'Lũy thừa & ngoặc lồng nhau',
+          prompt: 'Tính: −[(−14 + 9) · 2³] − (15 − 25) = ?',
+          ans: 50
+        },
+        {
+          topic: 'Lũy thừa với số nguyên âm',
+          prompt: 'Tính: (−1)²⁰²⁶ + (−2)³ · 3 − (−15) = ?',
+          ans: -8
+        },
+        {
+          topic: 'Ngoặc nhọn & ngoặc vuông',
+          prompt: 'Tính: 60 : {18 − [3² − (−6)]} + (−4)² = ?',
+          ans: 36
+        },
+        {
+          topic: 'Lũy thừa & ngoặc lồng nhau',
+          prompt: 'Tính: (−4)³ : 8 − [24 − (19 − 3³)] = ?',
+          ans: -40
+        }
       ];
 
       let counter = 0;
 
       function randomQuestion() {
+        const question = BANK[counter % BANK.length];
         counter++;
-        if (counter <= BANK.length) {
-          return BANK[(counter - 1) % BANK.length];
-        }
-        const a = Math.floor(Math.random() * 14) + 3;
-        const b = Math.floor(Math.random() * 11) + 2;
-        const c = Math.floor(Math.random() * 9) + 1;
-        if (counter % 2 === 0) {
-          return {
-            topic: 'Quy tắc bỏ ngoặc',
-            prompt: `Bỏ ngoặc và tính: −(${a} − ${b}) + ${c} = ?`,
-            ans: -(a - b) + c
-          };
-        }
-        return {
-          topic: 'Phép tính số nguyên',
-          prompt: `Tính: (−${a}) + ${b + c} − (−${c}) = ?`,
-          ans: (-a) + (b + c) + c
-        };
+        return { ...question };
       }
 
       return { randomQuestion };
@@ -1005,6 +1026,10 @@
       function switchToStudentView() {
         document.getElementById('view-teacher')?.classList.add('hidden');
         document.getElementById('view-join')?.classList.remove('hidden');
+        if (currentCode) {
+          const inp = document.getElementById('join-room-input');
+          if (inp) inp.value = currentCode;
+        }
       }
 
       async function applyToken() {
@@ -1027,64 +1052,72 @@
           document.getElementById('tc-token-input')?.focus();
           return;
         }
-        const code = 'SC' + Math.floor(1000 + Math.random() * 9000);
-        const className = (document.getElementById('tc-class-input')?.value || 'Lớp 6A2').trim();
-        const gameTitle = (document.getElementById('tc-topic-input')?.value || 'Phép tính số nguyên & Quy tắc bỏ ngoặc').trim();
-        const mushCount = parseInt(document.getElementById('tc-mush-count')?.value || '8', 10) || 8;
+        const btn = document.getElementById('tc-btn-create-room');
+        if (btn) btn.disabled = true;
 
-        const roomObj = {
-          room_id: code,
-          game_mode: 'SWEET_CROSSING',
-          class_name: className,
-          game_title: gameTitle,
-          mushroom_count: mushCount,
-          status: 'WAITING',
-          created_at: Date.now()
-        };
+        try {
+          const code = 'SC' + Math.floor(1000 + Math.random() * 9000);
+          const className = (document.getElementById('tc-class-input')?.value || 'Lớp 6A2').trim();
+          const gameTitle = (document.getElementById('tc-topic-input')?.value || 'Lũy thừa & Ngoặc lồng nhau').trim();
+          const mushCount = parseInt(document.getElementById('tc-mush-count')?.value || '8', 10) || 8;
 
-        currentCode = code;
-        State.room = roomObj;
-        State.roomCode = code;
-        State.students = {};
-        State.answers = [];
+          const roomObj = {
+            room_id: code,
+            game_mode: 'SWEET_CROSSING',
+            class_name: className,
+            game_title: gameTitle,
+            mushroom_count: mushCount,
+            status: 'WAITING',
+            created_at: Date.now()
+          };
 
-        document.getElementById('tc-room-code-box').textContent = code;
-        document.getElementById('tc-reconnect-code').value = code;
-        sessionStorage.setItem('sc_last_room', code);
-
-        if (window.FirebaseBridge) {
-          try {
+          if (window.FirebaseBridge) {
             await window.FirebaseBridge.createRoom(roomObj);
             window.FirebaseBridge.watchRoomFull(code, onRoomRealtime);
-          } catch (e) {
-            alert('❌ Không tạo được phòng trên Firebase: ' + (e?.code || e?.message || e));
-            return;
           }
-        }
 
-        enableRoomButtons();
-        renderDashboard();
+          currentCode = code;
+          State.room = roomObj;
+          State.roomCode = code;
+          State.players = {};
+          State.answers = [];
+
+          document.getElementById('tc-room-code-box').textContent = code;
+          document.getElementById('tc-reconnect-code').value = code;
+          sessionStorage.setItem('sc_last_room', code);
+
+          enableRoomButtons();
+          renderDashboard();
+        } catch (e) {
+          alert('❌ Không tạo được phòng trên Firebase: ' + (e?.code || e?.message || e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       }
 
       async function reconnectRoom() {
         const code = (document.getElementById('tc-reconnect-code')?.value || '').trim().toUpperCase();
         if (!code) { alert('Nhập mã phòng cần kết nối lại (VD: SC1234)'); return; }
         if (!window.FirebaseBridge) return;
-        const snap = await window.FirebaseBridge.loadRoomFull(code);
-        if (!snap || !snap.meta) {
-          alert(`❌ Không tìm thấy phòng ${code} trên Firebase.`);
-          return;
+        try {
+          const snap = await window.FirebaseBridge.loadRoomFull(code);
+          if (!snap || !snap.meta) {
+            alert(`❌ Không tìm thấy phòng ${code} trên Firebase.`);
+            return;
+          }
+          currentCode = code;
+          State.room = snap.meta;
+          State.roomCode = code;
+          State.players = snap.students || {};
+          State.answers = snap.answers || [];
+          document.getElementById('tc-room-code-box').textContent = code;
+          sessionStorage.setItem('sc_last_room', code);
+          window.FirebaseBridge.watchRoomFull(code, onRoomRealtime);
+          enableRoomButtons();
+          renderDashboard();
+        } catch (e) {
+          alert('❌ Lỗi kết nối lại phòng: ' + (e?.message || e));
         }
-        currentCode = code;
-        State.room = snap.meta;
-        State.roomCode = code;
-        State.players = snap.students || {};
-        State.answers = snap.answers || [];
-        document.getElementById('tc-room-code-box').textContent = code;
-        sessionStorage.setItem('sc_last_room', code);
-        window.FirebaseBridge.watchRoomFull(code, onRoomRealtime);
-        enableRoomButtons();
-        renderDashboard();
       }
 
       function onRoomRealtime(data) {
@@ -1093,7 +1126,6 @@
         if (data.students) State.players = data.students;
         if (data.answers) State.answers = data.answers;
 
-        // Cập nhật trạng thái trận đấu cho màn hình học sinh nếu đang mở
         const statePill = document.getElementById('hud-room-state');
         if (statePill && State.room?.status) {
           statePill.textContent = State.room.status;
@@ -1104,8 +1136,12 @@
       async function setRoomStatus(status) {
         if (!currentCode || !State.room) return;
         State.room.status = status;
-        if (window.FirebaseBridge) {
-          await window.FirebaseBridge.updateRoomMeta(currentCode, State.room);
+        try {
+          if (window.FirebaseBridge) {
+            await window.FirebaseBridge.updateRoomMeta(currentCode, State.room);
+          }
+        } catch (e) {
+          alert('❌ Không cập nhật được trạng thái phòng: ' + (e?.message || e));
         }
         renderDashboard();
       }
@@ -1126,8 +1162,12 @@
           updated_at: Date.now()
         };
         State.players[id] = rec;
-        if (window.FirebaseBridge) {
-          await window.FirebaseBridge.saveProgress(currentCode, rec);
+        try {
+          if (window.FirebaseBridge) {
+            await window.FirebaseBridge.saveProgress(currentCode, rec);
+          }
+        } catch (e) {
+          console.warn('Lưu HS mẫu lỗi:', e);
         }
         renderDashboard();
       }
@@ -1137,8 +1177,12 @@
         if (!confirm('Xóa toàn bộ danh sách học sinh & lịch sử câu trả lời của phòng này?')) return;
         State.players = {};
         State.answers = [];
-        if (window.FirebaseBridge) {
-          await window.FirebaseBridge.clearRoomData(currentCode);
+        try {
+          if (window.FirebaseBridge) {
+            await window.FirebaseBridge.clearRoomData(currentCode);
+          }
+        } catch (e) {
+          alert('❌ Không xóa được dữ liệu trên Firebase: ' + (e?.message || e));
         }
         renderDashboard();
       }
@@ -1299,7 +1343,7 @@
         const inp = document.getElementById('answer-input');
         if (inp) {
           inp.value = '';
-          inp.focus();
+          setTimeout(() => inp.focus(), 40);
         }
       }
 
@@ -1317,105 +1361,126 @@
         MushroomArena.steerToNearest();
       }
 
+      let answerSubmitting = false;
+
       async function submitTypedAnswer(ev) {
-        ev.preventDefault();
-        if (!State.touchedMushroom) return;
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        if (answerSubmitting || !State.touchedMushroom) return;
+        answerSubmitting = true;
 
-        const raw = document.getElementById('answer-input')?.value || '';
-        const parsed = parseInteger(raw);
-        const fb = document.getElementById('q-feedback');
-        fb.classList.remove('hidden');
+        const submitButton = document.getElementById('btn-submit-ans');
+        if (submitButton) submitButton.disabled = true;
 
-        if (parsed === null) {
-          fb.className = 'p-3 rounded-xl border border-amber-300 bg-amber-950/80 text-amber-200 text-xs sm:text-sm font-extrabold animate-shake';
-          fb.textContent = '⚠️ Em hãy nhập một số nguyên hợp lệ (VD: -3 hoặc 18).';
-          SoundFX.wrong();
-          return;
-        }
+        try {
+          const raw = document.getElementById('answer-input')?.value || '';
+          const parsed = parseInteger(raw);
+          const fb = document.getElementById('q-feedback');
+          fb.classList.remove('hidden');
 
-        const expected = State.touchedMushroom.q.ans;
-        if (parsed === expected) {
-          const eatenId = State.touchedMushroom.id;
-          const eatenColor = State.touchedMushroom.pal.cap;
-          const solvedQ = State.touchedMushroom.q;
+          if (parsed === null) {
+            fb.className = 'p-3 rounded-xl border border-amber-300 bg-amber-950/80 text-amber-200 text-xs sm:text-sm font-extrabold animate-shake';
+            fb.textContent = '⚠️ Em hãy nhập một số nguyên hợp lệ (VD: -3 hoặc 18).';
+            SoundFX.wrong();
+            document.getElementById('answer-input')?.focus();
+            return;
+          }
 
-          State.mushroomsEaten += 1;
-          State.questionsSolved += 1;
-          State.tailLength = Math.min(26, State.tailLength + 2);
-          State.score += 25;
+          const expected = State.touchedMushroom.q.ans;
+          if (parsed === expected) {
+            const eatenId = State.touchedMushroom.id;
+            const eatenColor = State.touchedMushroom.pal.cap;
+            const solvedQ = State.touchedMushroom.q;
 
-          SoundFX.eatSuccess();
-          MushroomArena.consumeMushroomAndSpawnNew(eatenId, eatenColor);
+            State.mushroomsEaten += 1;
+            State.questionsSolved += 1;
+            State.tailLength = Math.min(26, State.tailLength + 2);
+            State.score += 25;
 
-          fb.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-950/85 text-emerald-200 text-xs sm:text-sm font-extrabold';
-          fb.textContent = `🍄 Đúng rồi! Chim đã ăn nấm, đuôi dài thêm lên ${State.tailLength} nấc & to hơn, +25 điểm!`;
+            SoundFX.eatSuccess();
+            MushroomArena.consumeMushroomAndSpawnNew(eatenId, eatenColor);
 
-          const me = {
-            student_id: State.myId,
-            student_name: State.playerName,
-            avatar: State.bird.emoji,
-            points: State.score,
-            snake_length: State.tailLength,
-            prey_eaten: State.mushroomsEaten,
-            updated_at: Date.now()
-          };
-          State.players[State.myId] = me;
+            fb.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-950/85 text-emerald-200 text-xs sm:text-sm font-extrabold';
+            fb.textContent = `🍄 Đúng rồi! Chim đã ăn nấm, đuôi dài thêm lên ${State.tailLength} nấc & to hơn, +25 điểm!`;
 
-          if (State.roomCode && window.FirebaseBridge) {
-            await window.FirebaseBridge.saveProgress(State.roomCode, me);
-            await window.FirebaseBridge.pushAnswerLog(State.roomCode, State.myId, {
-              id: `SC_${Date.now()}`,
+            const me = {
               student_id: State.myId,
               student_name: State.playerName,
-              question_text: solvedQ.prompt,
-              chapter: 'integer',
-              chapterLabel: solvedQ.topic,
-              selected_answer: String(parsed),
-              correct_answer: String(expected),
-              is_correct: true,
-              academic_score: 25,
-              answered_at: Date.now()
-            });
+              avatar: State.bird.emoji,
+              points: State.score,
+              snake_length: State.tailLength,
+              prey_eaten: State.mushroomsEaten,
+              updated_at: Date.now()
+            };
+            State.players[State.myId] = me;
+
+            updateHUD();
+            updateLeaderboard();
+
+            setTimeout(() => {
+              State.touchedMushroom = null;
+              document.getElementById('question-box').classList.add('hidden');
+              document.getElementById('idle-roam-card').classList.remove('hidden');
+            }, 520);
+
+            if (State.roomCode && window.FirebaseBridge) {
+              try {
+                await window.FirebaseBridge.saveProgress(State.roomCode, me);
+                await window.FirebaseBridge.pushAnswerLog(State.roomCode, State.myId, {
+                  id: `SC_${Date.now()}`,
+                  student_id: State.myId,
+                  student_name: State.playerName,
+                  question_text: solvedQ.prompt,
+                  chapter: 'integer',
+                  chapterLabel: solvedQ.topic,
+                  selected_answer: String(parsed),
+                  correct_answer: String(expected),
+                  is_correct: true,
+                  academic_score: 25,
+                  answered_at: Date.now()
+                });
+              } catch (syncErr) {
+                console.warn('Đồng bộ Firebase không thành công:', syncErr);
+              }
+            }
+          } else {
+            State.tailLength = Math.max(1, State.tailLength - 1);
+            if (State.tailSegments.length > State.tailLength) {
+              State.tailSegments.length = State.tailLength;
+            }
+
+            document.getElementById('question-box')?.classList.add('animate-shake');
+            setTimeout(() => document.getElementById('question-box')?.classList.remove('animate-shake'), 300);
+            SoundFX.wrong();
+
+            const me = {
+              student_id: State.myId,
+              student_name: State.playerName,
+              avatar: State.bird.emoji,
+              points: State.score,
+              snake_length: State.tailLength,
+              prey_eaten: State.mushroomsEaten,
+              updated_at: Date.now()
+            };
+            State.players[State.myId] = me;
+
+            updateHUD();
+            updateLeaderboard();
+
+            fb.className = 'p-3 rounded-xl border border-rose-400 bg-rose-950/85 text-rose-200 text-xs sm:text-sm font-extrabold';
+            fb.textContent = `❌ Kết quả ${parsed} chưa đúng! Phần đuôi bị rụng mất 1 nấc (còn ${State.tailLength} nấc). Em hãy thử lại nhé!`;
+            document.getElementById('answer-input')?.focus();
+
+            if (State.roomCode && window.FirebaseBridge) {
+              try {
+                await window.FirebaseBridge.saveProgress(State.roomCode, me);
+              } catch (syncErr) {
+                console.warn('Đồng bộ Firebase không thành công:', syncErr);
+              }
+            }
           }
-
-          updateHUD();
-          updateLeaderboard();
-
-          setTimeout(() => {
-            State.touchedMushroom = null;
-            document.getElementById('question-box').classList.add('hidden');
-            document.getElementById('idle-roam-card').classList.remove('hidden');
-          }, 520);
-        } else {
-          // Nhập sai: KHÔNG hiện đáp án đúng, và phần đuôi bị mất đi 1 nấc
-          State.tailLength = Math.max(1, State.tailLength - 1);
-          if (State.tailSegments.length > State.tailLength) {
-            State.tailSegments.length = State.tailLength;
-          }
-
-          document.getElementById('question-box')?.classList.add('animate-shake');
-          setTimeout(() => document.getElementById('question-box')?.classList.remove('animate-shake'), 300);
-          SoundFX.wrong();
-
-          const me = {
-            student_id: State.myId,
-            student_name: State.playerName,
-            avatar: State.bird.emoji,
-            points: State.score,
-            snake_length: State.tailLength,
-            prey_eaten: State.mushroomsEaten,
-            updated_at: Date.now()
-          };
-          State.players[State.myId] = me;
-          if (State.roomCode && window.FirebaseBridge) {
-            await window.FirebaseBridge.saveProgress(State.roomCode, me);
-          }
-
-          updateHUD();
-          updateLeaderboard();
-
-          fb.className = 'p-3 rounded-xl border border-rose-400 bg-rose-950/85 text-rose-200 text-xs sm:text-sm font-extrabold';
-          fb.textContent = `❌ Kết quả ${parsed} chưa đúng! Phần đuôi bị rụng mất 1 nấc (còn ${State.tailLength} nấc). Em hãy thử lại nhé!`;
+        } finally {
+          answerSubmitting = false;
+          if (submitButton) submitButton.disabled = false;
         }
       }
 
@@ -1423,6 +1488,7 @@
         const name = (document.getElementById('join-name-input')?.value || '').trim();
         const code = (document.getElementById('join-room-input')?.value || '').trim().toUpperCase();
         const errEl = document.getElementById('join-error');
+        const startBtn = document.getElementById('btn-start-play');
         errEl.classList.add('hidden');
 
         if (!name) {
@@ -1431,56 +1497,70 @@
           return;
         }
 
-        State.playerName = name;
-        State.roomCode = code;
-        State.score = 0;
-        State.mushroomsEaten = 0;
-        State.questionsSolved = 0;
-        State.tailLength = 12;
-        State.touchedMushroom = null;
-        State.autoRoam = true;
+        if (startBtn) startBtn.disabled = true;
 
-        if (window.FirebaseBridge) {
-          const uid = await window.FirebaseBridge.ensureAuth();
-          State.myId = `SWEET_${uid}`;
-          if (code) {
-            const meta = await window.FirebaseBridge.loadRoomMeta(code);
-            if (meta) {
-              State.room = meta;
-              if (meta.mushroom_count) State.mushroomCountSetting = meta.mushroom_count;
+        try {
+          State.playerName = name;
+          State.roomCode = code;
+          State.score = 0;
+          State.mushroomsEaten = 0;
+          State.questionsSolved = 0;
+          State.tailLength = 12;
+          State.touchedMushroom = null;
+          State.autoRoam = true;
+
+          if (window.FirebaseBridge) {
+            try {
+              const uid = await window.FirebaseBridge.ensureAuth();
+              State.myId = `SWEET_${uid}`;
+              if (code) {
+                const meta = await window.FirebaseBridge.loadRoomMeta(code);
+                if (meta) {
+                  State.room = meta;
+                  if (meta.mushroom_count) State.mushroomCountSetting = meta.mushroom_count;
+                }
+              }
+            } catch (authErr) {
+              console.warn('Chuyển sang chế độ chơi offline do lỗi Firebase:', authErr);
             }
           }
-        }
 
-        State.players[State.myId] = {
-          student_id: State.myId,
-          student_name: State.playerName,
-          avatar: State.bird.emoji,
-          points: State.score,
-          snake_length: State.tailLength,
-          prey_eaten: State.mushroomsEaten
-        };
+          State.players[State.myId] = {
+            student_id: State.myId,
+            student_name: State.playerName,
+            avatar: State.bird.emoji,
+            points: State.score,
+            snake_length: State.tailLength,
+            prey_eaten: State.mushroomsEaten
+          };
 
-        document.getElementById('view-join').classList.add('hidden');
-        document.getElementById('view-game').classList.remove('hidden');
+          document.getElementById('view-join').classList.add('hidden');
+          document.getElementById('view-game').classList.remove('hidden');
 
-        updateHUD();
-        updateLeaderboard();
-        MushroomArena.start();
-        SoundFX.touchMushroom();
+          updateHUD();
+          updateLeaderboard();
+          MushroomArena.start();
+          SoundFX.touchMushroom();
 
-        if (State.roomCode && window.FirebaseBridge) {
-          await window.FirebaseBridge.saveProgress(State.roomCode, State.players[State.myId]);
-          window.FirebaseBridge.watchRoomFull(State.roomCode, (data) => {
-            if (data.meta) State.room = { ...(State.room || {}), ...data.meta };
-            if (data.students) State.players = { ...State.players, ...data.students };
-            const statePill = document.getElementById('hud-room-state');
-            if (statePill && State.room?.status) statePill.textContent = State.room.status;
-            updateLeaderboard();
-          });
-          document.getElementById('sync-status-text').textContent = `🟢 Đang đồng bộ phòng ${State.roomCode}`;
-        } else {
-          document.getElementById('sync-status-text').textContent = '🎮 Chế độ luyện tập cá nhân';
+          if (State.roomCode && window.FirebaseBridge) {
+            try {
+              await window.FirebaseBridge.saveProgress(State.roomCode, State.players[State.myId]);
+              window.FirebaseBridge.watchRoomFull(State.roomCode, (data) => {
+                if (data.meta) State.room = { ...(State.room || {}), ...data.meta };
+                if (data.students) State.players = { ...State.players, ...data.students };
+                const statePill = document.getElementById('hud-room-state');
+                if (statePill && State.room?.status) statePill.textContent = State.room.status;
+                updateLeaderboard();
+              });
+              document.getElementById('sync-status-text').textContent = `🟢 Đang đồng bộ phòng ${State.roomCode}`;
+            } catch (syncErr) {
+              document.getElementById('sync-status-text').textContent = '🟡 Đang chơi cục bộ (chưa đồng bộ được phòng)';
+            }
+          } else {
+            document.getElementById('sync-status-text').textContent = '🎮 Chế độ luyện tập cá nhân';
+          }
+        } finally {
+          if (startBtn) startBtn.disabled = false;
         }
       }
 
@@ -1546,6 +1626,15 @@
 
       window.addEventListener('DOMContentLoaded', () => {
         renderBirdPicker();
+
+        const answerForm = document.getElementById('game-answer-form');
+        if (answerForm) {
+          answerForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            submitTypedAnswer(event);
+          });
+        }
+
         const params = new URLSearchParams(location.search);
         const urlRoom = params.get('room');
         if (urlRoom) {

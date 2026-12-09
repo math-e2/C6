@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chữa Bài Tập Toán 6: Trục Đối Xứng & Tâm Đối Xứng (16 Câu)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0b1926;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: Tahoma, Verdana, Geneva, sans-serif;
+    }
+
+    /* Khung trình chiếu chuẩn 16:9 tự co giãn theo màn chiếu */
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      background: linear-gradient(135deg, #fffdf9 0%, #f8fafc 100%);
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 3px solid #cbd5e1;
+    }
+
+    /* Thanh điều hướng tự ẩn sát mép trên (di chuột lên mép trên sẽ mở rộng) */
+    #top-hover-zone {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 6px;
+    }
+
+    #top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(6px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(-14px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 96%;
+      flex-wrap: wrap;
+    }
+
+    #top-hover-zone:hover #top-nav {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: Tahoma, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .nav-pill.active {
+      background: #2563eb;
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .nav-pill.b22.active {
+      background: #0d9488;
+      border-color: #5eead4;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 0 2px;
+    }
+
+    /* Vùng sân khấu chính */
+    #slide-canvas {
+      flex: 1;
+      padding: 22px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    /* Thanh trên: Nhãn bài + Đề bài */
+    .question-header {
+      background: #ffffff;
+      border: 2.5px solid #2563eb;
+      border-left: 10px solid #1d4ed8;
+      border-radius: 16px;
+      padding: 14px 22px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+      flex-shrink: 0;
+    }
+
+    .question-header.lesson-22 {
+      border-color: #0d9488;
+      border-left-color: #0f766e;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .lesson-tag {
+      display: inline-block;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 8px;
+    }
+
+    .lesson-22 .lesson-tag {
+      background: #0f766e;
+    }
+
+    .island-tag {
+      font-size: 16px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    .q-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.38;
+    }
+
+    /* Phần giữa: Hình vẽ minh họa lớn rõ nét */
+    .figure-stage {
+      background: #fffbeb;
+      border: 2px dashed #d97706;
+      border-radius: 16px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 195px;
+      flex-shrink: 0;
+    }
+
+    /* Lưới 4 phương án A, B, C, D */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+      flex-shrink: 0;
+    }
+
+    .opt-card {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+
+    .opt-card.correct-revealed {
+      background: #dcfce7;
+      border-color: #16a34a;
+      border-left: 10px solid #15803d;
+      color: #14532d;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.18);
+      transform: scale(1.01);
+    }
+
+    .opt-card.wrong-dimmed {
+      opacity: 0.45;
+    }
+
+    .check-badge {
+      display: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 16px;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .opt-card.correct-revealed .check-badge {
+      display: inline-block;
+    }
+
+    /* Khung giải thích chi tiết (Click-to-reveal giữ nguyên hiển thị) */
+    .explanation-box {
+      flex: 1;
+      background: #f0fdf4;
+      border: 2.5px solid #22c55e;
+      border-left: 10px solid #15803d;
+      border-radius: 16px;
+      padding: 14px 22px;
+      font-size: 22px;
+      line-height: 1.44;
+      color: #14532d;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.1);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .explanation-box.shown {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .exp-badge {
+      background: #15803d;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Chấm tiến độ nhỏ ở góc dưới phải */
+    #step-dots {
+      position: absolute;
+      bottom: 12px;
+      right: 22px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .dot.filled {
+      background: #16a34a;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage">
+    <!-- Thanh điều hướng tự ẩn sát mép trên -->
+    <div id="top-hover-zone">
+      <div id="top-nav" onclick="event.stopPropagation()">
+        <div id="q-buttons-wrap" style="display:flex; gap:4px; flex-wrap:wrap;"></div>
+        <div class="nav-divider"></div>
+        <button class="nav-pill" onclick="prevAction()">◀ Lùi</button>
+        <button class="nav-pill" onclick="nextAction()">Tiếp ▶</button>
+        <button class="nav-pill" onclick="revealAll()">Hiện đáp án</button>
+        <button class="nav-pill" onclick="resetCurrent()">Ẩn đáp án</button>
+        <button class="nav-pill" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+      </div>
+    </div>
+
+    <!-- Khu vực trình chiếu câu hỏi & chữa bài -->
+    <div id="slide-canvas" onclick="nextAction()">
+      <div class="question-header" id="q-header"></div>
+      <div class="figure-stage" id="q-figure"></div>
+      <div class="options-grid" id="q-options"></div>
+      <div class="explanation-box" id="q-explanation"></div>
+    </div>
+
+    <div id="step-dots">
+      <div class="dot" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        lesson: 21,
+        island: "Đảo 1: Đảo Khởi Hành",
+        source: "Bài 21 (Trục đối xứng) • Câu 1",
+        question: "Câu 1: Trong các hình dưới đây, hình nào KHÔNG CÓ trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 600 155" width="660" height="170">
+            <rect x="45" y="35" width="84" height="84" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+            <text x="87" y="146" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình vuông</text>
+
+            <polygon points="225,32 272,77 225,122 178,77" fill="#fed7aa" stroke="#78350f" stroke-width="3"/>
+            <text x="225" y="146" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình thoi</text>
+
+            <polygon points="325,118 355,34 415,118" fill="#bbf7d0" stroke="#78350f" stroke-width="3"/>
+            <text x="368" y="146" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình tam giác</text>
+
+            <rect x="458" y="45" width="104" height="64" fill="#bae6fd" stroke="#78350f" stroke-width="3"/>
+            <text x="510" y="146" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình chữ nhật</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình vuông" },
+          { id: "B", label: "B. Hình thoi" },
+          { id: "C", label: "C. Hình tam giác" },
+          { id: "D", label: "D. Hình chữ nhật" }
+        ],
+        correctId: "C",
+        explanation: "Hình tam giác thường (ba cạnh không bằng nhau) không có trục đối xứng. Trong khi đó: hình vuông có 4 trục, hình thoi có 2 trục, hình chữ nhật có 2 trục đối xứng."
+      },
+      {
+        id: 2,
+        lesson: 21,
+        island: "Đảo 1: Đảo Khởi Hành",
+        source: "Bài 21 (Trục đối xứng) • Câu 2",
+        question: "Câu 2: Cho các hình sau trên lưới ô vuông, hình nào KHÔNG CÓ trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 620 175" width="680" height="182">
+            <g transform="translate(20, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <polygon points="15,35 30,20 45,35 80,35 95,20 110,35 95,85 62.5,105 30,85" fill="#fde047" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="150" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình a)</text>
+            </g>
+            <g transform="translate(170, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <path d="M 30 95 Q 30 30, 95 30 Q 95 95, 30 95 Z" fill="#86efac" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="150" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình b)</text>
+            </g>
+            <g transform="translate(320, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <polygon points="50,15 75,45 105,45 75,75 75,110 50,80 20,80 50,50" fill="#fca5a5" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="150" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình c)</text>
+            </g>
+            <g transform="translate(470, 12)">
+              <rect width="125" height="125" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M25,0 V125 M50,0 V125 M75,0 V125 M100,0 V125 M0,25 H125 M0,50 H125 M0,75 H125 M0,100 H125" stroke="#cbd5e1" stroke-width="1"/>
+              <polygon points="15,48 75,48 75,30 112,62.5 75,95 75,77 15,77" fill="#93c5fd" fill-opacity="0.6" stroke="#1e293b" stroke-width="2.5"/>
+              <text x="62.5" y="150" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình d)</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "C",
+        explanation: "Hình c) là ngôi sao bị xoay lệch nên không có trục đối xứng (0 trục). Hình a) có 1 trục dọc, Hình d) có 1 trục ngang, Hình b) có 2 trục đối xứng."
+      },
+      {
+        id: 3,
+        lesson: 21,
+        island: "Đảo 1: Đảo Khởi Hành",
+        source: "Bài 21 (Trục đối xứng) • Câu 3",
+        question: "Câu 3: Cho các hình sau, hình nào CÓ HAI trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 25)">
+              <rect x="10" y="20" width="105" height="65" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+              <text x="62" y="118" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">a) Hình chữ nhật</text>
+            </g>
+            <g transform="translate(175, 25)">
+              <polygon points="62,12 18,88 106,88" fill="#bbf7d0" stroke="#78350f" stroke-width="3"/>
+              <text x="62" y="118" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">b) Tam giác đều</text>
+            </g>
+            <g transform="translate(325, 25)">
+              <polygon points="35,20 90,20 112,85 12,85" fill="#fed7aa" stroke="#78350f" stroke-width="3"/>
+              <text x="62" y="118" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">c) Hình thang cân</text>
+            </g>
+            <g transform="translate(475, 25)">
+              <rect x="25" y="14" width="74" height="74" fill="#bae6fd" stroke="#78350f" stroke-width="3"/>
+              <text x="62" y="118" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">d) Hình vuông</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "A",
+        explanation: "Hình chữ nhật (Hình a) có đúng 2 trục đối xứng (2 đường thẳng đi qua trung điểm hai cạnh đối diện). Tam giác đều có 3 trục, hình thang cân có 1 trục, hình vuông có 4 trục."
+      },
+      {
+        id: 4,
+        lesson: 21,
+        island: "Đảo 2: Đảo Hoa Mây",
+        source: "Bài 21 (Trục đối xứng) • Câu 4",
+        question: "Câu 4: Cho các hình sau, hình nào CÓ NHIỀU trục đối xứng nhất?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 18)">
+              <polygon points="62,10 75,42 110,42 82,62 92,95 62,75 32,95 42,62 14,42 49,42" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="125" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">a) Sao 5 cánh</text>
+            </g>
+            <g transform="translate(175, 18)">
+              <polygon points="62,10 105,35 105,85 62,110 19,85 19,35" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.5"/>
+              <line x1="62" y1="10" x2="62" y2="110" stroke="#1e3a8a" stroke-width="1.5"/>
+              <line x1="19" y1="35" x2="105" y2="85" stroke="#1e3a8a" stroke-width="1.5"/>
+              <line x1="105" y1="35" x2="19" y2="85" stroke="#1e3a8a" stroke-width="1.5"/>
+              <text x="62" y="125" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">b) Lục giác đều</text>
+            </g>
+            <g transform="translate(325, 18)">
+              <rect x="24" y="22" width="76" height="76" fill="#fed7aa" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="125" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">c) Hình vuông</text>
+            </g>
+            <g transform="translate(475, 18)">
+              <polygon points="62,18 20,94 104,94" fill="#bbf7d0" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="125" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">d) Tam giác đều</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "B",
+        explanation: "Hình b) (lục giác đều) có 6 trục đối xứng — nhiều nhất trong 4 hình (ngôi sao 5 cánh có 5 trục, hình vuông có 4 trục, tam giác đều có 3 trục)."
+      },
+      {
+        id: 5,
+        lesson: 21,
+        island: "Đảo 2: Đảo Hoa Mây",
+        source: "Bài 21 (Trục đối xứng) • Câu 5",
+        question: "Câu 5: Cho các hình sau, hình nào CÓ ÍT trục đối xứng nhất?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 22)">
+              <rect x="14" y="24" width="96" height="58" fill="#bae6fd" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="120" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">a) Hình chữ nhật</text>
+            </g>
+            <g transform="translate(175, 22)">
+              <rect x="26" y="16" width="72" height="72" fill="#fde68a" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="120" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">b) Hình vuông</text>
+            </g>
+            <g transform="translate(325, 22)">
+              <polygon points="36,22 88,22 110,84 14,84" fill="#fca5a5" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="120" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">c) Hình thang cân</text>
+            </g>
+            <g transform="translate(475, 22)">
+              <polygon points="62,16 20,86 104,86" fill="#bbf7d0" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="120" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">d) Tam giác đều</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "C",
+        explanation: "Hình thang cân (Hình c) chỉ có duy nhất 1 trục đối xứng đi qua trung điểm hai đáy — ít nhất trong 4 hình (hình chữ nhật có 2 trục, tam giác đều có 3 trục, hình vuông có 4 trục)."
+      },
+      {
+        id: 6,
+        lesson: 21,
+        island: "Đảo 2: Đảo Hoa Mây",
+        source: "Bài 21 (Trục đối xứng) • Câu 6",
+        question: "Câu 6: Trong các hình sau, hình nào CÓ VÔ SỐ các trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 600 155" width="660" height="170">
+            <rect x="45" y="32" width="84" height="84" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+            <text x="87" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình vuông</text>
+
+            <rect x="178" y="42" width="104" height="64" fill="#bae6fd" stroke="#78350f" stroke-width="3"/>
+            <text x="230" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình chữ nhật</text>
+
+            <polygon points="375,30 422,75 375,120 328,75" fill="#fed7aa" stroke="#78350f" stroke-width="3"/>
+            <text x="375" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình thoi</text>
+
+            <circle cx="515" cy="75" r="44" fill="#bbf7d0" stroke="#78350f" stroke-width="3"/>
+            <circle cx="515" cy="75" r="3.5" fill="#78350f"/>
+            <text x="515" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình tròn</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình vuông" },
+          { id: "B", label: "B. Hình chữ nhật" },
+          { id: "C", label: "C. Hình thoi" },
+          { id: "D", label: "D. Hình tròn" }
+        ],
+        correctId: "D",
+        explanation: "Mọi đường thẳng đi qua tâm đều là một trục đối xứng của hình tròn, nên hình tròn có vô số trục đối xứng."
+      },
+      {
+        id: 7,
+        lesson: 21,
+        island: "Đảo 3: Đảo Rừng Xanh",
+        source: "Bài 21 (Trục đối xứng) • Câu 7",
+        question: "Câu 7: Một hình có hai trục đối xứng, khi cắt hình đó theo hai trục đối xứng đó, ta được mấy hình nhỏ bằng nhau?",
+        svg: `
+          <svg viewBox="0 0 460 165" width="500" height="175">
+            <rect x="130" y="32" width="200" height="100" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+            <line x1="230" y1="16" x2="230" y2="148" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <line x1="112" y1="82" x2="348" y2="82" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="180" y="64" font-family="Tahoma" font-size="16" font-weight="bold" fill="#92400e" text-anchor="middle">1</text>
+            <text x="280" y="64" font-family="Tahoma" font-size="16" font-weight="bold" fill="#92400e" text-anchor="middle">2</text>
+            <text x="180" y="114" font-family="Tahoma" font-size="16" font-weight="bold" fill="#92400e" text-anchor="middle">3</text>
+            <text x="280" y="114" font-family="Tahoma" font-size="16" font-weight="bold" fill="#92400e" text-anchor="middle">4</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. 2" },
+          { id: "B", label: "B. 4" },
+          { id: "C", label: "C. 8" },
+          { id: "D", label: "D. 16" }
+        ],
+        correctId: "B",
+        explanation: "Hai trục đối xứng của hình cắt nhau tại tâm và chia hình ban đầu thành 4 phần (4 hình nhỏ) bằng nhau và chồng khít lên nhau khi gấp theo các trục."
+      },
+      {
+        id: 8,
+        lesson: 21,
+        island: "Đảo 3: Đảo Rừng Xanh",
+        source: "Bài 21 (Trục đối xứng) • Câu 8 (Hình 8)",
+        question: "Câu 8: Cho Hình 8. Người ta bổ sung thêm vào Hình 8 một hình thoi có kích thước bằng với hình thoi trong hình ở vị trí khuyết. Khi đó Hình 8 tăng thêm mấy trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 460 175" width="500" height="182">
+            <polygon points="230,90 190,50 150,90 190,130" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 270,50 310,90 270,130" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 190,130 230,170 270,130" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="230,90 190,50 230,10 270,50" fill="#fee2e2" fill-opacity="0.5" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="355" y="34" font-family="Tahoma" font-size="14" font-weight="bold" fill="#dc2626">← Vị trí khuyết</text>
+            <line x1="255" y1="35" x2="345" y2="28" stroke="#dc2626" stroke-width="1.5"/>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. 1" },
+          { id: "B", label: "B. 2" },
+          { id: "C", label: "C. 3" },
+          { id: "D", label: "D. 4" }
+        ],
+        correctId: "C",
+        explanation: "Ban đầu Hình 8 chỉ có 1 trục đối xứng thẳng đứng. Khi bổ sung thêm 1 hình thoi vào vị trí khuyết, hình trở thành bông hoa 4 cánh đều có 4 trục đối xứng. Số trục tăng thêm: 4 − 1 = 3 trục!"
+      },
+      {
+        id: 9,
+        lesson: 22,
+        island: "Đảo 4: Đảo Cát Vàng",
+        source: "Bài 22 (Tâm đối xứng) • Câu 1",
+        question: "Câu 9 (Bài 22 - Câu 1): Trong các hình dưới đây, hình nào KHÔNG CÓ tâm đối xứng?",
+        svg: `
+          <svg viewBox="0 0 600 155" width="660" height="170">
+            <polygon points="55,40 115,40 135,115 35,115" fill="#fca5a5" stroke="#78350f" stroke-width="3"/>
+            <text x="85" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình thang cân</text>
+
+            <polygon points="225,32 272,77 225,122 178,77" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+            <text x="225" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình thoi</text>
+
+            <polygon points="335,42 425,42 405,115 315,115" fill="#bae6fd" stroke="#78350f" stroke-width="3"/>
+            <text x="370" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình bình hành</text>
+
+            <polygon points="515,32 556,55 556,100 515,122 474,100 474,55" fill="#bbf7d0" stroke="#78350f" stroke-width="3"/>
+            <text x="515" y="144" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình lục giác đều</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình thang cân" },
+          { id: "B", label: "B. Hình thoi" },
+          { id: "C", label: "C. Hình bình hành" },
+          { id: "D", label: "D. Hình lục giác đều" }
+        ],
+        correctId: "A",
+        explanation: "Hình thang cân chỉ có trục đối xứng mà KHÔNG có tâm đối xứng. Hình thoi, hình bình hành và hình lục giác đều đều nhận giao điểm các đường chéo làm tâm đối xứng."
+      },
+      {
+        id: 10,
+        lesson: 22,
+        island: "Đảo 4: Đảo Cát Vàng",
+        source: "Bài 22 (Tâm đối xứng) • Câu 2",
+        question: "Câu 10 (Bài 22 - Câu 2): Cho các hình dưới đây, hình nào KHÔNG CÓ tâm đối xứng?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 18)">
+              <rect x="12" y="8" width="100" height="92" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="62" y="72" font-family="Tahoma" font-size="52" font-weight="900" text-anchor="middle" fill="#451a03">N</text>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình a)</text>
+            </g>
+            <g transform="translate(175, 18)">
+              <rect x="12" y="8" width="100" height="92" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="62" y="72" font-family="Tahoma" font-size="52" font-weight="900" text-anchor="middle" fill="#451a03">S</text>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình b)</text>
+            </g>
+            <g transform="translate(325, 18)">
+              <rect x="12" y="8" width="100" height="92" rx="12" fill="#fca5a5" stroke="#92400e" stroke-width="2.5"/>
+              <text x="62" y="72" font-family="Tahoma" font-size="52" font-weight="900" text-anchor="middle" fill="#451a03">A</text>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình c)</text>
+            </g>
+            <g transform="translate(475, 18)">
+              <rect x="12" y="8" width="100" height="92" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+              <text x="62" y="72" font-family="Tahoma" font-size="52" font-weight="900" text-anchor="middle" fill="#451a03">H</text>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">Hình d)</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "C",
+        explanation: "Chữ A (Hình c) khi quay nửa vòng tròn (180 độ) sẽ bị lộn ngược đỉnh xuống dưới nên không có tâm đối xứng. Các chữ N, S, H đều có tâm đối xứng."
+      },
+      {
+        id: 11,
+        lesson: 22,
+        island: "Đảo 5: Đảo Băng Giá",
+        source: "Bài 22 (Tâm đối xứng) • Câu 3",
+        question: "Câu 11 (Bài 22 - Câu 3): Cho các hình sau, hình nào CÓ TÂM ĐỐI XỨNG?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 18)">
+              <polygon points="62,14 20,88 104,88" fill="#fed7aa" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">a) Tam giác đều</text>
+            </g>
+            <g transform="translate(175, 18)">
+              <polygon points="32,24 110,24 92,84 14,84" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2.5"/>
+              <circle cx="62" cy="54" r="4" fill="#dc2626"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">b) Hình bình hành</text>
+            </g>
+            <g transform="translate(325, 18)">
+              <polygon points="62,12 106,44 89,94 35,94 18,44" fill="#fde68a" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">c) Ngũ giác đều</text>
+            </g>
+            <g transform="translate(475, 18)">
+              <polygon points="38,24 86,24 108,84 16,84" fill="#fca5a5" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">d) Hình thang cân</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "B",
+        explanation: "Hình bình hành (Hình b) nhận giao điểm hai đường chéo làm tâm đối xứng. Tam giác đều, ngũ giác đều (số cạnh lẻ) và hình thang cân đều không có tâm đối xứng."
+      },
+      {
+        id: 12,
+        lesson: 22,
+        island: "Đảo 5: Đảo Băng Giá",
+        source: "Bài 22 (Tâm đối xứng) • Câu 4",
+        question: "Câu 12 (Bài 22 - Câu 4): Trong các hình sau, hình nào VỪA CÓ tâm đối xứng, VỪA CÓ trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 18)">
+              <polygon points="32,24 110,24 92,84 14,84" fill="#fed7aa" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">a) Hình bình hành</text>
+            </g>
+            <g transform="translate(175, 18)">
+              <polygon points="38,24 86,24 108,84 16,84" fill="#fde68a" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">b) Hình thang cân</text>
+            </g>
+            <g transform="translate(325, 18)">
+              <polygon points="62,12 106,54 62,96 18,54" fill="#bbf7d0" stroke="#166534" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">c) Hình thoi</text>
+            </g>
+            <g transform="translate(475, 18)">
+              <polygon points="62,14 20,88 104,88" fill="#bae6fd" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">d) Tam giác đều</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "C",
+        explanation: "Hình thoi (Hình c) vừa có 2 trục đối xứng (hai đường chéo) vừa có 1 tâm đối xứng (giao điểm hai đường chéo). Hình bình hành chỉ có tâm; hình thang cân và tam giác đều chỉ có trục."
+      },
+      {
+        id: 13,
+        lesson: 22,
+        island: "Đảo 6: Đảo Núi Lửa",
+        source: "Bài 22 (Tâm đối xứng) • Câu 5",
+        question: "Câu 13 (Bài 22 - Câu 5): Hình nào trong các hình sau CHỈ CÓ tâm đối xứng nhưng KHÔNG CÓ trục đối xứng?",
+        svg: `
+          <svg viewBox="0 0 620 165" width="680" height="175">
+            <g transform="translate(25, 18)">
+              <rect x="16" y="24" width="92" height="58" fill="#bae6fd" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">a) Hình chữ nhật</text>
+            </g>
+            <g transform="translate(175, 18)">
+              <rect x="26" y="16" width="72" height="72" fill="#fde68a" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">b) Hình vuông</text>
+            </g>
+            <g transform="translate(325, 18)">
+              <circle cx="62" cy="52" r="38" fill="#bbf7d0" stroke="#78350f" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">c) Hình tròn</text>
+            </g>
+            <g transform="translate(475, 18)">
+              <polygon points="32,24 110,24 92,84 14,84" fill="#fca5a5" stroke="#991b1b" stroke-width="2.5"/>
+              <text x="62" y="126" font-family="Tahoma" font-size="14" font-weight="bold" text-anchor="middle" fill="#451a03">d) Hình bình hành</text>
+            </g>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình a)" },
+          { id: "B", label: "B. Hình b)" },
+          { id: "C", label: "C. Hình c)" },
+          { id: "D", label: "D. Hình d)" }
+        ],
+        correctId: "D",
+        explanation: "Hình bình hành (Hình d) có tâm đối xứng là giao điểm hai đường chéo, nhưng không có trục đối xứng nào. Ba hình còn lại đều có cả tâm lẫn trục đối xứng."
+      },
+      {
+        id: 14,
+        lesson: 22,
+        island: "Đảo 6: Đảo Núi Lửa",
+        source: "Bài 22 (Tâm đối xứng) • Câu 6",
+        question: "Câu 14 (Bài 22 - Câu 6): Trong các khẳng định sau, khẳng định nào ĐÚNG?",
+        svg: `
+          <svg viewBox="0 0 560 145" width="640" height="165">
+            <circle cx="85" cy="65" r="38" fill="#bbf7d0" stroke="#78350f" stroke-width="2.5"/>
+            <circle cx="85" cy="65" r="3.5" fill="#dc2626"/>
+            <text x="85" y="128" font-family="Tahoma" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Hình tròn (1 tâm O)</text>
+
+            <polygon points="225,25 268,65 225,105 182,65" fill="#fde68a" stroke="#78350f" stroke-width="2.5"/>
+            <circle cx="225" cy="65" r="3.5" fill="#dc2626"/>
+            <text x="225" y="128" font-family="Tahoma" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Hình thoi (1 tâm O)</text>
+
+            <polygon points="355,25 395,98 315,98" fill="#fed7aa" stroke="#78350f" stroke-width="2.5"/>
+            <text x="355" y="128" font-family="Tahoma" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Tam giác đều (0 tâm)</text>
+
+            <polygon points="455,32 505,32 522,98 438,98" fill="#fca5a5" stroke="#78350f" stroke-width="2.5"/>
+            <text x="480" y="128" font-family="Tahoma" font-size="13" font-weight="bold" text-anchor="middle" fill="#451a03">Thang cân (0 tâm)</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Hình tròn có vô số tâm đối xứng" },
+          { id: "B", label: "B. Hình thoi có 2 tâm đối xứng" },
+          { id: "C", label: "C. Hình tam giác đều có 1 tâm đối xứng" },
+          { id: "D", label: "D. Hình thang cân không có tâm đối xứng" }
+        ],
+        correctId: "D",
+        explanation: "Khẳng định D đúng: Hình thang cân không có tâm đối xứng. (Các câu A, B, C đều sai vì hình tròn và hình thoi chỉ có duy nhất 1 tâm đối xứng, còn tam giác đều không có tâm đối xứng)."
+      },
+      {
+        id: 15,
+        lesson: 22,
+        island: "Đảo 7: Đảo Pha Lê",
+        source: "Bài 22 (Tâm đối xứng) • Câu 7",
+        question: "Câu 15 (Bài 22 - Câu 7): Tâm đối xứng của hình chữ nhật là?",
+        svg: `
+          <svg viewBox="0 0 460 165" width="520" height="175">
+            <rect x="120" y="30" width="220" height="105" fill="#bae6fd" stroke="#1e3a8a" stroke-width="3"/>
+            <line x1="120" y1="30" x2="340" y2="135" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+            <line x1="340" y1="30" x2="120" y2="135" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+            <circle cx="230" cy="82.5" r="5.5" fill="#dc2626"/>
+            <text x="230" y="66" font-family="Tahoma" font-size="16" font-weight="900" fill="#dc2626" text-anchor="middle">O</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Trung điểm chiều dài" },
+          { id: "B", label: "B. Trung điểm của chiều rộng" },
+          { id: "C", label: "C. Trung điểm của đường chéo" },
+          { id: "D", label: "D. Cả ba đáp án trên đều sai" }
+        ],
+        correctId: "C",
+        explanation: "Tâm đối xứng của hình chữ nhật là giao điểm của hai đường chéo, cũng chính là trung điểm của mỗi đường chéo."
+      },
+      {
+        id: 16,
+        lesson: 22,
+        island: "Đảo 7: Đảo Pha Lê",
+        source: "Bài 22 (Tâm đối xứng) • Câu 8",
+        question: "Câu 16 (Bài 22 - Câu 8): Cho hình lục giác đều ABCDEF và hình chữ nhật BCEF như hình bên. Chọn câu SAI trong các câu sau:",
+        svg: `
+          <svg viewBox="0 0 460 185" width="500" height="185">
+            <polygon points="158,92 194,30 266,30 302,92 266,154 194,154" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+            <rect x="194" y="30" width="72" height="124" fill="#93c5fd" fill-opacity="0.35" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="5 3"/>
+            <line x1="266" y1="30" x2="194" y2="154" stroke="#dc2626" stroke-width="2"/>
+            <line x1="194" y1="30" x2="266" y2="154" stroke="#dc2626" stroke-width="2"/>
+            <line x1="158" y1="92" x2="302" y2="92" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <circle cx="230" cy="92" r="5" fill="#dc2626"/>
+            <text x="142" y="96" font-family="Tahoma" font-size="15" font-weight="900" fill="#451a03">A</text>
+            <text x="182" y="22" font-family="Tahoma" font-size="15" font-weight="900" fill="#451a03">B</text>
+            <text x="272" y="22" font-family="Tahoma" font-size="15" font-weight="900" fill="#451a03">C</text>
+            <text x="312" y="96" font-family="Tahoma" font-size="15" font-weight="900" fill="#451a03">D</text>
+            <text x="272" y="174" font-family="Tahoma" font-size="15" font-weight="900" fill="#451a03">E</text>
+            <text x="182" y="174" font-family="Tahoma" font-size="15" font-weight="900" fill="#451a03">F</text>
+            <text x="230" y="79" font-family="Tahoma" font-size="14" font-weight="900" fill="#dc2626" text-anchor="middle">O</text>
+          </svg>
+        `,
+        options: [
+          { id: "A", label: "A. Tâm đối xứng của hình lục giác ABCDEF là trung điểm CF" },
+          { id: "B", label: "B. Tâm đối xứng của hình chữ nhật BCEF là trung điểm của BE" },
+          { id: "C", label: "C. Hình lục giác và hình chữ nhật có cùng tâm đối xứng" },
+          { id: "D", label: "D. Hình lục giác có nhiều hơn hình chữ nhật 2 tâm đối xứng" }
+        ],
+        correctId: "D",
+        explanation: "Câu D SAI vì cả hình lục giác đều và hình chữ nhật đều chỉ có DUY NHẤT 1 tâm đối xứng (chính là giao điểm O của CF và BE), nên không thể có nhiều hơn 2 tâm đối xứng!"
+      }
+    ];
+
+    let currentIdx = 0;
+    let step = 0; // 0: chỉ hiện đề & 4 phương án; 1: tô xanh đáp án đúng; 2: hiện khung giải thích chi tiết
+
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const scaleX = window.innerWidth / 1280;
+      const scaleY = window.innerHeight / 720;
+      stage.style.transform = `scale(${Math.min(scaleX, scaleY)})`;
+    }
+
+    window.addEventListener("resize", fitStage);
+    fitStage();
+
+    function initNavButtons() {
+      const wrap = document.getElementById("q-buttons-wrap");
+      wrap.innerHTML = QUESTIONS.map((q, idx) => `
+        <button class="nav-pill ${q.lesson === 22 ? "b22" : ""}" data-idx="${idx}" onclick="goToQuestion(${idx})">
+          C${q.id}
+        </button>
+      `).join("");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+
+      document.querySelectorAll("#q-buttons-wrap .nav-pill").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.getAttribute("data-idx"), 10) === currentIdx);
+      });
+
+      const headerEl = document.getElementById("q-header");
+      headerEl.className = "question-header" + (q.lesson === 22 ? " lesson-22" : "");
+      headerEl.innerHTML = `
+        <div class="meta-row">
+          <span class="lesson-tag">${q.source}</span>
+          <span class="island-tag">🏝️ ${q.island}</span>
+        </div>
+        <div class="q-title">${q.question}</div>
+      `;
+
+      document.getElementById("q-figure").innerHTML = q.svg;
+
+      document.getElementById("q-options").innerHTML = q.options.map(opt => `
+        <div class="opt-card" data-opt="${opt.id}">
+          <span>${opt.label}</span>
+          <span class="check-badge">✓ ĐÁP ÁN ĐÚNG</span>
+        </div>
+      `).join("");
+
+      const expEl = document.getElementById("q-explanation");
+      expEl.innerHTML = `
+        <span class="exp-badge">💡 Giải thích</span>
+        <span>${q.explanation}</span>
+      `;
+
+      updateStepVisuals();
+    }
+
+    function updateStepVisuals() {
+      const q = QUESTIONS[currentIdx];
+      document.querySelectorAll("#q-options .opt-card").forEach(card => {
+        const oid = card.getAttribute("data-opt");
+        if (step >= 1) {
+          if (oid === q.correctId) {
+            card.classList.add("correct-revealed");
+            card.classList.remove("wrong-dimmed");
+          } else {
+            card.classList.remove("correct-revealed");
+            card.classList.add("wrong-dimmed");
+          }
+        } else {
+          card.classList.remove("correct-revealed", "wrong-dimmed");
+        }
+      });
+
+      document.getElementById("q-explanation").classList.toggle("shown", step >= 2);
+      document.getElementById("dot-1").classList.toggle("filled", step >= 1);
+      document.getElementById("dot-2").classList.toggle("filled", step >= 2);
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= QUESTIONS.length) return;
+      currentIdx = idx;
+      step = 0;
+      renderQuestion();
+    }
+
+    function nextAction() {
+      if (step < 2) {
+        step++;
+        updateStepVisuals();
+      } else if (currentIdx < QUESTIONS.length - 1) {
+        goToQuestion(currentIdx + 1);
+      }
+    }
+
+    function prevAction() {
+      if (step > 0) {
+        step--;
+        updateStepVisuals();
+      } else if (currentIdx > 0) {
+        currentIdx--;
+        step = 2;
+        renderQuestion();
+      }
+    }
+
+    function revealAll() {
+      step = 2;
+      updateStepVisuals();
+    }
+
+    function resetCurrent() {
+      step = 0;
+      updateStepVisuals();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        nextAction();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevAction();
+      }
+    });
+
+    initNavButtons();
+    renderQuestion();
+  </script>
+</body>
+</html>

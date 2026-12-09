@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài giảng Toán 6: Trục đối xứng & Tâm đối xứng (U - D - S - C - R)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #16100a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: Tahoma, Verdana, Geneva, sans-serif;
+    }
+
+    /* Khung sân khấu 16:9 tự co giãn theo màn chiếu */
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+      background-color: #ebd09e;
+    }
+
+    /* Nền vector bản đồ giấy da cổ điển + cây + lá + cột biển gỗ U-D-S-C-R */
+    #bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      display: block;
+    }
+
+    /* 5 Nút U - D - S - C - R bên trái */
+    .wooden-btn {
+      position: absolute;
+      left: 0.4%;
+      width: 11.4%;
+      height: 13.6%;
+      border-radius: 20px;
+      cursor: pointer;
+      z-index: 20;
+      background: transparent;
+      border: 3px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .wooden-btn:hover {
+      transform: scale(1.04) translateX(4px);
+      border-color: rgba(255, 248, 220, 0.65);
+    }
+
+    .wooden-btn.active {
+      border-color: #fff3b0;
+      box-shadow: 0 0 0 4px rgba(255, 224, 102, 0.65), 0 8px 20px rgba(0, 0, 0, 0.4);
+      transform: scale(1.04) translateX(5px);
+    }
+
+    #btn-U { top: 11.2%; }
+    #btn-D { top: 27.6%; }
+    #btn-S { top: 44.0%; }
+    #btn-C { top: 60.4%; }
+    #btn-R {
+      top: 76.8%;
+      background: linear-gradient(180deg, #f8d89c 0%, #dfab63 100%);
+      border: 3.5px solid #5c2e0e;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+    }
+
+    .badge-r {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309);
+      border: 3px solid #78350f;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), 0 3px 6px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 38px;
+      font-weight: 700;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Thanh công cụ tự ẩn sát mép trên */
+    #top-hover-zone {
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 6%;
+      height: 44px;
+      z-index: 50;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding-top: 6px;
+    }
+
+    #top-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 48, 56, 0.92);
+      backdrop-filter: blur(4px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 232, 179, 0.55);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #top-hover-zone:hover #top-toolbar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tool-btn {
+      background: rgba(255, 248, 231, 0.16);
+      color: #fff8e7;
+      border: 1px solid rgba(255, 232, 179, 0.45);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: Tahoma, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 248, 231, 0.32);
+    }
+
+    /* Vùng sân khấu nội dung chính bên phải cột nút */
+    #content-area {
+      position: absolute;
+      top: 18px;
+      left: 175px;
+      right: 45px;
+      bottom: 18px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .mode-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 14px;
+    }
+
+    .mode-panel.active {
+      display: flex;
+    }
+
+    /* Hiệu ứng xuất hiện lần lượt và giữ nguyên hiển thị */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .reveal-item.shown {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Hiệu ứng riêng cho đường trục và tâm bên trong SVG (không dịch chuyển tọa độ SVG) */
+    .svg-sym-overlay {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .svg-sym-overlay.shown {
+      opacity: 1;
+    }
+
+    /* Thanh đề bài màu xanh đậm */
+    .prompt-banner {
+      background: #143642;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px 26px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.38;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Lưới 8 thẻ hình H1 - H8 */
+    .shapes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 16px 18px;
+    }
+
+    .shape-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 5px 14px rgba(82, 48, 16, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      position: relative;
+      min-height: 172px;
+    }
+
+    .shape-code {
+      position: absolute;
+      top: 9px;
+      left: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .shape-svg-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding-top: 8px;
+    }
+
+    /* Nhãn tên hình nằm trong từng thẻ hình ở mục U */
+    .shape-label-pill {
+      background: #143642;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 10px;
+      width: 92%;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* Khối 2 câu hỏi xanh lá ở mục U */
+    .u-bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .green-q-pill {
+      background: #2f7d22;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 14px 32px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.28);
+      text-align: center;
+      min-width: 670px;
+    }
+
+    /* 2 thẻ Bước 1, Bước 2 trong mục D */
+    .d-steps-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .dark-step-pill {
+      background: #143642;
+      color: #ffffff;
+      font-size: 23px;
+      font-weight: 700;
+      padding: 15px 34px;
+      border-radius: 16px;
+      min-width: 660px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+    }
+
+    /* Ô kết quả Trục / Tâm trong mục S */
+    .s-card-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .s-card-wrap .shape-card {
+      width: 100%;
+      min-height: 148px;
+      padding: 8px 10px;
+    }
+
+    .s-result-box {
+      background: #143642;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 8px 14px;
+      width: 88%;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .s-val {
+      color: #fde047;
+      margin-left: 6px;
+    }
+
+    /* Mục C: Tổng hợp kết luận 3 nhóm */
+    .c-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-items: stretch;
+      margin-top: 6px;
+    }
+
+    .c-col {
+      background: rgba(255, 253, 248, 0.96);
+      border: 3px solid #143642;
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .c-col-header {
+      background: #143642;
+      color: #fde047;
+      font-size: 21px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .c-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .c-item {
+      background: #f0fdf4;
+      border: 2px solid #16a34a;
+      border-left: 8px solid #15803d;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #14532d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .c-item.none {
+      background: #fef2f2;
+      border-color: #ef4444;
+      border-left-color: #b91c1c;
+      color: #991b1b;
+    }
+
+    /* Mục R: Bảng & 9 hình Ôn Tập */
+    .r-header {
+      text-align: center;
+      font-size: 38px;
+      font-weight: 700;
+      color: #7f1d1d;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.7);
+      margin-bottom: 2px;
+    }
+
+    .r-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 18px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .r-table-card {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      border: 2px solid #1e3a8a;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .r-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      font-size: 16.5px;
+    }
+
+    .r-table th {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .r-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .r-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .txt-green { color: #16a34a; }
+    .txt-red { color: #dc2626; }
+
+    .r-shapes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .r-mini-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .r-mini-title {
+      align-self: flex-start;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage">
+    <!-- Nền vector giấy da rừng & 4 biển gỗ U, D, S, C -->
+    <svg id="bg-svg" viewBox="0 0 1280 720" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="parchmentGrad" cx="55%" cy="50%" r="65%">
+          <stop offset="0%" stop-color="#f9e6be" />
+          <stop offset="75%" stop-color="#edd09a" />
+          <stop offset="100%" stop-color="#cfa463" />
+        </radialGradient>
+        <linearGradient id="woodSign" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f8d89c" />
+          <stop offset="100%" stop-color="#dfab63" />
+        </linearGradient>
+      </defs>
+      <rect width="1280" height="720" fill="url(#parchmentGrad)" />
+      <!-- Thân cây bên trái -->
+      <rect x="24" y="0" width="24" height="690" fill="#7c4418" />
+      <rect x="30" y="0" width="8" height="690" fill="#9c5923" />
+      <!-- Đá và bụi cỏ gốc cây -->
+      <ellipse cx="62" cy="692" rx="34" ry="16" fill="#7f8c8d" />
+      <path d="M36 690 Q20 640 8 625 Q32 645 44 685 Z" fill="#3a8c28" />
+      <path d="M44 690 Q52 630 68 615 Q62 648 52 688 Z" fill="#4aa832" />
+      <!-- Lá cọ góc trên trái và phải -->
+      <path d="M42 20 Q110 5 185 38 Q115 32 52 44 Z" fill="#438d2b" />
+      <path d="M45 30 Q100 45 150 92 Q98 62 46 52 Z" fill="#56a836" />
+      <path d="M1280 15 Q1180 10 1115 55 Q1190 36 1280 42 Z" fill="#438d2b" />
+      <path d="M1280 45 Q1190 60 1145 112 Q1210 78 1280 75 Z" fill="#56a836" />
+      <path d="M1280 680 Q1220 610 1190 560 Q1235 615 1280 650 Z" fill="#438d2b" />
+
+      <!-- 4 Biển gỗ U, D, S, C -->
+      <g transform="translate(6, 80)">
+        <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
+        <circle cx="44" cy="48" r="33" fill="#c92a1d" stroke="#7f160e" stroke-width="3"/>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">U</text>
+      </g>
+      <g transform="translate(6, 198)">
+        <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
+        <circle cx="44" cy="48" r="33" fill="#238834" stroke="#13521e" stroke-width="3"/>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">D</text>
+      </g>
+      <g transform="translate(6, 316)">
+        <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
+        <circle cx="44" cy="48" r="33" fill="#6b279c" stroke="#411463" stroke-width="3"/>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">S</text>
+      </g>
+      <g transform="translate(6, 434)">
+        <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
+        <circle cx="44" cy="48" r="33" fill="#1560bd" stroke="#0c3975" stroke-width="3"/>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">C</text>
+      </g>
+    </svg>
+
+    <!-- Ảnh nền thật nếu có cùng thư mục -->
+    <img id="bg-photo" src="image_8e1185.jpg" alt="" onerror="this.style.display='none'" />
+
+    <!-- 5 Nút U - D - S - C - R -->
+    <button id="btn-U" class="wooden-btn active" onclick="switchMode('U', event)" title="U (Phím 1)"></button>
+    <button id="btn-D" class="wooden-btn" onclick="switchMode('D', event)" title="D (Phím 2)"></button>
+    <button id="btn-S" class="wooden-btn" onclick="switchMode('S', event)" title="S (Phím 3)"></button>
+    <button id="btn-C" class="wooden-btn" onclick="switchMode('C', event)" title="C (Phím 4)"></button>
+    <button id="btn-R" class="wooden-btn" onclick="switchMode('R', event)" title="R - Ôn tập (Phím 5)">
+      <div class="badge-r">R</div>
+    </button>
+
+    <!-- Thanh điều khiển ẩn sát mép trên -->
+    <div id="top-hover-zone">
+      <div id="top-toolbar" onclick="event.stopPropagation()">
+        <button class="tool-btn" onclick="prevStep()">◀ Lùi</button>
+        <button class="tool-btn" onclick="nextStep()">Tiếp ▶</button>
+        <button class="tool-btn" onclick="revealAll()">Hiện tất cả</button>
+        <button class="tool-btn" onclick="resetCurrent()">Đặt lại</button>
+        <button class="tool-btn" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+      </div>
+    </div>
+
+    <!-- Vùng nội dung chính -->
+    <div id="content-area" onclick="nextStep()">
+
+      <!-- ==================== MỤC U ==================== -->
+      <div id="panel-U" class="mode-panel active">
+        <div class="prompt-banner reveal-item" data-step="1">
+          Xác định hình nào có trục đối xứng, hình nào có tâm đối xứng và hình nào có đồng thời cả hai?
+        </div>
+
+        <div class="shapes-grid reveal-item" data-step="2" id="grid-U"></div>
+
+        <div class="u-bottom-area">
+          <div class="green-q-pill reveal-item" data-step="3">
+            Đề bài cho những hình nào? hãy đọc đúng tên của những hình đó?
+          </div>
+          <div class="green-q-pill reveal-item" data-step="5">
+            Đề bài yêu cầu chúng ta tìm gì?
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MỤC D ==================== -->
+      <div id="panel-D" class="mode-panel">
+        <div class="prompt-banner reveal-item" data-step="1">
+          Xác định hình nào có trục đối xứng, hình nào có tâm đối xứng và hình nào có đồng thời cả hai?
+        </div>
+
+        <div class="shapes-grid reveal-item" data-step="2" id="grid-D"></div>
+
+        <div class="d-steps-wrap">
+          <div class="dark-step-pill reveal-item" data-step="3">
+            Bước 1: Xác định số trục đối xứng từng hình.
+          </div>
+          <div class="dark-step-pill reveal-item" data-step="4">
+            Bước 2: Tìm tâm đối xứng (nếu có).
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MỤC S ==================== -->
+      <div id="panel-S" class="mode-panel">
+        <div class="prompt-banner reveal-item" data-step="1">
+          Xác định hình nào có trục đối xứng, hình nào có tâm đối xứng và hình nào có đồng thời cả hai?
+        </div>
+
+        <div class="shapes-grid" id="grid-S"></div>
+      </div>
+
+      <!-- ==================== MỤC C ==================== -->
+      <div id="panel-C" class="mode-panel">
+        <div class="prompt-banner reveal-item" data-step="1">
+          Xác định hình nào có trục đối xứng, hình nào có tâm đối xứng và hình nào có đồng thời cả hai?
+        </div>
+
+        <div class="c-grid">
+          <div class="c-col reveal-item" data-step="2">
+            <div class="c-col-header">1. Hình có trục đối xứng</div>
+            <div class="c-item-list">
+              <div class="c-item"><span>H1. Hình chữ nhật</span><span>2 trục</span></div>
+              <div class="c-item"><span>H2. Hình thang cân</span><span>1 trục</span></div>
+              <div class="c-item"><span>H5. Hình thoi</span><span>2 trục</span></div>
+              <div class="c-item"><span>H6. Hình lục giác đều</span><span>6 trục</span></div>
+            </div>
+          </div>
+
+          <div class="c-col reveal-item" data-step="3">
+            <div class="c-col-header">2. Hình có tâm đối xứng</div>
+            <div class="c-item-list">
+              <div class="c-item"><span>H1. Hình chữ nhật</span><span>Có tâm</span></div>
+              <div class="c-item"><span>H3. Hình bình hành</span><span>Có tâm</span></div>
+              <div class="c-item"><span>H5. Hình thoi</span><span>Có tâm</span></div>
+              <div class="c-item"><span>H6. Hình lục giác đều</span><span>Có tâm</span></div>
+              <div class="c-item"><span>H8. Hình quạt 4 cánh</span><span>Có tâm</span></div>
+            </div>
+          </div>
+
+          <div class="c-col reveal-item" data-step="4">
+            <div class="c-col-header">3. Hình có đồng thời cả hai</div>
+            <div class="c-item-list">
+              <div class="c-item"><span>H1. Hình chữ nhật</span><span>2 trục &amp; Tâm</span></div>
+              <div class="c-item"><span>H5. Hình thoi</span><span>2 trục &amp; Tâm</span></div>
+              <div class="c-item"><span>H6. Hình lục giác đều</span><span>6 trục &amp; Tâm</span></div>
+              <div class="c-item none"><span>H4, H7: Không có cả hai</span><span>0 trục, 0 tâm</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MỤC R (Ôn Tập) ==================== -->
+      <div id="panel-R" class="mode-panel">
+        <div class="r-header reveal-item" data-step="1">Ôn Tập</div>
+        <div class="r-layout">
+          <div class="r-table-card reveal-item" data-step="2">
+            <table class="r-table">
+              <thead>
+                <tr>
+                  <th>Hình</th>
+                  <th>Trục</th>
+                  <th>Tâm O</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>A. Hình vuông</td><td>4 trục</td><td class="txt-green">Có (1 tâm)</td></tr>
+                <tr><td>B. Hình chữ nhật</td><td>2 trục</td><td class="txt-green">Có (1 tâm)</td></tr>
+                <tr><td>C. Hình thoi</td><td>2 trục</td><td class="txt-green">Có (1 tâm)</td></tr>
+                <tr><td>D. Bình hành thường</td><td class="txt-red">0 trục</td><td class="txt-green">Có (1 tâm)</td></tr>
+                <tr><td>E. Tam giác đều</td><td>3 trục</td><td class="txt-red">Không có</td></tr>
+                <tr><td>F. Hình tròn</td><td>Vô số</td><td class="txt-green">Có (1 tâm)</td></tr>
+                <tr><td>G. Thang cân</td><td>1 trục</td><td class="txt-red">Không có</td></tr>
+                <tr><td>H. Sao 5 cánh đều</td><td>5 trục</td><td class="txt-red">Không có</td></tr>
+                <tr><td>I. Lục giác đều</td><td>6 trục</td><td class="txt-green">Có (1 tâm)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="r-shapes-grid" id="grid-R"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Dữ liệu 8 hình: tách riêng hình gốc (baseSvg) và lớp đường trục + tâm (overlaySvg) để hiện lên khi nhấp chuột ở mục S
+    const SHAPES_8 = [
+      {
+        code: "H1",
+        name: "Hình Chữ nhật",
+        truc: "2 trục",
+        tam: "Có (1 tâm)",
+        baseSvg: `<rect x="26" y="16" width="108" height="68" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: `
+          <line x1="80" y1="6" x2="80" y2="94" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+          <line x1="14" y1="50" x2="146" y2="50" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle cx="80" cy="50" r="4.5" fill="#facc15" stroke="#1e293b" stroke-width="1.6"/>
+        `
+      },
+      {
+        code: "H2",
+        name: "Hình thang cân",
+        truc: "1 trục",
+        tam: "Không có",
+        baseSvg: `<polygon points="48,18 112,18 136,84 24,84" fill="#ccfbf1" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: `
+          <line x1="80" y1="6" x2="80" y2="94" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+        `
+      },
+      {
+        code: "H3",
+        name: "Hình bình hành",
+        truc: "0 trục",
+        tam: "Có (1 tâm)",
+        baseSvg: `<polygon points="44,18 136,18 116,84 24,84" fill="#fef3c7" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: `
+          <circle cx="80" cy="51" r="4.5" fill="#facc15" stroke="#1e293b" stroke-width="1.6"/>
+        `
+      },
+      {
+        code: "H4",
+        name: "Hình ngũ giác",
+        truc: "0 trục",
+        tam: "Không có",
+        baseSvg: `<polygon points="80,14 134,44 114,88 46,88 28,46" fill="#f3e8ff" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: ``
+      },
+      {
+        code: "H5",
+        name: "Hình thoi",
+        truc: "2 trục",
+        tam: "Có (1 tâm)",
+        baseSvg: `<polygon points="80,12 134,50 80,88 26,50" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: `
+          <line x1="80" y1="4" x2="80" y2="96" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+          <line x1="14" y1="50" x2="146" y2="50" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle cx="80" cy="50" r="4.5" fill="#facc15" stroke="#1e293b" stroke-width="1.6"/>
+        `
+      },
+      {
+        code: "H6",
+        name: "Hình lục giác đều",
+        truc: "6 trục",
+        tam: "Có (1 tâm)",
+        baseSvg: `<polygon points="80,12 116,31 116,69 80,88 44,69 44,31" fill="#ccfbf1" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: `
+          <line x1="80" y1="4" x2="80" y2="96" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="36" y1="26" x2="124" y2="74" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="124" y1="26" x2="36" y2="74" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="80" cy="50" r="4.5" fill="#facc15" stroke="#1e293b" stroke-width="1.6"/>
+        `
+      },
+      {
+        code: "H7",
+        name: "Hình tam giác thường",
+        truc: "0 trục",
+        tam: "Không có",
+        baseSvg: `<polygon points="56,16 134,82 32,86" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="2.5"/>`,
+        overlaySvg: ``
+      },
+      {
+        code: "H8",
+        name: "Hình quạt 4 cánh",
+        truc: "0 trục",
+        tam: "Có (1 tâm)",
+        baseSvg: `
+          <polygon points="80,50 80,14 102,32" fill="#f59e0b" stroke="#1e3a8a" stroke-width="2"/>
+          <polygon points="80,50 116,50 98,72" fill="#f59e0b" stroke="#1e3a8a" stroke-width="2"/>
+          <polygon points="80,50 80,86 58,68" fill="#f59e0b" stroke="#1e3a8a" stroke-width="2"/>
+          <polygon points="80,50 44,50 62,28" fill="#f59e0b" stroke="#1e3a8a" stroke-width="2"/>
+        `,
+        overlaySvg: `
+          <circle cx="80" cy="50" r="4.5" fill="#facc15" stroke="#1e293b" stroke-width="1.6"/>
+        `
+      }
+    ];
+
+    const REVIEW_9 = [
+      {
+        title: "A (4 trục, O)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <rect x="43" y="15" width="64" height="64" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="5" x2="75" y2="90" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="30" y1="47" x2="120" y2="47" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="35" y1="7" x2="115" y2="87" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="115" y1="7" x2="35" y2="87" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <circle cx="75" cy="47" r="4" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`
+      },
+      {
+        title: "B (2 trục, O)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <rect x="27" y="21" width="96" height="52" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="8" x2="75" y2="88" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="15" y1="47" x2="135" y2="47" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <circle cx="75" cy="47" r="4" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`
+      },
+      {
+        title: "C (2 trục, O)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <polygon points="75,11 123,47 75,83 27,47" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="4" x2="75" y2="91" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="14" y1="47" x2="136" y2="47" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <circle cx="75" cy="47" r="4" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`
+      },
+      {
+        title: "D (0 trục, O)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <polygon points="40,20 124,20 108,76 24,76" fill="#fef3c7" stroke="#1e3a8a" stroke-width="2.2"/>
+                <circle cx="74" cy="48" r="4" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`
+      },
+      {
+        title: "E (3 trục, 0 tâm)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <polygon points="75,14 118,80 32,80" fill="#ccfbf1" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="5" x2="75" y2="90" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="25" y1="84" x2="112" y2="34" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <line x1="125" y1="84" x2="38" y2="34" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+              </svg>`
+      },
+      {
+        title: "F (vô số, O)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <circle cx="75" cy="48" r="33" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="7" x2="75" y2="89" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <line x1="34" y1="48" x2="116" y2="48" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <line x1="46" y1="19" x2="104" y2="77" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <line x1="104" y1="19" x2="46" y2="77" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <circle cx="75" cy="48" r="4" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`
+      },
+      {
+        title: "G (1 trục, 0 tâm)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <polygon points="50,18 100,18 122,78 28,78" fill="#ccfbf1" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="7" x2="75" y2="89" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4 3"/>
+              </svg>`
+      },
+      {
+        title: "H (5 trục, 0 tâm)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <polygon points="75,11 85,38 114,38 90,55 99,82 75,65 51,82 60,55 36,38 65,38" fill="#fce7f3" stroke="#1e3a8a" stroke-width="2"/>
+                <line x1="75" y1="4" x2="75" y2="90" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="30" y1="36" x2="106" y2="75" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="120" y1="36" x2="44" y2="75" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="47" y1="86" x2="96" y2="20" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="103" y1="86" x2="54" y2="20" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+              </svg>`
+      },
+      {
+        title: "I (6 trục, O)",
+        svg: `<svg viewBox="0 0 150 95" width="140" height="86">
+                <polygon points="75,12 108,30 108,66 75,84 42,66 42,30" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                <line x1="75" y1="4" x2="75" y2="92" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="34" y1="25" x2="116" y2="71" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="116" y1="25" x2="34" y2="71" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="30" y1="48" x2="120" y2="48" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="75" cy="48" r="4" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+              </svg>`
+      }
+    ];
+
+    function initGrids() {
+      // Lưới U: Nhãn tên từng hình hiện lên ở bước 4 (sau câu hỏi 1)
+      document.getElementById("grid-U").innerHTML = SHAPES_8.map(s => `
+        <div class="shape-card">
+          <div class="shape-code">${s.code}</div>
+          <div class="shape-svg-wrap">
+            <svg viewBox="0 0 160 100" width="145" height="90">${s.baseSvg}</svg>
+          </div>
+          <div class="shape-label-pill reveal-item" data-step="4">${s.name}</div>
+        </div>
+      `).join("");
+
+      // Lưới D: 8 hình trơn để quan sát
+      document.getElementById("grid-D").innerHTML = SHAPES_8.map(s => `
+        <div class="shape-card">
+          <div class="shape-code">${s.code}</div>
+          <div class="shape-svg-wrap">
+            <svg viewBox="0 0 160 100" width="145" height="90">${s.baseSvg}</svg>
+          </div>
+        </div>
+      `).join("");
+
+      // Lưới S: Ban đầu chỉ hiện hình trơn; khi nhấp chuột ở bước idx + 2 thì đồng thời hiện đường kẻ trục & tâm trên hình + kết quả Trục & Tâm bên dưới
+      document.getElementById("grid-S").innerHTML = SHAPES_8.map((s, idx) => `
+        <div class="s-card-wrap">
+          <div class="shape-card">
+            <div class="shape-code">${s.code}</div>
+            <div class="shape-svg-wrap">
+              <svg viewBox="0 0 160 100" width="145" height="90">
+                ${s.baseSvg}
+                <g class="svg-sym-overlay" data-step="${idx + 2}">${s.overlaySvg}</g>
+              </svg>
+            </div>
+          </div>
+          <div class="s-result-box">
+            <div>Trục: <span class="reveal-item s-val" data-step="${idx + 2}">${s.truc}</span></div>
+            <div>Tâm: <span class="reveal-item s-val" data-step="${idx + 2}">${s.tam}</span></div>
+          </div>
+        </div>
+      `).join("");
+
+      // Lưới R: 9 hình ôn tập
+      document.getElementById("grid-R").innerHTML = REVIEW_9.map((item, idx) => `
+        <div class="r-mini-card reveal-item" data-step="${idx + 3}">
+          <div class="r-mini-title">${item.title}</div>
+          <div>${item.svg}</div>
+        </div>
+      `).join("");
+    }
+
+    const stageState = {
+      mode: "U",
+      steps: { U: 0, D: 0, S: 0, C: 0, R: 0 },
+      maxSteps: { U: 5, D: 4, S: 9, C: 4, R: 11 }
+    };
+
+    function fitStageToWindow() {
+      const stage = document.getElementById("stage");
+      const scaleX = window.innerWidth / 1280;
+      const scaleY = window.innerHeight / 720;
+      stage.style.transform = `scale(${Math.min(scaleX, scaleY)})`;
+    }
+
+    window.addEventListener("resize", fitStageToWindow);
+    fitStageToWindow();
+
+    function switchMode(mode, e) {
+      if (e) e.stopPropagation();
+      stageState.mode = mode;
+
+      ["U", "D", "S", "C", "R"].forEach(m => {
+        document.getElementById("btn-" + m).classList.toggle("active", m === mode);
+        document.getElementById("panel-" + m).classList.toggle("active", m === mode);
+      });
+
+      if (stageState.steps[mode] === 0) {
+        stageState.steps[mode] = mode === "U" || mode === "D" || mode === "R" ? 2 : 1;
+      }
+      renderSteps();
+    }
+
+    function renderSteps() {
+      const mode = stageState.mode;
+      const current = stageState.steps[mode];
+      const panel = document.getElementById("panel-" + mode);
+      panel.querySelectorAll(".reveal-item, .svg-sym-overlay").forEach(item => {
+        const s = parseInt(item.getAttribute("data-step"), 10);
+        item.classList.toggle("shown", s <= current);
+      });
+    }
+
+    function nextStep() {
+      const mode = stageState.mode;
+      if (stageState.steps[mode] < stageState.maxSteps[mode]) {
+        stageState.steps[mode]++;
+        renderSteps();
+      }
+    }
+
+    function prevStep() {
+      const mode = stageState.mode;
+      if (stageState.steps[mode] > 0) {
+        stageState.steps[mode]--;
+        renderSteps();
+      }
+    }
+
+    function revealAll() {
+      const mode = stageState.mode;
+      stageState.steps[mode] = stageState.maxSteps[mode];
+      renderSteps();
+    }
+
+    function resetCurrent() {
+      const mode = stageState.mode;
+      stageState.steps[mode] = mode === "S" ? 1 : 0;
+      renderSteps();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === "1" || e.key.toLowerCase() === "u") {
+        switchMode("U");
+      } else if (e.key === "2" || e.key.toLowerCase() === "d") {
+        switchMode("D");
+      } else if (e.key === "3" || e.key.toLowerCase() === "s") {
+        switchMode("S");
+      } else if (e.key === "4" || e.key.toLowerCase() === "c") {
+        switchMode("C");
+      } else if (e.key === "5" || e.key.toLowerCase() === "r") {
+        switchMode("R");
+      }
+    });
+
+    initGrids();
+    switchMode("U");
+  </script>
+</body>
+</html>

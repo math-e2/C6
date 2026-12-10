@@ -312,8 +312,14 @@
           </div>
         </div>
 
-        <!-- Mã PIN Phòng & Thao tác nhanh -->
+        <!-- Mã PIN Phòng, Xác thực Giáo viên & Thao tác nhanh -->
         <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-300/50 rounded-2xl px-3 py-1.5">
+            <span class="text-xs font-bold text-emerald-200">🔑 Token GV:</span>
+            <input id="input-teacher-token" type="text" placeholder="VD: GV6A1" class="w-24 px-2 py-1 rounded-lg bg-emerald-900/90 border border-amber-200/40 text-xs font-black text-yellow-300 uppercase focus:outline-none focus:border-yellow-300" />
+            <button type="button" id="btn-verify-teacher-token" class="adv-btn btn-emerald px-2.5 py-1 text-xs">Xác thực</button>
+          </div>
+
           <div class="flex items-center gap-2 bg-emerald-950/90 border-2 border-amber-300 rounded-2xl px-4 py-2">
             <span class="text-xs font-bold text-amber-200">MÃ PHÒNG:</span>
             <strong id="teacher-room-code" class="text-xl sm:text-2xl font-black tracking-widest text-yellow-300">------</strong>
@@ -523,9 +529,9 @@
        SCRIPT TÍCH HỢP FIREBASE + BỘ 15 CÂU HỎI TOÁN 6 + ENGINE LEO NÚI
        ========================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
     /* =====================================================================
        1. BỘ 15 CÂU HỎI TOÁN 6 (12 CÂU THEO 6 CHỦ ĐỀ + 3 CÂU VỀ ĐÍCH SIÊU KHÓ)
@@ -668,7 +674,7 @@
         explanation: "Các ước nguyên của 7 là −7; −1; 1; 7. Cho (x − 3) lần lượt bằng 4 ước này ta tìm được 4 số nguyên x là {−4; 2; 4; 10}."
       },
 
-      // --- 3 CÂU VỀ ĐÍCH VẬN DỤNG (CÂU 13 & 14 DỄ HƠN, VỪA SỨC HỌC SINH LỚP 6) ---
+      // --- 3 CÂU VỀ ĐÍCH VẬN DỤNG ---
       {
         id: 13,
         topic: "🔥 CHẶNG VỀ ĐÍCH 1 • TÌM X VỚI LŨY THỪA",
@@ -710,7 +716,7 @@
     ];
 
     /* =====================================================================
-       2. HỆ THỐNG ÂM THANH WEB AUDIO API (KHÔNG CẦN TỆP NGOÀI)
+       2. HỆ THỐNG ÂM THANH WEB AUDIO API
        ===================================================================== */
     const SoundFX = {
       enabled: true,
@@ -740,9 +746,7 @@
           gain.connect(this.ctx.destination);
           osc.start(now);
           osc.stop(now + dur);
-        } catch (e) {
-          // Bỏ qua nếu trình duyệt chặn autoplay
-        }
+        } catch (e) {}
       },
       click() { this.tone(540, "triangle", 0.08, 0, 0.12); },
       correct() {
@@ -820,41 +824,35 @@
     };
 
     /* =====================================================================
-       4. CẤU HÌNH & KẾT NỐI FIREBASE (GIỮ NGUYÊN CẤU TRÚC CHUẨN)
+       4. KẾT NỐI FIREBASE REALTIME DATABASE (DỰ ÁN gamec6-1ca83)
        ===================================================================== */
-    const appId = typeof __app_id !== "undefined" ? __app_id : "sparkle-summit-toan6";
-    const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
-    const initialAuthToken = typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null;
-
-    let app = null;
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let isFirebaseReady = false;
-    let unsubRoom = null;
-    let unsubPlayers = null;
-
-    // Kênh đồng bộ nội bộ dự phòng khi chạy offline không có Firebase config
-    const localChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("sparkle_summit_raiders_v1") : null;
-
-    const AVATARS = ["🧗", "🦊", "🐯", "🦉", "🐼", "🦁", "🐸", "🦄", "🐧", "🐨", "🦅", "🐢"];
-
-    const state = {
-      role: "home", // 'home' | 'teacher' | 'student' | 'solo'
-      roomCode: "",
-      roomStatus: "waiting", // 'waiting' | 'racing' | 'finished'
-      playerId: "",
-      playerName: "",
-      playerAvatar: "🧗",
-      step: 0, // 0 .. 15 (15 = đã về đích)
-      score: 0,
-      streak: 0,
-      correctCount: 0,
-      answeredCurrent: false,
-      showTeacherSolutions: false,
-      players: [], // Danh sách học sinh trong phòng
-      soloPlayers: [] // Dữ liệu giả lập/cá nhân khi tự luyện
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
     };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get("teacher")
+      || sessionStorage.getItem("gamec6_teacher_token")
+      || "GV6A1";
+    let teacherSessionReady = false;
+    let authReadyResolve;
+    const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
+
+    const localChannel = typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel("sparkle_summit_raiders_v1")
+      : null;
 
     function setConnectionBadge(connected, label) {
       const dot = document.getElementById("conn-dot");
@@ -862,119 +860,191 @@
       if (dot) {
         dot.className = connected
           ? "w-2.5 h-2.5 rounded-full bg-emerald-400"
-          : "w-2.5 h-2.5 rounded-full bg-amber-400";
+          : "w-2.5 h-2.5 rounded-full bg-rose-400";
       }
       if (text) text.textContent = label;
     }
 
-    async function initFirebase() {
-      if (!firebaseConfig) {
-        setConnectionBadge(false, "Chế độ cục bộ / Trình chiếu");
-        return;
-      }
-      try {
-        app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
+    const FirebaseBridge = {
+      get uid() { return currentUser?.uid || null; },
+      get isTeacher() { return Boolean(teacherToken); },
 
-        if (initialAuthToken) {
-          await signInWithCustomToken(auth, initialAuthToken);
-        } else {
-          await signInAnonymously(auth);
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          return currentUser.uid;
         }
-        currentUser = auth.currentUser;
-        if (currentUser) {
-          isFirebaseReady = true;
-          setConnectionBadge(true, "Firebase trực tuyến");
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+
+      async setTeacherToken(token) {
+        teacherToken = (token || "").trim().toUpperCase();
+        sessionStorage.setItem("gamec6_teacher_token", teacherToken);
+        teacherSessionReady = false;
+        const uid = await this.ensureAuth();
+        if (teacherToken) {
+          await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+          teacherSessionReady = true;
+          setConnectionBadge(true, `Đã kết nối Firebase • Quyền GV (${teacherToken})`);
+        }
+        return uid;
+      },
+
+      async ensureTeacherAuth() {
+        if (!teacherToken) {
+          teacherToken = "GV6A1";
+        }
+        const uid = await this.ensureAuth();
+        if (!teacherSessionReady) {
+          await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+          teacherSessionReady = true;
+        }
+        return uid;
+      },
+
+      async createRoom(roomData) {
+        const uid = await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomData.room_id}/meta`), {
+          ...roomData,
+          created_by: uid,
+          created_at: Date.now()
+        });
+      },
+
+      async updateRoomStatus(roomCode, status) {
+        await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomCode}/meta/status`), status);
+      },
+
+      async loadRoomMeta(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+
+      async saveStudentProgress(roomCode, studentObj) {
+        await this.ensureAuth();
+        await set(
+          ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`),
+          { ...studentObj, updated_at: Date.now() }
+        );
+      },
+
+      async appendAnswer(roomCode, studentId, answerObj) {
+        await this.ensureAuth();
+        const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
+        const snap = await get(listRef);
+        const list = Array.isArray(snap.val()) ? snap.val() : [];
+        list.push({ ...answerObj, answered_at: Date.now() });
+        await set(listRef, list);
+      },
+
+      async clearRoomStudents(roomCode) {
+        await this.ensureTeacherAuth();
+        await Promise.all([
+          remove(ref(db, `rooms/${roomCode}/students`)),
+          remove(ref(db, `rooms/${roomCode}/answers`))
+        ]);
+      },
+
+      watchRoom(roomCode, onUpdate) {
+        if (stopWatch) {
+          stopWatch();
+          stopWatch = null;
+        }
+        stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          const students = {};
+          Object.values(val.students || {}).forEach((st) => {
+            if (st?.student_id) students[st.student_id] = st;
+          });
+          const answers = Object.values(val.answers || {}).flatMap((arr) =>
+            Array.isArray(arr) ? arr : []
+          );
+          onUpdate({
+            meta: val.meta || null,
+            students,
+            answers
+          });
+        }, (err) => {
+          console.error("Lỗi lắng nghe phòng Firebase:", err);
+        });
+        return stopWatch;
+      }
+    };
+
+    window.FirebaseBridge = FirebaseBridge;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      authReadyResolve();
+    });
+
+    async function initFirebase() {
+      try {
+        await FirebaseBridge.ensureAuth();
+        if (teacherToken) {
+          await FirebaseBridge.setTeacherToken(teacherToken);
+        } else {
+          setConnectionBadge(true, "Đã kết nối Firebase (gamec6-1ca83)");
         }
       } catch (err) {
-        console.error("Lỗi khởi tạo Firebase:", err);
-        setConnectionBadge(false, "Chế độ cục bộ dự phòng");
+        console.error("Firebase init error:", err);
+        setConnectionBadge(false, "Lỗi kết nối Firebase");
       }
     }
 
-    // Các hàm thao tác Firestore tuân thủ nghiêm ngặt đường dẫn /artifacts/{appId}/public/data/...
-    function getRoomDocRef(code) {
-      return doc(db, "artifacts", appId, "public", "data", "rooms", code);
-    }
+    const AVATARS = ["🧗", "🦊", "🐯", "🦉", "🐼", "🦁", "🐸", "🦄", "🐧", "🐨", "🦅", "🐢"];
 
-    function getPlayersColRef() {
-      return collection(db, "artifacts", appId, "public", "data", "players");
-    }
-
-    function getPlayerDocRef(code, pid) {
-      return doc(db, "artifacts", appId, "public", "data", "players", `${code}_${pid}`);
-    }
-
-    async function syncRoomToCloud(code, payload) {
-      if (localChannel) {
-        localChannel.postMessage({ type: "ROOM_UPDATE", roomCode: code, payload });
-      }
-      if (!isFirebaseReady || !currentUser || !db) return;
-      try {
-        await setDoc(getRoomDocRef(code), {
-          ...payload,
-          roomCode: code,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (e) {
-        console.error("Lỗi cập nhật phòng:", e);
-      }
-    }
-
-    async function syncPlayerToCloud(code, playerObj) {
-      if (localChannel) {
-        localChannel.postMessage({ type: "PLAYER_UPDATE", roomCode: code, player: playerObj });
-      }
-      if (!isFirebaseReady || !currentUser || !db) return;
-      try {
-        await setDoc(getPlayerDocRef(code, playerObj.id), {
-          ...playerObj,
-          roomCode: code,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (e) {
-        console.error("Lỗi cập nhật tiến độ học sinh:", e);
-      }
-    }
+    const state = {
+      role: "home", // 'home' | 'teacher' | 'student' | 'solo'
+      roomCode: "",
+      roomStatus: "WAITING", // 'WAITING' | 'RACING' | 'ENDED'
+      playerId: "",
+      playerName: "",
+      playerAvatar: "🧗",
+      step: 0, // 0 .. 15
+      score: 0,
+      streak: 0,
+      correctCount: 0,
+      answeredCurrent: false,
+      showTeacherSolutions: false,
+      players: [],
+      answersLog: [],
+      soloPlayers: []
+    };
 
     function subscribeRoomAndPlayers(code) {
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
-
-      if (!isFirebaseReady || !currentUser || !db) return;
-
-      unsubRoom = onSnapshot(
-        getRoomDocRef(code),
-        (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
-          state.roomStatus = data.status || "waiting";
+      if (!code) return;
+      FirebaseBridge.watchRoom(code, ({ meta, students, answers }) => {
+        if (meta && meta.status) {
+          state.roomStatus = meta.status;
           updateTeacherStatusUI();
-          if (state.role === "student" && state.roomStatus === "finished") {
+          if (state.role === "student" && (state.roomStatus === "ENDED" || state.roomStatus === "finished")) {
             openWinnerView();
           }
-        },
-        (err) => console.error("Lỗi lắng nghe phòng:", err)
-      );
+        }
 
-      unsubPlayers = onSnapshot(
-        getPlayersColRef(),
-        (snap) => {
-          const list = [];
-          snap.forEach((docSnap) => {
-            const p = docSnap.data();
-            if (p && p.roomCode === code) {
-              list.push(p);
-            }
-          });
-          // Sắp xếp trong bộ nhớ JS (không dùng orderBy trong query)
-          list.sort((a, b) => (b.score - a.score) || (b.step - a.step));
-          state.players = list;
-          renderTeacherLeaderboard();
-        },
-        (err) => console.error("Lỗi lắng nghe người chơi:", err)
-      );
+        const list = Object.values(students || {}).map((st) => ({
+          id: st.student_id,
+          student_id: st.student_id,
+          name: st.name || "Học sinh",
+          avatar: st.avatar || "🧗",
+          step: st.step || 0,
+          score: st.score || 0,
+          correctCount: st.correctCount || 0,
+          updated_at: st.updated_at || 0
+        }));
+
+        list.sort((a, b) => (b.score - a.score) || (b.step - a.step));
+        state.players = list;
+        state.answersLog = answers || [];
+        renderTeacherLeaderboard();
+      });
     }
 
     if (localChannel) {
@@ -984,7 +1054,7 @@
         if (msg.type === "ROOM_UPDATE") {
           state.roomStatus = msg.payload.status || state.roomStatus;
           updateTeacherStatusUI();
-          if (state.role === "student" && state.roomStatus === "finished") {
+          if (state.role === "student" && (state.roomStatus === "ENDED" || state.roomStatus === "finished")) {
             openWinnerView();
           }
         } else if (msg.type === "PLAYER_UPDATE") {
@@ -1043,8 +1113,8 @@
 
     function generateRoomCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 6; i++) {
+      let code = "SC";
+      for (let i = 0; i < 4; i++) {
         code += chars[Math.floor(Math.random() * chars.length)];
       }
       return code;
@@ -1079,9 +1149,23 @@
         "Trạng thái": (p.step || 0) >= QUESTIONS_BANK.length ? "Đã về đích 🏆" : "Đang leo núi 🧗"
       }));
 
-      const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "KetQuaToan6");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, "BangXepHang");
+
+      if (state.answersLog && state.answersLog.length > 0) {
+        const detailRows = state.answersLog.map((ans, idx) => ({
+          "STT": idx + 1,
+          "Học sinh": ans.student_name || ans.student_id || "",
+          "Câu hỏi": `Câu ${ans.question_id || ""}`,
+          "Đáp án chọn": ans.selected_option || "",
+          "Kết quả": ans.is_correct ? "Đúng" : "Sai",
+          "Điểm cộng": ans.points_earned || 0
+        }));
+        const wsDetail = XLSX.utils.json_to_sheet(detailRows);
+        XLSX.utils.book_append_sheet(wb, wsDetail, "ChiTietTraLoi");
+      }
+
       const fileName = `KetQua_SparkleSummit_${state.roomCode || "Toan6"}.xlsx`;
       XLSX.writeFile(wb, fileName);
       showToast(`✅ Đã tải xuống tệp ${fileName}`);
@@ -1148,13 +1232,11 @@
       ctx.translate(x, y);
       ctx.scale(facingRight ? scale : -scale, scale);
 
-      // Bóng đổ dưới chân
       ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
       ctx.beginPath();
       ctx.ellipse(0, 22, 16, 5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Đuôi rồng xanh có gai cam
       ctx.fillStyle = "#48bb78";
       ctx.strokeStyle = "#1c4532";
       ctx.lineWidth = 1.6;
@@ -1166,7 +1248,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Ba lô thám hiểm màu nâu
       ctx.fillStyle = "#b7791f";
       ctx.beginPath();
       ctx.roundRect(-17, -7, 12, 17, 5);
@@ -1178,7 +1259,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Thân & bụng vàng kem
       ctx.fillStyle = "#48bb78";
       ctx.beginPath();
       ctx.ellipse(0, 5, 11, 14, 0, 0, Math.PI * 2);
@@ -1190,7 +1270,6 @@
       ctx.ellipse(4, 6, 6.5, 10, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hai chân & móng vuốt
       ctx.fillStyle = "#38a169";
       ctx.beginPath();
       ctx.roundRect(-7, 15, 7, 7, 3);
@@ -1198,21 +1277,18 @@
       ctx.fill();
       ctx.stroke();
 
-      // Khăn quàng cổ đỏ cam
       ctx.fillStyle = "#dd6b20";
       ctx.beginPath();
       ctx.roundRect(-9, -8, 19, 5, 2.5);
       ctx.fill();
       ctx.stroke();
 
-      // Đầu chú rồng nhỏ
       ctx.fillStyle = "#68d391";
       ctx.beginPath();
       ctx.ellipse(3, -17, 13, 11, -0.08, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Mõm rồng & nụ cười tươi
       ctx.beginPath();
       ctx.ellipse(13, -15, 8, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1229,7 +1305,6 @@
       ctx.arc(12, -13, 4.5, 0.15, Math.PI * 0.85);
       ctx.stroke();
 
-      // Mắt to long lanh
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(6, -19, 3.8, 0, Math.PI * 2);
@@ -1243,7 +1318,6 @@
       ctx.arc(7.6, -19.8, 0.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Mũ thám hiểm & kính bảo hộ
       ctx.fillStyle = "#ecc94b";
       ctx.strokeStyle = "#744210";
       ctx.lineWidth = 1.5;
@@ -1256,7 +1330,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Kính phi công trên mũ
       ctx.fillStyle = "#4a5568";
       ctx.beginPath();
       ctx.roundRect(-2, -30, 13, 6, 3);
@@ -1267,7 +1340,6 @@
       ctx.arc(8, -27, 2.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Tay cầm gậy leo núi gỗ
       ctx.strokeStyle = "#744210";
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -1299,7 +1371,6 @@
       const w = rect.width;
       const h = rect.height;
 
-      // 1. Bầu trời xanh ngọc & mây trắng bồng bềnh
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
       sky.addColorStop(0, "#38bdf8");
       sky.addColorStop(0.55, "#bae6fd");
@@ -1307,7 +1378,6 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Hào quang mặt trời sau đỉnh núi trung tâm
       const peakX = w * 0.5;
       const peakY = h * 0.08;
       const sunGlow = ctx.createRadialGradient(peakX, peakY + 8, 6, peakX, peakY + 8, w * 0.34);
@@ -1319,7 +1389,6 @@
       ctx.arc(peakX, peakY + 8, w * 0.34, 0, Math.PI * 2);
       ctx.fill();
 
-      // Đám mây trắng hai bên
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
       const clouds = [
         [w * 0.14, h * 0.22, 26], [w * 0.19, h * 0.21, 32], [w * 0.24, h * 0.23, 24],
@@ -1331,7 +1400,6 @@
         ctx.fill();
       });
 
-      // 2. Dãy núi tuyết xa hai bên
       const drawSnowPeak = (x1, y1, px, py, x2, y2) => {
         ctx.fillStyle = "#5b8fb9";
         ctx.beginPath();
@@ -1353,7 +1421,6 @@
       drawSnowPeak(0, h * 0.56, w * 0.17, h * 0.26, w * 0.38, h * 0.56);
       drawSnowPeak(w * 0.62, h * 0.56, w * 0.85, h * 0.25, w, h * 0.56);
 
-      // 3. Ngọn núi trung tâm hùng vĩ + thác nước hai bên sườn
       const mtGrad = ctx.createLinearGradient(0, peakY, 0, h * 0.9);
       mtGrad.addColorStop(0, "#4a5568");
       mtGrad.addColorStop(0.38, "#3b5266");
@@ -1369,7 +1436,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Thác nước xanh trắng đổ xuống hai bên sườn núi
       const drawWaterfall = (wx, wy, ww, wh) => {
         const wfGrad = ctx.createLinearGradient(0, wy, 0, wy + wh);
         wfGrad.addColorStop(0, "#e0f2fe");
@@ -1383,7 +1449,6 @@
       drawWaterfall(w * 0.16, h * 0.43, w * 0.055, h * 0.24);
       drawWaterfall(w * 0.84, h * 0.47, w * 0.055, h * 0.24);
 
-      // Các mảng thảm cỏ xanh bậc thang trên sườn núi
       ctx.fillStyle = "#48bb78";
       [
         [w * 0.5, h * 0.34, w * 0.22, h * 0.06],
@@ -1396,7 +1461,6 @@
         ctx.fill();
       });
 
-      // Chỏm tuyết trắng lấp lánh trên đỉnh núi
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.moveTo(peakX, peakY);
@@ -1408,7 +1472,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Cờ đỏ trên đỉnh núi
       ctx.strokeStyle = "#744210";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1426,7 +1489,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 4. Đồng cỏ chân núi, lều trại "Nhà Thám Hiểm" & cột đèn lồng
       const meadowGrad = ctx.createLinearGradient(0, h * 0.82, 0, h);
       meadowGrad.addColorStop(0, "#68d391");
       meadowGrad.addColorStop(1, "#2f855a");
@@ -1435,7 +1497,6 @@
       ctx.ellipse(w * 0.5, h * 0.94, w * 0.62, h * 0.13, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Lều vàng & biển gỗ "Nhà Thám Hiểm" ở trung tâm chân núi
       const campX = w * 0.48;
       const campY = h * 0.91;
       ctx.fillStyle = "#744210";
@@ -1454,7 +1515,6 @@
       ctx.textAlign = "center";
       ctx.fillText("Nhà Thám Hiểm", campX, campY - 18);
 
-      // Lều tam giác màu vàng cam
       ctx.fillStyle = "#ecc94b";
       ctx.strokeStyle = "#744210";
       ctx.lineWidth = 1.8;
@@ -1474,7 +1534,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Cây thông & cụm pha lê tím trang trí
       drawPineTree(ctx, w * 0.04, h * 0.62, 1.15);
       drawPineTree(ctx, w * 0.94, h * 0.65, 1.1);
       drawPineTree(ctx, w * 0.25, h * 0.66, 0.72);
@@ -1483,23 +1542,10 @@
       drawCrystalCluster(ctx, w * 0.62, h * 0.66, 0.9);
       drawCrystalCluster(ctx, w * 0.73, h * 0.45, 0.75);
 
-      // 5. Tọa độ 15 trạm bám sát bố cục ảnh minh họa
       const layoutCoords = [
-        [0.17, 0.81], // 1
-        [0.78, 0.78], // 2
-        [0.35, 0.69], // 3
-        [0.48, 0.66], // 4
-        [0.48, 0.58], // 5
-        [0.66, 0.56], // 6
-        [0.25, 0.52], // 7
-        [0.66, 0.46], // 8
-        [0.44, 0.42], // 9
-        [0.48, 0.37], // 10
-        [0.47, 0.32], // 11
-        [0.61, 0.28], // 12
-        [0.39, 0.24], // 13
-        [0.58, 0.21], // 14
-        [0.50, 0.14]  // 15 (Đỉnh về đích)
+        [0.17, 0.81], [0.78, 0.78], [0.35, 0.69], [0.48, 0.66], [0.48, 0.58],
+        [0.66, 0.56], [0.25, 0.52], [0.66, 0.46], [0.44, 0.42], [0.48, 0.37],
+        [0.47, 0.32], [0.61, 0.28], [0.39, 0.24], [0.58, 0.21], [0.50, 0.14]
       ];
 
       const nodes = layoutCoords.map(([rx, ry], i) => ({
@@ -1509,7 +1555,6 @@
         isFinisher: i + 1 >= 13
       }));
 
-      // Lối mòn chấm sáng vàng nối 15 trạm
       ctx.save();
       ctx.strokeStyle = "rgba(254, 240, 138, 0.92)";
       ctx.shadowColor = "#facc15";
@@ -1522,14 +1567,12 @@
       ctx.stroke();
       ctx.restore();
 
-      // Vẽ từng bệ đá tròn & viên ngọc số chặng 1..15
       const activeStep = state.role === "teacher" ? 15 : state.step;
       nodes.forEach((n) => {
         const passed = n.step <= activeStep;
         const isCurrent = n.step === activeStep + 1 && state.role !== "teacher";
 
         ctx.save();
-        // Đế bệ gỗ/đá dưới mỗi nút
         ctx.fillStyle = n.isFinisher ? "#d69e2e" : "#a0aec0";
         ctx.strokeStyle = "#4a5568";
         ctx.lineWidth = 1.6;
@@ -1538,7 +1581,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Viên tròn hiển thị số chặng
         const r = n.isFinisher ? 14 : 12;
         const orbGrad = ctx.createRadialGradient(n.x - 3, n.y - 4, 2, n.x, n.y, r);
         if (n.isFinisher) {
@@ -1568,7 +1610,6 @@
         ctx.restore();
       });
 
-      // 6. Bảng gỗ cuộn "🔥 CHẶNG 13 – 15: SIÊU KHÓ" trên đỉnh núi
       ctx.save();
       const bannerW = Math.min(235, w * 0.54);
       const bannerH = 26;
@@ -1590,9 +1631,6 @@
       ctx.fillText("🔥 CHẶNG 13 – 15: SIÊU KHÓ", peakX, bannerY + 17);
       ctx.restore();
 
-      // 7. Vẽ linh vật Chú Rồng Thám Hiểm (Dragon)
-      // - Ở giao diện Giáo viên: Chú rồng đứng bên trái chân núi dẫn đường & các học sinh leo trên dốc núi
-      // - Ở giao diện Học sinh: Chính chú rồng nhỏ thám hiểm leo từng chặng từ 1 -> 15!
       if (state.role === "teacher") {
         drawDragonExplorer(ctx, w * 0.085, h * 0.83, 1.05, true);
       }
@@ -1617,10 +1655,8 @@
         }
 
         if (state.role !== "teacher" && p.id === state.playerId) {
-          // Học sinh điều khiển trực tiếp linh vật Chú Rồng leo núi
           drawDragonExplorer(ctx, px, py, 0.92, facingRight);
         } else {
-          // Các bạn cùng lớp hiển thị huy hiệu avatar + tên
           ctx.save();
           ctx.beginPath();
           ctx.arc(px, py, 14, 0, Math.PI * 2);
@@ -1637,7 +1673,6 @@
           ctx.restore();
         }
 
-        // Bảng tên người chơi phía trên
         ctx.save();
         const shortName = (p.name || "HS").slice(0, 14);
         ctx.font = "800 10px 'Be Vietnam Pro', sans-serif";
@@ -1740,9 +1775,9 @@
     function updateTeacherStatusUI() {
       const statusEl = document.getElementById("teacher-race-status");
       if (!statusEl) return;
-      if (state.roomStatus === "waiting") {
+      if (state.roomStatus === "WAITING" || state.roomStatus === "waiting") {
         statusEl.textContent = "Trạng thái: Đang chờ học sinh vào phòng";
-      } else if (state.roomStatus === "racing") {
+      } else if (state.roomStatus === "RACING" || state.roomStatus === "racing") {
         statusEl.textContent = "Trạng thái: 🚀 Cuộc đua đang diễn ra!";
       } else {
         statusEl.textContent = "Trạng thái: 🏁 Đã kết thúc & Vinh danh";
@@ -1752,6 +1787,11 @@
     async function openTeacherDashboard() {
       SoundFX.click();
       state.role = "teacher";
+      const tokenInput = document.getElementById("input-teacher-token");
+      if (tokenInput) {
+        tokenInput.value = teacherToken || "GV6A1";
+      }
+
       if (!state.roomCode) {
         state.roomCode = generateRoomCode();
       }
@@ -1761,11 +1801,20 @@
       updateTeacherStatusUI();
       switchView("view-teacher");
 
-      subscribeRoomAndPlayers(state.roomCode);
-      await syncRoomToCloud(state.roomCode, {
-        status: state.roomStatus,
-        totalQuestions: QUESTIONS_BANK.length
-      });
+      try {
+        await FirebaseBridge.ensureTeacherAuth();
+        subscribeRoomAndPlayers(state.roomCode);
+        await FirebaseBridge.createRoom({
+          room_id: state.roomCode,
+          class_name: "Toán 6",
+          topic: "Sparkle Summit Raiders • 15 Chặng Số Học",
+          status: state.roomStatus,
+          total_questions: QUESTIONS_BANK.length
+        });
+      } catch (err) {
+        console.error("Lỗi tạo phòng Firebase:", err);
+        showToast("⚠️ Lỗi quyền Firebase, hãy kiểm tra Token GV!");
+      }
     }
 
     /* =====================================================================
@@ -1837,13 +1886,15 @@
       const nextBtn = document.getElementById("btn-next-step");
       const hintEl = document.getElementById("q-footer-hint");
       const cardBox = document.getElementById("q-card-box");
+      const letters = ["A", "B", "C", "D"];
 
       if (chosenIdx === q.correctIndex) {
         state.answeredCurrent = true;
         state.streak += 1;
         state.correctCount += 1;
         const bonus = state.streak >= 3 ? 25 : 0;
-        state.score += q.points + bonus;
+        const earned = q.points + bonus;
+        state.score += earned;
         state.step += 1;
 
         SoundFX.correct();
@@ -1855,7 +1906,7 @@
         });
 
         feedbackEl.className = "rounded-2xl p-3.5 text-xs sm:text-sm font-bold leading-relaxed border-2 bg-emerald-950/90 border-emerald-400 text-emerald-100 animate-pop";
-        feedbackEl.innerHTML = `🎉 <strong>Chính xác! (+${q.points + bonus} điểm)</strong><br/>${q.explanation}`;
+        feedbackEl.innerHTML = `🎉 <strong>Chính xác! (+${earned} điểm)</strong><br/>${q.explanation}`;
         feedbackEl.classList.remove("hidden");
 
         hintEl.classList.add("hidden");
@@ -1869,6 +1920,7 @@
 
         const playerRecord = {
           id: state.playerId,
+          student_id: state.playerId,
           name: state.playerName,
           avatar: state.playerAvatar,
           step: state.step,
@@ -1879,7 +1931,24 @@
         if (state.role === "solo") {
           state.soloPlayers = [playerRecord];
         } else {
-          await syncPlayerToCloud(state.roomCode, playerRecord);
+          if (localChannel) {
+            localChannel.postMessage({ type: "PLAYER_UPDATE", roomCode: state.roomCode, player: playerRecord });
+          }
+          try {
+            await Promise.all([
+              FirebaseBridge.saveStudentProgress(state.roomCode, playerRecord),
+              FirebaseBridge.appendAnswer(state.roomCode, state.playerId, {
+                student_id: state.playerId,
+                student_name: state.playerName,
+                question_id: q.id,
+                selected_option: letters[chosenIdx],
+                is_correct: true,
+                points_earned: earned
+              })
+            ]);
+          } catch (err) {
+            console.error("Lỗi đồng bộ tiến độ lên Firebase:", err);
+          }
         }
       } else {
         state.streak = 0;
@@ -1894,6 +1963,17 @@
         feedbackEl.className = "rounded-2xl p-3 text-xs sm:text-sm font-bold leading-relaxed border-2 bg-rose-950/90 border-rose-400 text-rose-100";
         feedbackEl.innerHTML = `⚠️ <strong>Chưa chính xác!</strong> Em hãy tính toán lại cẩn thận và chọn đáp án khác nhé.`;
         feedbackEl.classList.remove("hidden");
+
+        if (state.role === "student") {
+          FirebaseBridge.appendAnswer(state.roomCode, state.playerId, {
+            student_id: state.playerId,
+            student_name: state.playerName,
+            question_id: q.id,
+            selected_option: letters[chosenIdx],
+            is_correct: false,
+            points_earned: 0
+          }).catch(() => {});
+        }
       }
     }
 
@@ -1979,6 +2059,7 @@
       state.correctCount = 0;
       state.soloPlayers = [{
         id: state.playerId,
+        student_id: state.playerId,
         name: state.playerName,
         avatar: state.playerAvatar,
         step: 0,
@@ -1996,7 +2077,6 @@
       initAvatarPicker();
       await initFirebase();
 
-      // Nút bật/tắt âm thanh
       const syncSoundButtons = () => {
         const homeBtn = document.getElementById("btn-toggle-sound-home");
         const climbBtn = document.getElementById("btn-toggle-sound-climb");
@@ -2016,7 +2096,6 @@
         if (SoundFX.enabled) SoundFX.click();
       });
 
-      // Điều hướng trang chủ
       document.querySelectorAll(".btn-back-home").forEach((btn) => {
         btn.addEventListener("click", () => {
           SoundFX.click();
@@ -2027,6 +2106,23 @@
 
       document.getElementById("btn-open-teacher").addEventListener("click", openTeacherDashboard);
 
+      // Xác thực Teacher Token
+      document.getElementById("btn-verify-teacher-token").addEventListener("click", async () => {
+        SoundFX.click();
+        const val = document.getElementById("input-teacher-token").value.trim().toUpperCase();
+        if (!val) {
+          showToast("⚠️ Vui lòng nhập mã Teacher Token (VD: GV6A1)!");
+          return;
+        }
+        try {
+          await FirebaseBridge.setTeacherToken(val);
+          showToast(`✅ Đã xác thực quyền giáo viên (${val}) trên Firebase!`);
+        } catch (err) {
+          console.error(err);
+          showToast("❌ Lỗi xác thực Teacher Token!");
+        }
+      });
+
       document.getElementById("btn-open-student-join").addEventListener("click", () => {
         SoundFX.click();
         switchView("view-student-join");
@@ -2034,7 +2130,6 @@
 
       document.getElementById("btn-open-solo").addEventListener("click", startSoloRun);
 
-      // Giáo viên: Sao chép mã phòng
       document.getElementById("btn-copy-room").addEventListener("click", () => {
         SoundFX.click();
         const ta = document.createElement("textarea");
@@ -2046,10 +2141,10 @@
         showToast(`📋 Đã sao chép mã phòng: ${state.roomCode}`);
       });
 
-      // Giáo viên: Phát link & mã QR cho học sinh vào thẳng phòng
       const buildStudentJoinUrl = () => {
         try {
           const url = new URL(window.location.href);
+          url.searchParams.delete("teacher");
           url.searchParams.set("room", state.roomCode);
           return url.toString();
         } catch (e) {
@@ -2100,9 +2195,14 @@
         });
       });
 
-      // Tự động nhận diện tham số ?room=... trên link khi học sinh mở
-      const initialRoomParam = new URLSearchParams(window.location.search).get("room");
-      if (initialRoomParam) {
+      // Tự động nhận diện ?room=... hoặc ?teacher=...
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialRoomParam = urlParams.get("room");
+      const initialTeacherParam = urlParams.get("teacher");
+
+      if (initialTeacherParam) {
+        await openTeacherDashboard();
+      } else if (initialRoomParam) {
         const cleanCode = initialRoomParam.trim().toUpperCase();
         if (cleanCode) {
           document.getElementById("input-room-code").value = cleanCode;
@@ -2111,13 +2211,20 @@
         }
       }
 
-      // Giáo viên: Bắt đầu / Kết thúc / Làm mới / Hiện đáp án / Xuất Excel
       document.getElementById("btn-teacher-start").addEventListener("click", async () => {
         SoundFX.correct();
-        state.roomStatus = "racing";
+        state.roomStatus = "RACING";
         updateTeacherStatusUI();
-        await syncRoomToCloud(state.roomCode, { status: "racing" });
-        showToast("🚀 Cuộc đua leo núi đã chính thức bắt đầu!");
+        if (localChannel) {
+          localChannel.postMessage({ type: "ROOM_UPDATE", roomCode: state.roomCode, payload: { status: "RACING" } });
+        }
+        try {
+          await FirebaseBridge.updateRoomStatus(state.roomCode, "RACING");
+          showToast("🚀 Cuộc đua leo núi đã chính thức bắt đầu!");
+        } catch (err) {
+          console.error(err);
+          showToast("⚠️ Không cập nhật được trạng thái lên Firebase!");
+        }
       });
 
       document.getElementById("btn-teacher-finish").addEventListener("click", () => {
@@ -2129,9 +2236,16 @@
           showCancel: true,
           confirmText: "Chốt kết quả 🏆",
           onConfirm: async () => {
-            state.roomStatus = "finished";
+            state.roomStatus = "ENDED";
             updateTeacherStatusUI();
-            await syncRoomToCloud(state.roomCode, { status: "finished" });
+            if (localChannel) {
+              localChannel.postMessage({ type: "ROOM_UPDATE", roomCode: state.roomCode, payload: { status: "ENDED" } });
+            }
+            try {
+              await FirebaseBridge.updateRoomStatus(state.roomCode, "ENDED");
+            } catch (err) {
+              console.error(err);
+            }
             openWinnerView();
           }
         });
@@ -2142,19 +2256,31 @@
         showModal({
           icon: "↺",
           title: "Tạo phòng mới & Đặt lại cuộc đua?",
-          message: "Tạo mã phòng mới cho lượt chơi tiếp theo?",
+          message: "Tạo mã phòng mới độc lập trên Firebase cho lượt chơi tiếp theo?",
           showCancel: true,
           confirmText: "Tạo phòng mới",
           onConfirm: async () => {
             state.roomCode = generateRoomCode();
-            state.roomStatus = "waiting";
+            state.roomStatus = "WAITING";
             state.players = [];
+            state.answersLog = [];
             document.getElementById("teacher-room-code").textContent = state.roomCode;
             renderTeacherLeaderboard();
             updateTeacherStatusUI();
             subscribeRoomAndPlayers(state.roomCode);
-            await syncRoomToCloud(state.roomCode, { status: "waiting", totalQuestions: QUESTIONS_BANK.length });
-            showToast(`✨ Đã tạo phòng mới: ${state.roomCode}`);
+            try {
+              await FirebaseBridge.createRoom({
+                room_id: state.roomCode,
+                class_name: "Toán 6",
+                topic: "Sparkle Summit Raiders • 15 Chặng Số Học",
+                status: "WAITING",
+                total_questions: QUESTIONS_BANK.length
+              });
+              showToast(`✨ Đã tạo phòng mới trên Firebase: ${state.roomCode}`);
+            } catch (err) {
+              console.error(err);
+              showToast("⚠️ Lỗi tạo phòng mới trên Firebase!");
+            }
           }
         });
       });
@@ -2171,7 +2297,6 @@
       document.getElementById("btn-export-excel").addEventListener("click", exportResultsToExcel);
       document.getElementById("btn-winner-export").addEventListener("click", exportResultsToExcel);
 
-      // Học sinh tham gia phòng
       document.getElementById("form-student-join").addEventListener("submit", async (e) => {
         e.preventDefault();
         SoundFX.click();
@@ -2179,9 +2304,10 @@
         const name = document.getElementById("input-student-name").value.trim();
         if (!code || !name) return;
 
+        const uid = await FirebaseBridge.ensureAuth();
         state.role = "student";
         state.roomCode = code;
-        state.playerId = currentUser?.uid || `hs_${Math.random().toString(36).slice(2, 9)}`;
+        state.playerId = uid || `hs_${Math.random().toString(36).slice(2, 9)}`;
         state.playerName = name;
         state.step = 0;
         state.score = 0;
@@ -2192,20 +2318,31 @@
         document.getElementById("student-hud-room").textContent = `Phòng: ${state.roomCode}`;
 
         subscribeRoomAndPlayers(state.roomCode);
-        await syncPlayerToCloud(state.roomCode, {
+
+        const initialPlayer = {
           id: state.playerId,
+          student_id: state.playerId,
           name: state.playerName,
           avatar: state.playerAvatar,
           step: 0,
           score: 0,
           correctCount: 0
-        });
+        };
+
+        if (localChannel) {
+          localChannel.postMessage({ type: "PLAYER_UPDATE", roomCode: state.roomCode, player: initialPlayer });
+        }
+
+        try {
+          await FirebaseBridge.saveStudentProgress(state.roomCode, initialPlayer);
+        } catch (err) {
+          console.error("Lỗi ghi dữ liệu học sinh lên Firebase:", err);
+        }
 
         switchView("view-student-climb");
         renderStudentQuestion();
       });
 
-      // Nút leo tiếp sang câu hỏi kế tiếp
       document.getElementById("btn-next-step").addEventListener("click", () => {
         SoundFX.click();
         renderStudentQuestion();
@@ -2239,3 +2376,4 @@
   </script>
 </body>
 </html>
+Đang phân tích

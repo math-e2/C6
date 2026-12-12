@@ -379,8 +379,18 @@
             </div>
 
             <button id="btn-create-room" class="chest-amber-btn w-full py-3 px-4 rounded-xl font-black text-sm sm:text-base tracking-wide uppercase transition flex items-center justify-center gap-2">
-              <span>👑</span> TẠO PHÒNG &amp; MỞ BẢN ĐỒ
+              <span>👑</span> TẠO PHÒNG MỚI &amp; MỞ BẢN ĐỒ
             </button>
+
+            <div class="pt-2 border-t border-[#b59c63] space-y-2">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#633816]">Hoặc quay lại phòng cũ đang mở:</label>
+              <div class="flex gap-2">
+                <input id="input-rejoin-room-code" type="text" maxlength="8" placeholder="MÃ PHÒNG CŨ..." class="flex-1 px-3 py-2 rounded-xl bg-[#fffaf0] border-2 border-[#a88b4e] focus:border-[#633816] focus:outline-none text-[#854d1e] font-black uppercase tracking-widest text-sm" />
+                <button id="btn-rejoin-room" type="button" class="chest-green-btn px-3.5 py-2 rounded-xl font-black text-xs uppercase whitespace-nowrap">
+                  🔄 Vào Lại Phòng
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -427,7 +437,7 @@
 
       <!-- Bản đồ hành trình trực tiếp -->
       <div class="relative w-full aspect-[16/9] rounded-3xl overflow-hidden border-4 border-amber-700/80 shadow-2xl bg-cyan-950">
-        <img id="host-map-img" src="image_eafa9d.jpg" alt="Bản đồ hành trình các hòn đảo" class="w-full h-full object-fill select-none pointer-events-none" onerror="this.style.display='none'; document.getElementById('host-map-fallback').classList.remove('hidden');" />
+        <img id="host-map-img" src="https://math-e2.github.io/C6/53im1.webp" alt="Bản đồ hành trình các hòn đảo" class="w-full h-full object-fill select-none pointer-events-none" onerror="this.style.display='none'; document.getElementById('host-map-fallback').classList.remove('hidden');" />
         <div id="host-map-fallback" class="hidden w-full h-full">
           <svg class="w-full h-full" viewBox="0 0 960 540" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -459,7 +469,7 @@
 
         <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-xl border border-amber-500/40 text-xs text-amber-200 flex items-center gap-2">
           <label for="real-map-picker" class="cursor-pointer hover:text-amber-400 font-bold flex items-center gap-1.5">
-            <span>🖼️ Chọn ảnh bản đồ thật (image_eafa9d.jpg)</span>
+            <span>🖼️ Đổi ảnh bản đồ khác từ máy</span>
           </label>
           <input id="real-map-picker" type="file" accept="image/*" class="hidden" />
         </div>
@@ -483,8 +493,21 @@
         </div>
       </div>
 
-      <div id="host-leaderboard-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 max-h-[460px]">
-        <div class="text-center py-12 text-slate-500 text-sm">Đang chờ các nhà thám hiểm lên tàu...</div>
+      <div id="host-leaderboard-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 max-h-[280px]">
+        <div class="text-center py-8 text-slate-500 text-sm">Đang chờ các nhà thám hiểm lên tàu...</div>
+      </div>
+
+      <!-- Nhật ký làm bài trực tiếp (Đúng / Sai từng câu) -->
+      <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <span>📡</span> Nhật Ký Trả Lời Trực Tiếp (Đúng / Sai)
+          </h4>
+          <span id="host-answers-count" class="text-[11px] text-slate-400 font-semibold">0 lượt</span>
+        </div>
+        <div id="host-live-answers-list" class="overflow-y-auto space-y-1.5 max-h-[210px] pr-1">
+          <div class="text-center py-6 text-slate-500 text-xs">Chưa có lượt trả lời nào...</div>
+        </div>
       </div>
     </div>
   </section>
@@ -648,7 +671,7 @@
         </div>
 
         <div id="fleet-radar-bg" class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amber-500/80 bg-cyan-950 shadow-inner">
-          <img id="fleet-map-img" src="image_eafa9d.jpg" alt="Bản đồ hành trình các hòn đảo" class="w-full h-full object-fill select-none pointer-events-none" onerror="this.style.display='none'; document.getElementById('fleet-map-fallback').classList.remove('hidden');" />
+          <img id="fleet-map-img" src="https://math-e2.github.io/C6/53im1.webp" alt="Bản đồ hành trình các hòn đảo" class="w-full h-full object-fill select-none pointer-events-none" onerror="this.style.display='none'; document.getElementById('fleet-map-fallback').classList.remove('hidden');" />
           <div id="fleet-map-fallback" class="hidden w-full h-full">
             <svg viewBox="0 0 360 202" class="w-full h-full block" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="360" height="202" fill="#0369a1"/>
@@ -813,9 +836,9 @@
 
   <!-- ==================== JAVASCRIPT & REALTIME DATABASE ENGINE ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     // ==================== 1. CẤU HÌNH FIREBASE CHUẨN (gamec6-1ca83) ====================
     const firebaseConfig = {
@@ -907,7 +930,7 @@
 
       async saveStudentProgress(roomCode, studentObj) {
         await this.ensureAuth();
-        await set(
+        await update(
           ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`),
           { ...studentObj, updated_at: Date.now() }
         );
@@ -925,10 +948,7 @@
       async appendAnswer(roomCode, studentId, answerObj) {
         await this.ensureAuth();
         const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
-        const snap = await get(listRef);
-        const list = Array.isArray(snap.val()) ? snap.val() : [];
-        list.push({ ...answerObj, answered_at: Date.now() });
-        await set(listRef, list);
+        await push(listRef, { ...answerObj, answered_at: Date.now() });
       },
 
       async clearRoomStudents(roomCode) {
@@ -951,8 +971,8 @@
               students[id] = { ...st, student_id: id };
             }
           });
-          const answers = Object.values(val.answers || {}).flatMap((arr) =>
-            Array.isArray(arr) ? arr : []
+          const answers = Object.values(val.answers || {}).flatMap((group) =>
+            Array.isArray(group) ? group : Object.values(group || {})
           );
           onUpdate({
             meta: val.meta || null,
@@ -1616,23 +1636,23 @@
     ];
 
     const HOST_MAP_COORDS = [
-      { left: "13.5%", top: "33.0%" },
-      { left: "23.0%", top: "58.0%" },
-      { left: "45.5%", top: "38.0%" },
-      { left: "51.5%", top: "71.5%" },
-      { left: "82.0%", top: "76.0%" },
-      { left: "85.5%", top: "51.0%" },
-      { left: "77.5%", top: "27.0%" }
+      { left: "16.5%", top: "36.0%" },
+      { left: "39.5%", top: "34.0%" },
+      { left: "72.5%", top: "36.0%" },
+      { left: "17.5%", top: "70.0%" },
+      { left: "39.5%", top: "65.0%" },
+      { left: "62.5%", top: "66.0%" },
+      { left: "85.5%", top: "67.0%" }
     ];
 
     const FLEET_RADAR_COORDS = [
-      { left: "13.5%", top: "33.0%" },
-      { left: "23.0%", top: "58.0%" },
-      { left: "45.5%", top: "38.0%" },
-      { left: "51.5%", top: "71.5%" },
-      { left: "82.0%", top: "76.0%" },
-      { left: "85.5%", top: "51.0%" },
-      { left: "77.5%", top: "27.0%" }
+      { left: "16.5%", top: "36.0%" },
+      { left: "39.5%", top: "34.0%" },
+      { left: "72.5%", top: "36.0%" },
+      { left: "17.5%", top: "70.0%" },
+      { left: "39.5%", top: "65.0%" },
+      { left: "62.5%", top: "66.0%" },
+      { left: "85.5%", top: "67.0%" }
     ];
 
     // ==================== 4. TRẠNG THÁI ỨNG DỤNG ====================
@@ -1727,6 +1747,28 @@
       }
     }
 
+    let seenAnswerKeys = new Set();
+    let isInitialAnswersLoad = true;
+
+    function startWatchingHostRoom(code) {
+      seenAnswerKeys = new Set();
+      isInitialAnswersLoad = true;
+      localStorage.setItem("htdx_teacher_last_room", code);
+      const rejoinInput = document.getElementById("input-rejoin-room-code");
+      if (rejoinInput) rejoinInput.value = code;
+
+      FirebaseBridge.watchRoom(code, ({ students, answers }) => {
+        const players = Object.values(students || {});
+        players.sort((a, b) => {
+          if (a.status === 'dead' && b.status !== 'dead') return 1;
+          if (a.status !== 'dead' && b.status === 'dead') return -1;
+          if ((b.questionIndex || 0) !== (a.questionIndex || 0)) return (b.questionIndex || 0) - (a.questionIndex || 0);
+          return (b.score || 0) - (a.score || 0);
+        });
+        renderHostDashboard(players, answers || []);
+      });
+    }
+
     async function handleCreateRoom() {
       const hostName = document.getElementById('input-host-name').value.trim() || "Lớp 6A - Toán 6";
       const tokenInput = document.getElementById('input-teacher-token').value.trim();
@@ -1755,24 +1797,49 @@
         switchScreen('screen-host');
         sfx.playSailBell();
         showToast(`Đã tạo phòng ${code} trên Firebase (gamec6-1ca83)!`, "success");
-
-        FirebaseBridge.watchRoom(code, ({ students }) => {
-          const players = Object.values(students || {});
-          players.sort((a, b) => {
-            if (a.status === 'dead' && b.status !== 'dead') return 1;
-            if (a.status !== 'dead' && b.status === 'dead') return -1;
-            if ((b.questionIndex || 0) !== (a.questionIndex || 0)) return (b.questionIndex || 0) - (a.questionIndex || 0);
-            return (b.score || 0) - (a.score || 0);
-          });
-          renderHostDashboard(players);
-        });
+        startWatchingHostRoom(code);
       } catch (err) {
         console.error("Lỗi tạo phòng Firebase:", err);
         showToast("Lỗi tạo phòng! Hãy kiểm tra lại Mã Giáo Viên hoặc Database Rules.", "error");
       }
     }
 
-    function renderHostDashboard(players) {
+    async function handleRejoinRoom() {
+      const tokenInput = document.getElementById('input-teacher-token').value.trim();
+      const oldCode = document.getElementById('input-rejoin-room-code').value.trim().toUpperCase();
+
+      if (!tokenInput && !teacherToken) {
+        showToast("Vui lòng nhập Mã Giáo Viên (ví dụ: GV6A1) để vào lại phòng!", "error");
+        document.getElementById('input-teacher-token').focus();
+        return;
+      }
+      if (!oldCode) {
+        showToast("Vui lòng nhập Mã Phòng Cũ muốn quay lại!", "error");
+        document.getElementById('input-rejoin-room-code').focus();
+        return;
+      }
+
+      try {
+        await FirebaseBridge.setTeacherToken(tokenInput || teacherToken);
+        const meta = await FirebaseBridge.loadRoomMeta(oldCode);
+        if (!meta) {
+          showToast(`Không tìm thấy phòng "${oldCode}" trên hệ thống!`, "error");
+          return;
+        }
+        state.role = 'teacher';
+        state.roomCode = oldCode;
+        document.getElementById('host-room-code-display').textContent = oldCode;
+        switchScreen('screen-host');
+        sfx.playSailBell();
+        showToast(`Đã quay lại phòng ${oldCode} (${meta.class_name || 'Toán 6'})!`, "success");
+        startWatchingHostRoom(oldCode);
+      } catch (err) {
+        console.error("Lỗi vào lại phòng cũ:", err);
+        showToast("Không thể kết nối lại phòng cũ. Kiểm tra Mã Giáo Viên!", "error");
+      }
+    }
+
+    function renderHostDashboard(players, answers = []) {
       const total = players.length;
       const deadCount = players.filter(p => p.status === 'dead').length;
       const aliveCount = total - deadCount;
@@ -1781,11 +1848,68 @@
       document.getElementById('host-stat-alive').textContent = aliveCount;
       document.getElementById('host-stat-dead').textContent = deadCount;
 
+      // Xử lý thông báo real-time khi học sinh làm đúng / sai câu mới
+      const sortedAnswers = [...answers].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+      sortedAnswers.forEach(ans => {
+        const key = `${ans.student_id}_${ans.question_id}_${ans.answered_at}`;
+        if (!seenAnswerKeys.has(key)) {
+          seenAnswerKeys.add(key);
+          if (!isInitialAnswersLoad) {
+            const stName = ans.student_name || "Học sinh";
+            if (ans.is_correct) {
+              showToast(`✅ ${stName} làm ĐÚNG Câu ${ans.question_id} (chọn ${ans.chosen})`, "success");
+            } else {
+              showToast(`❌ ${stName} làm SAI Câu ${ans.question_id} (chọn ${ans.chosen})`, "error");
+            }
+          }
+        }
+      });
+      isInitialAnswersLoad = false;
+
+      // Hiển thị nhật ký trả lời trực tiếp
+      const ansCountEl = document.getElementById('host-answers-count');
+      const ansListEl = document.getElementById('host-live-answers-list');
+      if (ansCountEl) ansCountEl.textContent = `${sortedAnswers.length} lượt`;
+      if (ansListEl) {
+        if (sortedAnswers.length === 0) {
+          ansListEl.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs">Chưa có lượt trả lời nào...</div>`;
+        } else {
+          ansListEl.innerHTML = sortedAnswers.slice(0, 30).map(ans => {
+            const timeStr = ans.answered_at
+              ? new Date(ans.answered_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+              : '';
+            return `
+              <div class="px-2.5 py-1.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                ans.is_correct
+                  ? 'bg-emerald-950/45 border-emerald-700/50 text-emerald-200'
+                  : 'bg-rose-950/45 border-rose-700/50 text-rose-200'
+              }">
+                <div class="truncate">
+                  <span class="font-extrabold">${ans.is_correct ? '✅' : '❌'} ${escapeHtml(ans.student_name || 'HS')}</span>
+                  <span class="text-slate-300"> • Câu ${ans.question_id} (chọn <strong>${escapeHtml(ans.chosen || '?')}</strong>)</span>
+                </div>
+                <span class="text-[10px] text-slate-400 flex-shrink-0">${timeStr}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Gom nhóm câu đúng / câu sai theo từng học sinh
+      const studentStatsMap = {};
+      sortedAnswers.forEach(ans => {
+        const sid = ans.student_id;
+        if (!sid) return;
+        if (!studentStatsMap[sid]) studentStatsMap[sid] = { right: new Set(), wrong: new Set() };
+        if (ans.is_correct) studentStatsMap[sid].right.add(ans.question_id);
+        else studentStatsMap[sid].wrong.add(ans.question_id);
+      });
+
       const listEl = document.getElementById('host-leaderboard-list');
       const mapPinsEl = document.getElementById('host-map-pins');
 
       if (total === 0) {
-        listEl.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Đang chờ các nhà thám hiểm nhập mã <strong class="text-amber-400">${state.roomCode}</strong> để lên tàu...</div>`;
+        listEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">Đang chờ các nhà thám hiểm nhập mã <strong class="text-amber-400">${state.roomCode}</strong> để lên tàu...</div>`;
         mapPinsEl.innerHTML = '';
         return;
       }
@@ -1796,6 +1920,9 @@
         const qNum = isVictory ? QUESTIONS.length : Math.min((p.questionIndex || 0) + 1, QUESTIONS.length);
         const heartsStr = isDead ? '💀 ĐẮM TÀU (DIE)' : '❤️'.repeat(Math.max(0, p.lives ?? 3));
         const sid = p.student_id || p.uid;
+        const stHist = studentStatsMap[sid] || { right: new Set(), wrong: new Set() };
+        const rightArr = Array.from(stHist.right).sort((a, b) => a - b);
+        const wrongArr = Array.from(stHist.wrong).sort((a, b) => a - b);
 
         return `
           <div class="p-3 rounded-2xl border ${isDead ? 'bg-rose-950/40 border-rose-700/60' : isVictory ? 'bg-amber-950/40 border-amber-400' : 'bg-slate-950/80 border-slate-800'} flex items-center justify-between gap-2">
@@ -1803,13 +1930,17 @@
               <div class="w-7 h-7 rounded-full ${isDead ? 'bg-rose-700' : 'bg-amber-500 text-slate-950'} font-black text-xs flex items-center justify-center flex-shrink-0">
                 ${isDead ? '💀' : idx + 1}
               </div>
-              <div class="truncate">
+              <div class="min-w-0">
                 <div class="font-bold text-sm text-white truncate flex items-center gap-1.5">
                   <span>${escapeHtml(p.name || 'Học sinh')}</span>
                   ${isVictory ? '<span class="text-xs px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black">ĐẢO PHA LÊ</span>' : ''}
                 </div>
                 <div class="text-[11px] text-slate-400">
                   Câu ${qNum}/${QUESTIONS.length} • Điểm: <strong class="text-emerald-400">${p.score || 0}</strong> • <span>${heartsStr}</span>
+                </div>
+                <div class="text-[10px] mt-0.5 flex flex-wrap gap-1.5">
+                  <span class="text-emerald-400 font-semibold">✓ Đúng: ${rightArr.length ? rightArr.map(n => 'C' + n).join(', ') : '—'}</span>
+                  <span class="text-rose-400 font-semibold">✗ Sai: ${wrongArr.length ? wrongArr.map(n => 'C' + n).join(', ') : '—'}</span>
                 </div>
               </div>
             </div>
@@ -1877,7 +2008,16 @@
             showToast(`Không tìm thấy phòng có mã "${rawCode}". Hãy kiểm tra lại!`, "error");
             return;
           }
-          state.studentId = uid;
+          const cleanNameKey = rawName.replace(/\s+/g, " ").toLowerCase();
+          const localKey = `htdx_student_${rawCode}_${cleanNameKey}`;
+          let sid = localStorage.getItem(localKey);
+          if (!sid) {
+            const rand = Math.random().toString(36).substring(2, 6);
+            const ts = Date.now().toString(36).slice(-4);
+            sid = `hs_${uid.slice(0, 6)}_${ts}${rand}`;
+            localStorage.setItem(localKey, sid);
+          }
+          state.studentId = sid;
         } catch (e) {
           console.error("Lỗi kiểm tra phòng:", e);
           showToast("Không thể kết nối tới phòng học. Vui lòng thử lại!", "error");
@@ -2325,6 +2465,7 @@
     tabTeacher.addEventListener('click', activateTeacherTab);
 
     document.getElementById('btn-create-room').addEventListener('click', handleCreateRoom);
+    document.getElementById('btn-rejoin-room').addEventListener('click', handleRejoinRoom);
     document.getElementById('btn-join-room').addEventListener('click', () => handleJoinRoom(false));
     document.getElementById('btn-solo-demo').addEventListener('click', () => handleJoinRoom(true));
 
@@ -2423,6 +2564,10 @@
     if (roomParam) {
       document.getElementById("input-room-code").value = roomParam.trim().toUpperCase();
     }
+    const lastSavedTeacherRoom = localStorage.getItem("htdx_teacher_last_room");
+    if (lastSavedTeacherRoom) {
+      document.getElementById("input-rejoin-room-code").value = lastSavedTeacherRoom;
+    }
     if (teacherToken) {
       document.getElementById("input-teacher-token").value = teacherToken;
       activateTeacherTab();
@@ -2438,8 +2583,10 @@
       })
       .catch((err) => {
         console.error("Firebase init error:", err);
-        updateConnectionStatus(false, "Lỗi kết nối Firebase");
+        const code = err?.code ? ` (${err.code})` : "";
+        updateConnectionStatus(false, `Lỗi kết nối Firebase${code}`);
       });
   </script>
 </body>
 </html>
+Đang phân tích

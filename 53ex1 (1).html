@@ -1414,16 +1414,28 @@
       pendingSync: false
     };
 
-    const STORAGE_KEY = "prodigy_math_map_3d_fb_v2";
+    const STORAGE_PREFIX = "prodigy_math_map_3d_fb_v3_";
     let retrySyncTimer = null;
+
+    function getStorageKey(roomCode) {
+      const cleanRoom = (roomCode || "").trim().toUpperCase();
+      return STORAGE_PREFIX + (cleanRoom || "SOLO");
+    }
 
     function normalizeStudentName(name) {
       return (name || "").trim().replace(/\s+/g, " ");
     }
 
-    function loadLocalState() {
+    function loadLocalState(roomCode = "") {
+      const targetRoom = (roomCode || gameState.roomCode || "").trim().toUpperCase();
+      gameState.completed = [];
+      gameState.score = 0;
+      gameState.attempts = 0;
+      gameState.studentId = "";
+      gameState.pendingSync = false;
+
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(getStorageKey(targetRoom));
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed.completed)) {
@@ -1434,13 +1446,21 @@
           if (parsed.studentName) gameState.studentName = parsed.studentName;
           if (parsed.studentId) gameState.studentId = parsed.studentId;
           if (parsed.pendingSync) gameState.pendingSync = Boolean(parsed.pendingSync);
+        } else {
+          const lastUsedName = localStorage.getItem(STORAGE_PREFIX + "LAST_NAME");
+          if (lastUsedName) gameState.studentName = lastUsedName;
         }
       } catch (e) {}
     }
 
     function saveLocalState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        const key = getStorageKey(gameState.roomCode);
+        if (gameState.studentName) {
+          localStorage.setItem(STORAGE_PREFIX + "LAST_NAME", gameState.studentName);
+        }
+        localStorage.setItem(key, JSON.stringify({
+          roomCode: gameState.roomCode || "SOLO",
           completed: gameState.completed,
           score: gameState.score,
           attempts: gameState.attempts,
@@ -1913,7 +1933,10 @@
           return;
         }
 
-        // Kiểm tra trùng tên trên cùng thiết bị: nếu đổi sang học sinh khác thì cấp ID mới & reset tiến độ máy
+        // Nạp đúng bộ nhớ cục bộ của mã phòng mới (tách biệt hoàn toàn với phòng cũ)
+        loadLocalState(code);
+
+        // Kiểm tra nếu trên thiết bị này ở phòng `code` là học sinh khác hoặc chưa có ID thì cấp ID mới & reset điểm
         const isDifferentStudent = normalizeStudentName(gameState.studentName).toLowerCase() !== name.toLowerCase();
         if (!gameState.studentId || isDifferentStudent) {
           const uid = await window.FirebaseBridge.ensureAuth();
@@ -1925,9 +1948,14 @@
           gameState.attempts = 0;
         }
 
+        // Xóa sạch dữ liệu hiển thị của phòng cũ trước khi đăng ký phòng mới
         gameState.roomCode = code;
         gameState.studentName = name;
+        gameState.roomMeta = meta;
+        gameState.liveStudents = {};
+        gameState.liveAnswers = [];
         saveLocalState();
+        renderMap();
 
         // Cập nhật URL để tải lại trang vẫn giữ mã phòng
         const url = new URL(window.location.href);
@@ -2030,7 +2058,11 @@
 
         window._gvSeenAnswers = null;
         gameState.teacherActiveRoom = code;
+        gameState.roomMeta = null;
+        gameState.liveStudents = {};
+        gameState.liveAnswers = [];
         updateTeacherShareLink(code);
+        renderLiveRoomData({ meta: null, students: {}, answers: [] });
         window.FirebaseBridge.watchRoom(code, renderLiveRoomData);
         playSound("win");
         showToast(`✅ Đã tạo phòng ${code}! Hãy gửi link cho học sinh.`);
@@ -2059,7 +2091,11 @@
         }
         window._gvSeenAnswers = null;
         gameState.teacherActiveRoom = code;
+        gameState.roomMeta = null;
+        gameState.liveStudents = {};
+        gameState.liveAnswers = [];
         updateTeacherShareLink(code);
+        renderLiveRoomData({ meta: null, students: {}, answers: [] });
         window.FirebaseBridge.watchRoom(code, renderLiveRoomData);
         showToast(`📡 Đã kết nối phòng ${code}!`);
       } catch (err) {
@@ -2324,8 +2360,10 @@
       showToast("Đã đặt lại hành trình về Trạm 1!");
     }
 
-    // Khởi tạo dữ liệu & tự động mở hộp thoại tham gia phòng nếu URL có ?room=...
-    loadLocalState();
+    // Khởi tạo dữ liệu theo đúng mã phòng trên URL (nếu có) & tự động mở hộp thoại tham gia phòng
+    const _initParams = new URLSearchParams(window.location.search);
+    const _initRoomParam = (_initParams.get("room") || "").trim().toUpperCase();
+    loadLocalState(_initRoomParam);
     renderMap();
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -2459,13 +2497,18 @@
       },
 
       watchRoom(roomCode, onUpdate) {
-        if (stopWatch) stopWatch();
+        if (stopWatch) {
+          stopWatch();
+          stopWatch = null;
+        }
         stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
-          const val = snap.val();
-          if (!val) return;
+          const val = snap.val() || {};
           const students = {};
-          Object.values(val.students || {}).forEach((st) => {
-            if (st?.student_id) students[st.student_id] = st;
+          Object.entries(val.students || {}).forEach(([key, st]) => {
+            if (st) {
+              const sid = st.student_id || key;
+              students[sid] = { ...st, student_id: sid };
+            }
           });
           const answers = Object.values(val.answers || {}).flatMap((group) =>
             Array.isArray(group) ? group : Object.values(group || {})
@@ -2475,6 +2518,8 @@
             students,
             answers
           });
+        }, (err) => {
+          console.error("Lỗi lắng nghe dữ liệu phòng Firebase:", err);
         });
         return stopWatch;
       }
@@ -2507,4 +2552,4 @@
 </body>
 </html>
 Đã xử lý và phân tích bằng mã
-Đang phân tích
+Đã xử lý và phân tích bằng mã

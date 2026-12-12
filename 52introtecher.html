@@ -1826,9 +1826,10 @@
         tokenInput.value = teacherToken || "GV6A1";
       }
 
+      const explicitCode = typeof forceRoomCode === "string" ? forceRoomCode.trim().toUpperCase() : "";
       const savedTeacherRoom = localStorage.getItem("ssr_teacher_active_room") || "";
-      if (forceRoomCode) {
-        state.roomCode = forceRoomCode.trim().toUpperCase();
+      if (explicitCode) {
+        state.roomCode = explicitCode;
       } else if (!state.roomCode) {
         state.roomCode = savedTeacherRoom || generateRoomCode();
       }
@@ -2115,7 +2116,7 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       initAvatarPicker();
-      await initFirebase();
+      const firebaseInitPromise = initFirebase();
 
       const syncSoundButtons = () => {
         const homeBtn = document.getElementById("btn-toggle-sound-home");
@@ -2144,7 +2145,7 @@
         });
       });
 
-      document.getElementById("btn-open-teacher").addEventListener("click", openTeacherDashboard);
+      document.getElementById("btn-open-teacher").addEventListener("click", () => openTeacherDashboard(""));
 
       // Xác thực Teacher Token
       document.getElementById("btn-verify-teacher-token").addEventListener("click", async () => {
@@ -2234,6 +2235,8 @@
           }
         });
       });
+
+      await firebaseInitPromise;
 
       // Tự động nhận diện ?room=... hoặc ?teacher=...
       const urlParams = new URLSearchParams(window.location.search);
@@ -2438,7 +2441,7 @@
 
       document.getElementById("btn-winner-replay").addEventListener("click", () => {
         if (state.role === "teacher") {
-          openTeacherDashboard();
+          openTeacherDashboard("");
         } else {
           startSoloRun();
         }
@@ -2452,3 +2455,5 @@
   </script>
 </body>
 </html>
+Đang phân tích
+Đang phân tích

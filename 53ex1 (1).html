@@ -953,7 +953,7 @@
         <!-- Ảnh bản đồ 3D map3d.jpg -->
         <img
           id="map-3d-img"
-          src="map3d.jpg"
+          src="https://math-e2.github.io/C6/53mm1b.webp"
           alt="Bản đồ phiêu lưu 3D"
           onerror="this.style.display='none'"
         />
@@ -1133,13 +1133,25 @@
                     <th>Trạm hiện tại</th>
                     <th>Số trạm xong</th>
                     <th>Điểm số</th>
-                    <th>Lần làm bài</th>
+                    <th>Chi tiết Đúng / Sai</th>
                   </tr>
                 </thead>
                 <tbody id="gv-students-tbody">
                   <tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có học sinh nào tham gia phòng.</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <div style="background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+              <div style="font-weight: 700; color: #0f172a;">
+                4. Nhật ký học sinh nhập đáp án trực tiếp (<span id="gv-answers-count">0</span> lượt nộp)
+              </div>
+              <span style="font-size: 12px; color: #64748b;">Tự động báo nổi &amp; cập nhật khi có học sinh bấm Kiểm tra</span>
+            </div>
+            <div id="gv-answers-log" style="max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+              <div style="text-align:center; color:#64748b; font-size: 13px; padding: 12px 0;">Chưa có lượt nộp bài nào.</div>
             </div>
           </div>
         </div>
@@ -1702,7 +1714,7 @@
         sidebar.classList.remove("active");
       }
 
-      // 3. Bảng chi tiết trong Modal Giáo viên
+      // 3. Bảng chi tiết & Nhật ký đúng/sai trong Modal Giáo viên
       if (gameState.teacherActiveRoom) {
         document.getElementById("gv-live-panel").style.display = "flex";
         document.getElementById("gv-active-room-label").textContent = gameState.teacherActiveRoom;
@@ -1711,21 +1723,101 @@
         pill.textContent = statusText;
         pill.style.background = statusText === "RACING" ? "#16a34a" : statusText === "ENDED" ? "#dc2626" : "#d97706";
 
+        const sortedAnswers = [...(gameState.liveAnswers || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+
+        if (!window._gvSeenAnswers) {
+          window._gvSeenAnswers = new Set();
+          window._gvInitialAnswersLoaded = true;
+        }
+
+        sortedAnswers.forEach(ans => {
+          const key = `${ans.student_id}_${ans.station_id}_${ans.answered_at}_${ans.submitted}`;
+          if (!window._gvSeenAnswers.has(key)) {
+            window._gvSeenAnswers.add(key);
+            if (!window._gvInitialAnswersLoaded) {
+              const sName = ans.student_name || "Học sinh";
+              const stLabel = ans.station_code || `Trạm ${ans.station_id}`;
+              if (ans.is_correct) {
+                showToast(`✅ ${sName} nhập ĐÚNG ${stLabel} (${ans.submitted})`);
+              } else {
+                showToast(`❌ ${sName} nhập SAI ${stLabel} (${ans.submitted})`);
+              }
+            }
+          }
+        });
+        window._gvInitialAnswersLoaded = false;
+
+        // Gom thống kê đúng / sai theo từng học sinh
+        const perStudentStats = {};
+        sortedAnswers.forEach(ans => {
+          const sid = ans.student_id;
+          if (!sid) return;
+          if (!perStudentStats[sid]) perStudentStats[sid] = { right: new Set(), wrong: new Set(), lastSub: null };
+          if (!perStudentStats[sid].lastSub) perStudentStats[sid].lastSub = ans;
+          if (ans.is_correct) perStudentStats[sid].right.add(ans.station_id);
+          else perStudentStats[sid].wrong.add(ans.station_id);
+        });
+
         document.getElementById("gv-student-count").textContent = list.length;
         const tbody = document.getElementById("gv-students-tbody");
         if (list.length === 0) {
           tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
         } else {
-          tbody.innerHTML = list.map((st, i) => `
-            <tr>
-              <td><strong>#${i + 1}</strong></td>
-              <td><strong>${st.name || "Học sinh"}</strong></td>
-              <td>Trạm ${st.current_station || 1}</td>
-              <td>${st.completed_count || 0} / 7</td>
-              <td><strong style="color:#15803d;">${st.score || 0} điểm</strong></td>
-              <td>${st.attempts || 0} lượt</td>
-            </tr>
-          `).join("");
+          tbody.innerHTML = list.map((st, i) => {
+            const stat = perStudentStats[st.student_id] || { right: new Set(), wrong: new Set(), lastSub: null };
+            const rightArr = Array.from(stat.right).sort((a, b) => a - b);
+            const wrongArr = Array.from(stat.wrong).sort((a, b) => a - b);
+            const lastInfo = stat.lastSub
+              ? `<div style="font-size:11.5px; color:#475569; margin-top:2px;">Gần nhất: <strong>Trạm ${stat.lastSub.station_id}</strong> nhập <code>${stat.lastSub.submitted}</code> (${stat.lastSub.is_correct ? '<span style="color:#16a34a;font-weight:700;">Đúng</span>' : '<span style="color:#dc2626;font-weight:700;">Sai</span>'})</div>`
+              : "";
+            return `
+              <tr>
+                <td><strong>#${i + 1}</strong></td>
+                <td><strong>${st.name || "Học sinh"}</strong></td>
+                <td>Trạm ${st.current_station || 1}</td>
+                <td>${st.completed_count || 0} / 7</td>
+                <td><strong style="color:#15803d;">${st.score || 0} điểm</strong></td>
+                <td>
+                  <div style="font-size:12px;">
+                    <span style="color:#15803d; font-weight:700;">✓ Đúng: ${rightArr.length ? rightArr.map(n => "T" + n).join(", ") : "—"}</span>
+                    <span style="margin: 0 6px; color:#cbd5e1;">|</span>
+                    <span style="color:#dc2626; font-weight:700;">✗ Sai: ${wrongArr.length ? wrongArr.map(n => "T" + n).join(", ") : "—"}</span>
+                  </div>
+                  ${lastInfo}
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        // Cập nhật khung 4: Nhật ký từng lượt nhập đáp án
+        const ansCountEl = document.getElementById("gv-answers-count");
+        const ansLogEl = document.getElementById("gv-answers-log");
+        if (ansCountEl) ansCountEl.textContent = sortedAnswers.length;
+        if (ansLogEl) {
+          if (sortedAnswers.length === 0) {
+            ansLogEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size: 13px; padding: 12px 0;">Chưa có lượt nộp bài nào.</div>`;
+          } else {
+            ansLogEl.innerHTML = sortedAnswers.slice(0, 50).map(ans => {
+              const tStr = ans.answered_at
+                ? new Date(ans.answered_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                : "";
+              const bg = ans.is_correct ? "#f0fdf4" : "#fef2f2";
+              const bd = ans.is_correct ? "#86efac" : "#fca5a5";
+              const col = ans.is_correct ? "#166534" : "#991b1b";
+              const badge = ans.is_correct ? "✅ ĐÚNG" : "❌ SAI";
+              return `
+                <div style="background:${bg}; border:1.5px solid ${bd}; color:${col}; border-radius:10px; padding:7px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
+                  <div>
+                    <strong>${badge}</strong> • <strong>${ans.student_name || "Học sinh"}</strong>
+                    — <span>Trạm ${ans.station_id} (${ans.station_code || ""})</span>
+                    — Nhập: <strong style="background:#fff; padding:1px 7px; border-radius:6px; border:1px solid ${bd};">${ans.submitted || ""}</strong>
+                  </div>
+                  <span style="font-size:11.5px; color:#64748b; white-space:nowrap;">${tStr}</span>
+                </div>
+              `;
+            }).join("");
+          }
         }
       }
 
@@ -1875,6 +1967,7 @@
           total_stations: STATIONS.length
         });
 
+        window._gvSeenAnswers = null;
         gameState.teacherActiveRoom = code;
         updateTeacherShareLink(code);
         window.FirebaseBridge.watchRoom(code, renderLiveRoomData);
@@ -1903,6 +1996,7 @@
           showToast(`❌ Phòng ${code} chưa tồn tại!`);
           return;
         }
+        window._gvSeenAnswers = null;
         gameState.teacherActiveRoom = code;
         updateTeacherShareLink(code);
         window.FirebaseBridge.watchRoom(code, renderLiveRoomData);
@@ -1953,16 +2047,22 @@
         return;
       }
       const rows = [
-        ["Hang", "Ho ten", "Tram hien tai", "So tram hoan thanh", "Diem so", "So luot tra loi"]
+        ["Hang", "Ho ten", "Tram hien tai", "So tram hoan thanh", "Diem so", "So luot tra loi", "Cac tram lam dung", "Cac tram tung lam sai"]
       ];
+      const allAns = gameState.liveAnswers || [];
       students.forEach((st, idx) => {
+        const stAns = allAns.filter(a => a.student_id === st.student_id);
+        const rSet = Array.from(new Set(stAns.filter(a => a.is_correct).map(a => "Tram " + a.station_id))).join("; ");
+        const wSet = Array.from(new Set(stAns.filter(a => !a.is_correct).map(a => "Tram " + a.station_id))).join("; ");
         rows.push([
           idx + 1,
           `"${(st.name || "").replace(/"/g, '""')}"`,
           st.current_station || 1,
           st.completed_count || 0,
           st.score || 0,
-          st.attempts || 0
+          st.attempts || 0,
+          `"${rSet}"`,
+          `"${wSet}"`
         ]);
       });
       const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
@@ -2346,3 +2446,4 @@
 </body>
 </html>
 Đã xử lý và phân tích bằng mã
+Đang phân tích

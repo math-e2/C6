@@ -493,7 +493,7 @@
         </div>
       </div>
 
-      <div id="host-leaderboard-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 max-h-[280px]">
+      <div id="host-leaderboard-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 max-h-[380px]">
         <div class="text-center py-8 text-slate-500 text-sm">Đang chờ các nhà thám hiểm lên tàu...</div>
       </div>
 
@@ -1727,23 +1727,52 @@
     }
 
     // ==================== 6. ĐỒNG BỘ DỮ LIỆU REALTIME DATABASE ====================
-    async function syncPlayerStateToCloud() {
+    let pendingStudentPayload = null;
+    let studentRetryInterval = null;
+
+    function startRetrySyncLoop() {
+      if (studentRetryInterval) return;
+      studentRetryInterval = setInterval(async () => {
+        if (!pendingStudentPayload || state.isSoloDemo || !state.roomCode) {
+          clearInterval(studentRetryInterval);
+          studentRetryInterval = null;
+          return;
+        }
+        if (navigator.onLine) {
+          try {
+            await FirebaseBridge.saveStudentProgress(state.roomCode, pendingStudentPayload);
+            pendingStudentPayload = null;
+            clearInterval(studentRetryInterval);
+            studentRetryInterval = null;
+            showToast("✅ Đã đồng bộ lại tiến trình lên bảng xếp hạng lớp!", "success");
+          } catch (err) {}
+        }
+      }, 3000);
+    }
+
+    async function syncPlayerStateToCloud(throwOnError = false) {
       if (state.isSoloDemo || !state.roomCode || !state.studentId) return;
+      const islandIdx = Math.min(state.stageIndex, ISLANDS.length - 1);
+      const payload = {
+        student_id: state.studentId,
+        uid: state.studentId,
+        name: state.playerName,
+        lives: state.lives,
+        score: state.score,
+        questionIndex: state.questionIndex,
+        stageIndex: islandIdx,
+        island: ISLANDS[islandIdx].name,
+        status: state.status
+      };
       try {
-        const islandIdx = Math.min(state.stageIndex, ISLANDS.length - 1);
-        await FirebaseBridge.saveStudentProgress(state.roomCode, {
-          student_id: state.studentId,
-          uid: state.studentId,
-          name: state.playerName,
-          lives: state.lives,
-          score: state.score,
-          questionIndex: state.questionIndex,
-          stageIndex: islandIdx,
-          island: ISLANDS[islandIdx].name,
-          status: state.status
-        });
+        await FirebaseBridge.saveStudentProgress(state.roomCode, payload);
+        pendingStudentPayload = null;
       } catch (e) {
         console.error("Lỗi đồng bộ tiến trình học sinh:", e);
+        pendingStudentPayload = payload;
+        startRetrySyncLoop();
+        if (throwOnError) throw e;
+        showToast("⚠️ Mạng chập chờn! Đang tự động gửi lại kết quả sau 3 giây...", "error");
       }
     }
 
@@ -1963,8 +1992,8 @@
 
       mapPinsEl.innerHTML = players.map((p, i) => {
         const coord = HOST_MAP_COORDS[Math.min(p.stageIndex || 0, HOST_MAP_COORDS.length - 1)];
-        const offsetX = ((i % 3) - 1) * 14;
-        const offsetY = (Math.floor(i / 3) % 2) * 14;
+        const offsetX = ((i % 4) - 1.5) * 14;
+        const offsetY = (Math.floor(i / 4) - 0.5) * 13;
         const isDead = p.status === 'dead';
         return `
           <div style="left: calc(${coord.left} + ${offsetX}px); top: calc(${coord.top} + ${offsetY}px); transition: all 1.1s cubic-bezier(0.22, 1, 0.36, 1);" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
@@ -2043,7 +2072,12 @@
       sfx.playSailBell();
 
       if (!isSolo) {
-        await syncPlayerStateToCloud();
+        try {
+          await syncPlayerStateToCloud(true);
+        } catch (err) {
+          showToast("❌ Không ghi được tên vào phòng! Kiểm tra kết nối mạng hoặc quyền Firebase.", "error");
+          return;
+        }
         listenForRoomAndRevive();
       } else {
         state.demoMates = [
@@ -2118,8 +2152,8 @@
         const isMe = sid === myUid;
         const isDead = p.status === 'dead';
         const coord = FLEET_RADAR_COORDS[Math.min(p.stageIndex || 0, FLEET_RADAR_COORDS.length - 1)];
-        const offsetX = isMe ? 0 : ((idx % 3) - 1) * 8;
-        const offsetY = isMe ? -4 : (Math.floor(idx / 3) % 2) * 8;
+        const offsetX = isMe ? 0 : ((idx % 4) - 1.5) * 8;
+        const offsetY = isMe ? -4 : (Math.floor(idx / 4) - 0.5) * 8;
 
         const badgeClass = isDead
           ? 'bg-rose-700/95 text-white border-rose-300'

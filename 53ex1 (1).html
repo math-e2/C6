@@ -382,9 +382,9 @@
 
     /* Bảng xếp hạng lớp học trực tiếp bên cạnh bản đồ */
     .live-sidebar {
-      width: 310px;
+      width: 340px;
       flex-shrink: 0;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       border: 2px solid rgba(255, 255, 255, 0.16);
       border-radius: 20px;
@@ -393,7 +393,7 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      max-height: calc(100vh - 96px);
+      max-height: calc(100vh - 88px);
     }
 
     .live-sidebar.active {
@@ -977,16 +977,29 @@
       </div>
     </div>
 
-    <!-- Bảng xếp hạng trực tiếp khi vào phòng học -->
+    <!-- Bảng xếp hạng & Theo dõi Đúng/Sai trực tiếp bên cạnh bản đồ -->
     <aside class="live-sidebar" id="live-sidebar">
       <div class="sidebar-header">
         <div class="sidebar-title">📊 Bảng Xếp Hạng Lớp Học</div>
         <span style="font-size: 12px; color: #94a3b8;" id="sidebar-room-code"></span>
       </div>
-      <div style="font-size: 12.5px; color: #cbd5e1;" id="sidebar-class-info"></div>
-      <div class="leaderboard-list" id="leaderboard-list">
+      <div style="font-size: 12px; color: #cbd5e1;" id="sidebar-class-info"></div>
+      <div class="leaderboard-list" id="leaderboard-list" style="max-height: 46%; min-height: 120px;">
         <div style="color: #94a3b8; font-size: 13px; text-align: center; padding: 20px 0;">
           Chưa có học sinh nào trong phòng.
+        </div>
+      </div>
+
+      <!-- Khung nhật ký Đúng / Sai trực tiếp dành cho Giáo viên ngay trên màn hình chính -->
+      <div id="sidebar-teacher-feed" style="display: none; flex-direction: column; gap: 6px; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 10px; flex: 1; min-height: 150px; overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 13px; font-weight: 700; color: #93c5fd;">📡 Nhật Ký Đúng / Sai Trực Tiếp</span>
+          <span id="sidebar-feed-count" style="font-size: 11px; color: #94a3b8;">0 lượt</span>
+        </div>
+        <div id="sidebar-feed-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px;">
+          <div style="color: #94a3b8; font-size: 12px; text-align: center; padding: 14px 0;">
+            Chưa có lượt nhập đáp án nào.
+          </div>
         </div>
       </div>
     </aside>
@@ -1685,8 +1698,21 @@
         banner.classList.remove("show");
       }
 
-      // 2. Bảng xếp hạng bên phải màn hình
+      // 2. Bảng xếp hạng & Nhật ký Đúng/Sai bên phải màn hình chính
       const sidebar = document.getElementById("live-sidebar");
+      const sortedAnswers = [...(gameState.liveAnswers || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+
+      // Gom thống kê đúng / sai theo từng học sinh
+      const perStudentStats = {};
+      sortedAnswers.forEach(ans => {
+        const sid = ans.student_id;
+        if (!sid) return;
+        if (!perStudentStats[sid]) perStudentStats[sid] = { right: new Set(), wrong: new Set(), lastSub: null };
+        if (!perStudentStats[sid].lastSub) perStudentStats[sid].lastSub = ans;
+        if (ans.is_correct) perStudentStats[sid].right.add(ans.station_id);
+        else perStudentStats[sid].wrong.add(ans.station_id);
+      });
+
       if (gameState.roomCode || gameState.teacherActiveRoom) {
         sidebar.classList.add("active");
         const activeCode = gameState.roomCode || gameState.teacherActiveRoom;
@@ -1695,20 +1721,68 @@
           ? `${gameState.roomMeta.class_name || ""} • ${gameState.roomMeta.topic || ""}`
           : "";
 
+        const isTeacherView = Boolean(gameState.teacherActiveRoom);
         const lbEl = document.getElementById("leaderboard-list");
         if (list.length === 0) {
           lbEl.innerHTML = `<div style="color:#94a3b8; font-size:13px; text-align:center; padding:18px 0;">Chưa có học sinh nào tham gia phòng.</div>`;
         } else {
-          lbEl.innerHTML = list.map((st, i) => `
-            <div class="lb-item ${st.student_id === gameState.studentId ? "me" : ""}">
-              <div class="lb-rank">${i + 1}</div>
-              <div class="lb-info">
-                <div class="lb-name">${st.name || "Học sinh"}</div>
-                <div class="lb-sub">Xong ${st.completed_count || 0}/7 trạm</div>
+          lbEl.innerHTML = list.map((st, i) => {
+            const stat = perStudentStats[st.student_id] || { right: new Set(), wrong: new Set(), lastSub: null };
+            const rArr = Array.from(stat.right).sort((a, b) => a - b);
+            const wArr = Array.from(stat.wrong).sort((a, b) => a - b);
+            const teacherMiniTags = isTeacherView
+              ? `<div style="font-size:10.5px; margin-top:3px; line-height:1.35;">
+                   <span style="color:#86efac; font-weight:700;">✓ Đúng: ${rArr.length ? rArr.map(n => "T" + n).join(",") : "—"}</span>
+                   <span style="color:#64748b;"> | </span>
+                   <span style="color:#fca5a5; font-weight:700;">✗ Sai: ${wArr.length ? wArr.map(n => "T" + n).join(",") : "—"}</span>
+                 </div>`
+              : "";
+            return `
+              <div class="lb-item ${st.student_id === gameState.studentId ? "me" : ""}">
+                <div class="lb-rank">${i + 1}</div>
+                <div class="lb-info">
+                  <div class="lb-name">${st.name || "Học sinh"}</div>
+                  <div class="lb-sub">Xong ${st.completed_count || 0}/7 trạm</div>
+                  ${teacherMiniTags}
+                </div>
+                <div class="lb-score">${st.score || 0} đ</div>
               </div>
-              <div class="lb-score">${st.score || 0} đ</div>
-            </div>
-          `).join("");
+            `;
+          }).join("");
+        }
+
+        // Hiển thị Nhật ký Đúng / Sai trực tiếp trên màn hình chính cho Giáo viên
+        const feedBox = document.getElementById("sidebar-teacher-feed");
+        const feedList = document.getElementById("sidebar-feed-list");
+        const feedCount = document.getElementById("sidebar-feed-count");
+        if (isTeacherView && feedBox && feedList) {
+          feedBox.style.display = "flex";
+          if (feedCount) feedCount.textContent = `${sortedAnswers.length} lượt`;
+          if (sortedAnswers.length === 0) {
+            feedList.innerHTML = `<div style="color:#94a3b8; font-size:12px; text-align:center; padding:14px 0;">Chưa có lượt nhập đáp án nào.</div>`;
+          } else {
+            feedList.innerHTML = sortedAnswers.slice(0, 40).map(ans => {
+              const tStr = ans.answered_at
+                ? new Date(ans.answered_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                : "";
+              const bg = ans.is_correct ? "rgba(22, 163, 74, 0.22)" : "rgba(220, 38, 38, 0.22)";
+              const bd = ans.is_correct ? "rgba(74, 222, 128, 0.55)" : "rgba(248, 113, 113, 0.55)";
+              const badgeColor = ans.is_correct ? "#86efac" : "#fca5a5";
+              return `
+                <div style="background:${bg}; border:1px solid ${bd}; border-radius:10px; padding:6px 9px; font-size:12px; line-height:1.35;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                    <span style="font-weight:700; color:${badgeColor};">${ans.is_correct ? "✅ ĐÚNG" : "❌ SAI"} • ${ans.student_name || "HS"}</span>
+                    <span style="font-size:10px; color:#cbd5e1;">${tStr}</span>
+                  </div>
+                  <div style="color:#f1f5f9; font-size:11.5px; margin-top:2px;">
+                    Trạm ${ans.station_id} (${ans.station_code || ""}) • Nhập: <strong style="color:#fde047;">${ans.submitted || ""}</strong>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+        } else if (feedBox) {
+          feedBox.style.display = "none";
         }
       } else {
         sidebar.classList.remove("active");
@@ -1722,8 +1796,6 @@
         const pill = document.getElementById("gv-room-status-pill");
         pill.textContent = statusText;
         pill.style.background = statusText === "RACING" ? "#16a34a" : statusText === "ENDED" ? "#dc2626" : "#d97706";
-
-        const sortedAnswers = [...(gameState.liveAnswers || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
 
         if (!window._gvSeenAnswers) {
           window._gvSeenAnswers = new Set();
@@ -1746,17 +1818,6 @@
           }
         });
         window._gvInitialAnswersLoaded = false;
-
-        // Gom thống kê đúng / sai theo từng học sinh
-        const perStudentStats = {};
-        sortedAnswers.forEach(ans => {
-          const sid = ans.student_id;
-          if (!sid) return;
-          if (!perStudentStats[sid]) perStudentStats[sid] = { right: new Set(), wrong: new Set(), lastSub: null };
-          if (!perStudentStats[sid].lastSub) perStudentStats[sid].lastSub = ans;
-          if (ans.is_correct) perStudentStats[sid].right.add(ans.station_id);
-          else perStudentStats[sid].wrong.add(ans.station_id);
-        });
 
         document.getElementById("gv-student-count").textContent = list.length;
         const tbody = document.getElementById("gv-students-tbody");

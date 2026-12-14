@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chém Hoa Quả Phân Số - Khởi Động & Lý Thuyết Toán 6 (Firebase Live)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Nunito', Verdana, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #2b1608;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Nền gỗ võ đường dojo */
+    .dojo-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 214, 153, 0.14) 0%, rgba(18, 8, 2, 0.76) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #4a2511 0px,
+          #5c2f16 118px,
+          #331709 120px,
+          #331709 124px
+        );
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #fruit-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Thanh trạng thái Firebase trên cùng */
+    .fb-top-bar {
+      position: fixed;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(24, 11, 3, 0.92);
+      border: 2.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 7px 14px;
+      color: #fef3c7;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #120702;
+    }
+
+    .fb-ind {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .fb-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #facc15;
+    }
+    .fb-dot.ok { background: #10b981; }
+    .fb-dot.err { background: #ef4444; }
+
+    .top-action-btn {
+      background: #facc15;
+      color: #290e02;
+      border: 2px solid #290e02;
+      border-radius: 11px;
+      padding: 4px 12px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .top-action-btn:hover { background: #fde047; }
+    .top-action-btn:active { transform: translateY(1px); }
+
+    .top-action-btn.theory-btn {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    /* HUD trong lúc đang chém hoa quả */
+    .game-hud {
+      position: fixed;
+      top: 62px;
+      left: 14px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(28, 12, 4, 0.88);
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 6px 16px;
+      color: #fef3c7;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 4px 0 #140802;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-num {
+      color: #facc15;
+      font-size: 1.35rem;
+    }
+
+    /* Overlay màn hình chính / cổng vào / lý thuyết / câu hỏi */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(18, 8, 2, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 16px 16px;
+      overflow-y: auto;
+    }
+
+    .dojo-card {
+      background: #fffbeb;
+      border: 4px solid #3d1e08;
+      border-radius: 26px;
+      padding: 24px 28px;
+      max-width: 580px;
+      width: 100%;
+      box-shadow: 0 8px 0 #1c0b02;
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      margin: auto;
+    }
+
+    .dojo-badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #ffffff;
+      border: 2.5px solid #290e02;
+      padding: 4px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .dojo-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #3d1e08;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .dojo-sub {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #57534e;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .form-label {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #3d1e08;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 15px;
+      border: 3px solid #3d1e08;
+      border-radius: 15px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1e293b;
+      background: #ffffff;
+      outline: none;
+      user-select: text;
+    }
+
+    .form-input.room-code {
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 3px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #1648b8;
+    }
+
+    .lobby-alert {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: #fdecec;
+      border: 2px solid #e03e3e;
+      color: #b71c1c;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .dojo-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: 3.5px solid #290e02;
+      border-radius: 18px;
+      font-size: 1.18rem;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #290e02;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .dojo-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #290e02;
+    }
+    .dojo-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-green { background: #16a34a; color: #ffffff; }
+    .btn-gold { background: #facc15; color: #290e02; }
+    .btn-blue { background: #0284c7; color: #ffffff; }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* ================= KHUNG LÝ THUYẾT PHÂN SỐ (KHÔNG PHÂN SỐ ÂM) ================= */
+    .theory-card {
+      background: #fffbeb;
+      border: 4px solid #3d1e08;
+      border-radius: 26px;
+      padding: 24px 28px;
+      max-width: 880px;
+      width: 100%;
+      box-shadow: 0 8px 0 #1c0b02;
+      animation: popIn 0.22s ease;
+      margin: auto;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 720px) {
+      .theory-grid, .btn-row-2 { grid-template-columns: 1fr; }
+    }
+
+    .theory-item {
+      background: #ffffff;
+      border: 3px solid #3d1e08;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .theory-item-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .theory-item-num {
+      background: #facc15;
+      border: 2px solid #3d1e08;
+      color: #3d1e08;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .theory-body {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.5;
+    }
+
+    .theory-example {
+      background: #eff6ff;
+      border: 2px dashed #60a5fa;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      color: #1d4ed8;
+      margin: 0 4px;
+      font-weight: 900;
+    }
+    .frac .num {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 5px 2px;
+      min-width: 22px;
+      text-align: center;
+    }
+    .frac .den {
+      padding: 2px 5px 0;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* ================= HỘP CÂU HỎI KHI CHÉM TRÚNG QUẢ ================= */
+    .quiz-modal-box {
+      background: #fffbeb;
+      border: 4px solid #3d1e08;
+      border-radius: 26px;
+      padding: 24px 28px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 8px 0 #1c0b02;
+      animation: popIn 0.2s ease;
+      margin: auto;
+    }
+
+    .quiz-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q-tag {
+      background: #facc15;
+      border: 2.5px solid #3d1e08;
+      color: #3d1e08;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 4px 14px;
+      border-radius: 12px;
+    }
+
+    .quiz-question-text {
+      background: #f3f4f6;
+      border: 2.5px solid #d1d5db;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #111827;
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      background: #ffffff;
+      border: 3px solid #3d1e08;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #1e293b;
+      box-shadow: 0 4px 0 #3d1e08;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: #fef3c7;
+      transform: translateY(-2px);
+    }
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 1.02rem;
+      font-weight: 900;
+      min-height: 24px;
+    }
+
+    /* ================= DASHBOARD GIÁO VIÊN ================= */
+    .teacher-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: #fffdf2;
+      overflow-y: auto;
+      padding: 66px 16px 24px;
+    }
+
+    .teacher-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .gv-card {
+      background: #ffffff;
+      border: 3.5px solid #3d1e08;
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 0 #3d1e08;
+    }
+
+    .gv-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .gv-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .gv-grid { grid-template-columns: 1fr; }
+    }
+
+    .gv-small-input {
+      padding: 8px 12px;
+      border: 2.5px solid #3d1e08;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      background: #fffdf7;
+      outline: none;
+      user-select: text;
+    }
+
+    .gv-btn {
+      padding: 8px 14px;
+      border: 2.5px solid #3d1e08;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .gv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .gv-btn-gold { background: #ffd54f; color: #3d1e08; }
+    .gv-btn-green { background: #12a368; color: #fff; }
+    .gv-btn-red { background: #e03e3e; color: #fff; }
+    .gv-btn-blue { background: #2563eb; color: #fff; }
+    .gv-btn-gray { background: #ebe8e6; color: #1e1e1e; }
+
+    .gv-room-box {
+      margin-top: 12px;
+      background: #fff9e2;
+      border: 3px solid #f5cd47;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gv-room-code-big {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #1648b8;
+    }
+
+    .gv-status-pill {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .gv-open { background: #d1fae5; color: #065f46; border: 1.5px solid #10b981; }
+    .gv-closed { background: #fee2e2; color: #991b1b; border: 1.5px solid #ef4444; }
+
+    .gv-share-url {
+      background: #ffffff;
+      border: 2px dashed #d1d5db;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4b5563;
+      word-break: break-all;
+      user-select: text;
+    }
+
+    .recent-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .recent-chip {
+      background: #f3f4f6;
+      border: 2px solid #9ca3af;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    table.gv-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    table.gv-table th {
+      background: #f3f5f8;
+      color: #3d1e08;
+      font-weight: 900;
+      padding: 10px 12px;
+      border-bottom: 3px solid #3d1e08;
+      position: sticky;
+      top: 0;
+    }
+    table.gv-table td {
+      padding: 10px 12px;
+      border-bottom: 1.5px solid #e5e7eb;
+      font-weight: 700;
+    }
+    table.gv-table tr.row-wrong td { background: #fff8f8; }
+
+    .tag-ok {
+      background: #e6f8f0;
+      color: #0b6e46;
+      border: 1.5px solid #12a368;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .tag-err {
+      background: #fdecec;
+      color: #b71c1c;
+      border: 1.5px solid #e03e3e;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      gap: 6px;
+      background: #f3f5f8;
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid #d1d5db;
+    }
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #4b5563;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: #3d1e08;
+      color: #ffffff;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dojo-bg"></div>
+  <canvas id="fruit-canvas"></canvas>
+
+  <!-- THANH TRẠNG THÁI FIREBASE & CHUYỂN CHẾ ĐỘ -->
+  <div class="fb-top-bar">
+    <div class="fb-ind">
+      <span class="fb-dot" id="fbDot"></span>
+      <span id="fbStatusText">Đang kết nối Firebase (gamec6-1ca83)...</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span id="topIpBadge" style="color:#fde68a; font-size:0.78rem;">🌐 IP phiên mới...</span>
+      <button type="button" class="top-action-btn theory-btn" onclick="openTheoryModal()">📖 Ôn Lý Thuyết</button>
+      <button type="button" class="top-action-btn" id="btnSound" onclick="toggleSound()">🔊</button>
+      <button type="button" class="top-action-btn" onclick="openTeacherDashboard()">👩‍🏫 Chế độ Giáo viên</button>
+    </div>
+  </div>
+
+  <!-- HUD TRONG KHI CHÉM HOA QUẢ -->
+  <div class="game-hud hidden" id="game-hud">
+    <div class="hud-pill">
+      <span id="hud-room-label">PHÒNG: CHƠI THỬ</span>
+      <span style="opacity:0.4;">|</span>
+      <span>🍉 ĐÃ MỞ:</span>
+      <span class="hud-num" id="hud-solved">0</span><span>/ 6</span>
+      <span style="opacity:0.4;">|</span>
+      <span>⭐ ĐIỂM:</span>
+      <span class="hud-num" id="hud-score">0</span><span>/ 10</span>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px; pointer-events:auto;">
+      <div class="hud-pill" id="hud-lives">❤️❤️❤️</div>
+      <button type="button" class="top-action-btn" onclick="exitGameToLobby()">← Về cổng chính</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 1: CỔNG VÀO TRÒ CHƠI CHÉM HOA QUẢ                            -->
+  <!-- ===================================================================== -->
+  <div class="overlay-screen" id="screen-lobby">
+    <div class="dojo-card">
+      <div style="text-align:center;">
+        <span class="dojo-badge">KHỞI ĐỘNG ĐẦU GIỜ • TOÁN 6</span>
+        <h1 class="dojo-title">🍉 CHÉM HOA QUẢ PHÂN SỐ</h1>
+        <p class="dojo-sub">
+          Nhắc lại kiến thức cơ bản về phân số (Tử số, mẫu số, phân số bằng nhau, rút gọn & so sánh)
+        </p>
+      </div>
+
+      <div id="lobbyAlert" class="lobby-alert hidden"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="inpRoomCode">1. Mã phòng học (do Giáo viên cung cấp)</label>
+        <input type="text" id="inpRoomCode" class="form-input room-code" maxlength="8" placeholder="VD: HQ4821" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inpStudentName">2. Họ và tên học sinh</label>
+        <input type="text" id="inpStudentName" class="form-input" maxlength="32" placeholder="Nhập họ và tên của em..." onkeydown="if(event.key==='Enter') handleStudentJoin()" />
+      </div>
+
+      <button type="button" class="dojo-btn btn-green" style="margin-top:16px;" id="btnJoinRoom" onclick="handleStudentJoin()">
+        ⚔️ VÀO PHÒNG CHÉM HOA QUẢ
+      </button>
+
+      <div class="btn-row-2">
+        <button type="button" class="dojo-btn btn-blue" style="font-size:1.02rem;" onclick="openTheoryModal()">
+          📖 Xem Lý Thuyết Phân Số
+        </button>
+        <button type="button" class="dojo-btn btn-gold" style="font-size:1.02rem;" onclick="startDemoGame()">
+          🎮 Vào chơi thử
+        </button>
+      </div>
+
+      <div style="margin-top:14px; padding-top:10px; border-top:2px dashed #e7e5e4; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.8rem; font-weight:800; color:#78716c;">
+        <span>❤️ 3 mạng sống • Tối đa 10 HS/phòng</span>
+        <span id="lobbyIpText">🌐 IP phiên độc lập</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 2: BẢNG TÓM TẮT LÝ THUYẾT PHÂN SỐ (KHÔNG PHÂN SỐ ÂM)        -->
+  <!-- ===================================================================== -->
+  <div class="overlay-screen hidden" id="screen-theory">
+    <div class="theory-card">
+      <div style="text-align:center;">
+        <span class="dojo-badge" style="background:#0284c7;">KIẾN THỨC TRỌNG TÂM • PHÂN SỐ (TOÁN TIỂU HỌC & ĐẦU LỚP 6)</span>
+        <h2 class="dojo-title" style="font-size:1.7rem;">📖 NHẮC LẠI LÝ THUYẾT VỀ PHÂN SỐ</h2>
+      </div>
+
+      <div class="theory-grid">
+        <!-- Mục 1 -->
+        <div class="theory-item">
+          <div class="theory-item-head">
+            <span class="theory-item-num">1</span>
+            <span>Khái niệm phân số & Phép chia</span>
+          </div>
+          <div class="theory-body">
+            • Phân số có dạng <span class="frac"><span class="num">a</span><span class="den">b</span></span> (với <b>a, b</b> là số tự nhiên, <b>b ≠ 0</b>).<br>
+            • <b>a</b> là <b>tử số</b> (số phần lấy), <b>b</b> là <b>mẫu số</b> (tổng số phần bằng nhau).<br>
+            • Thương của phép chia <b>a : b</b> viết là <span class="frac"><span class="num">a</span><span class="den">b</span></span>.
+          </div>
+          <div class="theory-example">
+            Ví dụ: Phép chia 9 : 14 = <span class="frac"><span class="num">9</span><span class="den">14</span></span> (tử số là 9, mẫu số là 14).
+          </div>
+        </div>
+
+        <!-- Mục 2 -->
+        <div class="theory-item">
+          <div class="theory-item-head">
+            <span class="theory-item-num">2</span>
+            <span>Tính chất cơ bản & Phân số bằng nhau</span>
+          </div>
+          <div class="theory-body">
+            • Nếu nhân cả tử và mẫu của một phân số với cùng một số tự nhiên <b>khác 0</b> thì được phân số bằng phân số đã cho.<br>
+            • Nếu chia cả tử và mẫu cho cùng một ước chung của chúng thì được phân số bằng phân số đã cho.
+          </div>
+          <div class="theory-example">
+            Ví dụ: <span class="frac"><span class="num">2</span><span class="den">5</span></span> = <span class="frac"><span class="num">2 × 2</span><span class="den">5 × 2</span></span> = <span class="frac"><span class="num">4</span><span class="den">10</span></span>
+          </div>
+        </div>
+
+        <!-- Mục 3 -->
+        <div class="theory-item">
+          <div class="theory-item-head">
+            <span class="theory-item-num">3</span>
+            <span>Rút gọn phân số tối giản</span>
+          </div>
+          <div class="theory-body">
+            • Chia cả tử và mẫu cho <b>ƯCLN</b> của chúng để nhận được <b>phân số tối giản</b> (phân số mà tử và mẫu chỉ có ước chung là 1).
+          </div>
+          <div class="theory-example">
+            Ví dụ: ƯCLN(12, 18) = 6 ⇒ <span class="frac"><span class="num">12</span><span class="den">18</span></span> = <span class="frac"><span class="num">12 : 6</span><span class="den">18 : 6</span></span> = <span class="frac"><span class="num">2</span><span class="den">3</span></span>
+          </div>
+        </div>
+
+        <!-- Mục 4 -->
+        <div class="theory-item">
+          <div class="theory-item-head">
+            <span class="theory-item-num">4</span>
+            <span>Quy đồng mẫu số & So sánh</span>
+          </div>
+          <div class="theory-body">
+            • <b>Cùng mẫu:</b> Phân số nào có tử lớn hơn thì lớn hơn.<br>
+            • <b>Khác mẫu:</b> Quy đồng về cùng mẫu số dương chung (BCNN của các mẫu) rồi so sánh các tử số.
+          </div>
+          <div class="theory-example">
+            Ví dụ: So sánh <span class="frac"><span class="num">3</span><span class="den">4</span></span> và <span class="frac"><span class="num">5</span><span class="den">6</span></span> ⇒ <span class="frac"><span class="num">9</span><span class="den">12</span></span> &lt; <span class="frac"><span class="num">10</span><span class="den">12</span></span> nên <span class="frac"><span class="num">3</span><span class="den">4</span></span> &lt; <span class="frac"><span class="num">5</span><span class="den">6</span></span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="dojo-btn btn-green" onclick="closeTheoryModal()">
+        ✔ ĐÃ HIỂU LÝ THUYẾT • QUAY LẠI CHƠI
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 3: HỘP CÂU HỎI KHI CHÉM TRÚNG TRÁI CÂY                       -->
+  <!-- ===================================================================== -->
+  <div class="overlay-screen hidden" id="screen-quiz">
+    <div class="quiz-modal-box">
+      <div class="quiz-top-row">
+        <span class="quiz-q-tag" id="quiz-tag">CÂU HỎI 1 / 6</span>
+        <span style="font-weight:900; color:#b45309;" id="quiz-fruit-label">🍉 Dưa hấu</span>
+      </div>
+
+      <div class="quiz-question-text" id="quiz-question-html"></div>
+
+      <div class="options-grid" id="quiz-options-grid"></div>
+
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 4: TỔNG KẾT / HẾT MẠNG                                       -->
+  <!-- ===================================================================== -->
+  <div class="overlay-screen hidden" id="screen-end">
+    <div class="dojo-card" style="text-align:center;">
+      <span class="dojo-badge" id="end-badge">HOÀN THÀNH KHỞI ĐỘNG</span>
+      <h2 class="dojo-title" id="end-title">🎉 XUẤT SẮC!</h2>
+      <p class="dojo-sub" id="end-desc">
+        Các em đã nắm vững kiến thức cơ bản về phân số và sẵn sàng vào bài học mới!
+      </p>
+
+      <div style="background:#fef3c7; border:3px solid #3d1e08; border-radius:20px; padding:16px; margin:16px 0;">
+        <div style="font-size:0.9rem; font-weight:900; color:#78350f;">ĐIỂM SỐ ĐẠT ĐƯỢC</div>
+        <div style="font-size:2.4rem; font-weight:900; color:#dc2626;" id="end-score-display">10 / 10 điểm</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" id="btn-end-revive" class="dojo-btn btn-blue hidden" onclick="demoSelfRevive()">
+          💖 Tự hồi sinh +3❤️ (Chơi thử)
+        </button>
+        <div id="end-wait-gv" class="hidden" style="padding:12px; border-radius:14px; background:#fef3c7; border:2px solid #f59e0b; font-size:0.92rem; font-weight:800; color:#92400e;">
+          ⏳ Em đã hết 3 mạng! Hãy báo Giáo viên bấm nút <b>💖 Hồi sinh</b> trên Dashboard để chơi tiếp nhé.
+        </div>
+        <button type="button" id="btn-end-replay" class="dojo-btn btn-green" onclick="replayCurrentMode()">
+          🔄 CHƠI LẠI TỪ ĐẦU
+        </button>
+        <button type="button" class="dojo-btn btn-gold" onclick="exitGameToLobby()">
+          ← VỀ CỔNG CHÍNH
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 5: DASHBOARD GIÁO VIÊN (FIREBASE LIVE)                       -->
+  <!-- ===================================================================== -->
+  <div class="teacher-screen hidden" id="screen-teacher">
+    <div class="teacher-wrap">
+      <div class="gv-card gv-top-row">
+        <div>
+          <h2 style="font-size:1.35rem; font-weight:900; color:#3d1e08;">👩‍🏫 DASHBOARD GIÁO VIÊN • CHÉM HOA QUẢ PHÂN SỐ</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <input type="password" id="inpTeacherToken" class="gv-small-input" style="width:135px;" value="GV6A1" placeholder="Token (GV6A1)" />
+          <button type="button" class="gv-btn gv-btn-gold" onclick="verifyTeacherTokenUI()">🔑 Xác thực</button>
+          <button type="button" class="gv-btn gv-btn-gray" onclick="closeTeacherDashboard()">← Về cổng HS</button>
+        </div>
+      </div>
+
+      <div class="gv-grid">
+        <!-- Cột trái: Tạo phòng mới & Vào lại phòng cũ -->
+        <div class="gv-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div>
+            <div style="font-size:1rem; font-weight:900; color:#3d1e08; text-transform:uppercase; margin-bottom:10px;">1. Tạo & Quản lý phòng</div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:0.85rem; font-weight:800; color:#4b5563; margin-bottom:4px;">Tên lớp học</label>
+              <input type="text" id="inpClassName" class="gv-small-input" style="width:100%;" value="Lớp 6A1" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="gv-btn gv-btn-green" style="flex:1;" onclick="teacherCreateNewRoom()">➕ Tạo phòng mới</button>
+              <button type="button" class="gv-btn gv-btn-red" id="btnCloseRoom" disabled onclick="teacherCloseRoom()">🔒 Đóng phòng</button>
+            </div>
+
+            <!-- Ô nhập vào lại phòng cũ cho GV -->
+            <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #e5e7eb;">
+              <div style="font-size:0.95rem; font-weight:900; color:#1d4ed8; text-transform:uppercase; margin-bottom:8px;">🔄 Ô nhập vào lại phòng cũ</div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="inpRejoinRoomCode" class="gv-small-input" maxlength="8" style="flex:1; text-transform:uppercase; font-weight:900; color:#1d4ed8;" placeholder="Nhập mã cũ (VD: HQ4821)" onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()" />
+                <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">🔄 Vào lại</button>
+              </div>
+              <div id="recentRoomsWrap" class="hidden" style="margin-top:8px;">
+                <div style="font-size:0.78rem; font-weight:800; color:#6b7280;">Phòng gần đây trên máy này:</div>
+                <div class="recent-chips" id="recentRoomsList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mã phòng & Link chia sẻ -->
+          <div class="gv-room-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-size:0.78rem; font-weight:900; color:#6b7280;">MÃ PHÒNG HIỆN TẠI:</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="gv-status-pill gv-closed" id="gvRoomStatusPill">CHƯA TẠO</span>
+                <button type="button" id="btnReopenRoom" class="gv-btn gv-btn-green hidden" style="padding:2px 8px; font-size:0.75rem;" onclick="teacherReopenRoom()">🔓 Mở lại</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="gv-room-code-big" id="gvRoomCodeDisplay">------</span>
+              <button type="button" class="gv-btn gv-btn-blue" style="font-size:0.8rem;" onclick="copyRoomLink()">📋 Sao chép Link HS</button>
+            </div>
+            <div class="gv-share-url" id="gvShareUrlText">Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn gửi học sinh...</div>
+            <div id="gvToast" style="font-size:0.85rem; font-weight:800; color:#0b6e46; min-height:20px;"></div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Bảng tối đa 10 Học sinh & Nút Hồi sinh -->
+        <div class="gv-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div style="font-size:1rem; font-weight:900; color:#3d1e08; text-transform:uppercase;">
+              2. Danh sách Học sinh (<span id="gvStudentCount" style="color:#1648b8;">0</span>/10)
+            </div>
+            <span style="font-size:0.82rem; font-weight:800; color:#6b7280;">6 câu hỏi = 10 điểm • Hết 3 mạng bấm Hồi sinh</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="gv-table">
+              <thead>
+                <tr>
+                  <th>Học sinh (IP phiên)</th>
+                  <th style="text-align:center;">Mạng sống</th>
+                  <th style="text-align:center;">Tiến độ</th>
+                  <th style="text-align:center;">Điểm số</th>
+                  <th style="text-align:center;">Trạng thái</th>
+                  <th style="text-align:right;">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="gvStudentsTbody">
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:28px; color:#6b7280;">
+                    Chưa có học sinh nào tham gia phòng.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng 3: Lịch sử chọn đáp án của HS (cả Đúng & Sai) -->
+      <div class="gv-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="font-size:1rem; font-weight:900; color:#3d1e08; text-transform:uppercase;">
+              3. Lịch sử trả lời của Học sinh (Cả Đúng & Sai)
+            </div>
+            <div class="filter-pills" id="answerFilterPills">
+              <button type="button" class="filter-pill active" data-filter="ALL" onclick="setAnswerFilter('ALL')">Tất cả (<span id="cntAll">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="WRONG" onclick="setAnswerFilter('WRONG')">✘ Câu Sai (<span id="cntWrong">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="CORRECT" onclick="setAnswerFilter('CORRECT')">✔ Câu Đúng (<span id="cntCorrect">0</span>)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="gv-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Học sinh</th>
+                <th>Câu hỏi</th>
+                <th>Đáp án HS đã chọn</th>
+                <th>Đáp án chuẩn</th>
+                <th style="text-align:center;">Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="gvAnswersTbody">
+              <tr>
+                <td colspan="6" style="text-align:center; padding:24px; color:#6b7280;">
+                  Chưa có lượt trả lời nào từ học sinh.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHÒNG ĐÃ ĐÓNG -->
+  <div class="overlay-screen hidden" id="modal-room-closed" style="z-index:50;">
+    <div class="dojo-card" style="max-width:440px; text-align:center;">
+      <div style="font-size:3rem; margin-bottom:8px;">🔒</div>
+      <h3 class="dojo-title" style="font-size:1.5rem;">PHÒNG HỌC ĐÃ ĐÓNG</h3>
+      <p class="dojo-sub" style="margin-bottom:18px;">
+        Giáo viên đã đóng phòng học này. Hệ thống đã hủy IP cũ để không truy cập lại. Vui lòng nhập mã phòng mới!
+      </p>
+      <button type="button" class="dojo-btn btn-green" onclick="resetAfterRoomClosed()">
+        Nhập mã phòng mới
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIC GAME FRUIT NINJA + LÝ THUYẾT + QUẢN LÝ IP                       -->
+  <!-- ===================================================================== -->
+  <script>
+    /* ---------- 1. 6 CÂU HỎI ÔN TẬP KIẾN THỨC PHÂN SỐ (KHÔNG PHÂN SỐ ÂM) ---------- */
+    const QUESTIONS = [
+      {
+        id: 1,
+        fruitName: "🍉 Dưa hấu",
+        shortPrompt: "Trong phân số 3/7, số 7 là gì?",
+        html: `Trong phân số <span class="frac"><span class="num">3</span><span class="den">7</span></span>, số <b>7</b> được gọi là gì?`,
+        options: [
+          { label: "A. Tử số", plain: "A. Tử số" },
+          { label: "B. Mẫu số", plain: "B. Mẫu số" },
+          { label: "C. Thương số", plain: "C. Thương số" },
+          { label: "D. Số dư", plain: "D. Số dư" }
+        ],
+        correctIdx: 1,
+        expectedText: "B. Mẫu số",
+        explain: "Trong phân số 3/7, số 3 ở trên là tử số, số 7 ở dưới là mẫu số."
+      },
+      {
+        id: 2,
+        fruitName: "🍊 Cam tươi",
+        shortPrompt: "Chia bánh thành 8 phần bằng nhau, lấy 5 phần:",
+        html: `Phân số nào biểu diễn phần tô màu khi chia một chiếc bánh thành <b>8 phần bằng nhau</b> và lấy <b>5 phần</b>?`,
+        options: [
+          { label: `A. <span class="frac"><span class="num">8</span><span class="den">5</span></span>`, plain: "A. 8/5" },
+          { label: `B. <span class="frac"><span class="num">5</span><span class="den">3</span></span>`, plain: "B. 5/3" },
+          { label: `C. <span class="frac"><span class="num">5</span><span class="den">8</span></span>`, plain: "C. 5/8" },
+          { label: `D. <span class="frac"><span class="num">3</span><span class="den">8</span></span>`, plain: "D. 3/8" }
+        ],
+        correctIdx: 2,
+        expectedText: "C. 5/8",
+        explain: "Lấy 5 phần trong 8 phần bằng nhau được viết là phân số 5/8."
+      },
+      {
+        id: 3,
+        fruitName: "🍎 Táo đỏ",
+        shortPrompt: "Phân số nào bằng phân số 2/5?",
+        html: `Phân số nào dưới đây bằng phân số <span class="frac"><span class="num">2</span><span class="den">5</span></span>?`,
+        options: [
+          { label: `A. <span class="frac"><span class="num">4</span><span class="den">10</span></span>`, plain: "A. 4/10" },
+          { label: `B. <span class="frac"><span class="num">3</span><span class="den">6</span></span>`, plain: "B. 3/6" },
+          { label: `C. <span class="frac"><span class="num">2</span><span class="den">10</span></span>`, plain: "C. 2/10" },
+          { label: `D. <span class="frac"><span class="num">5</span><span class="den">2</span></span>`, plain: "D. 5/2" }
+        ],
+        correctIdx: 0,
+        expectedText: "A. 4/10",
+        explain: "Nhân cả tử và mẫu của 2/5 với 2 ta được 4/10."
+      },
+      {
+        id: 4,
+        fruitName: "🍋 Chanh xanh",
+        shortPrompt: "Rút gọn phân số 12/18 đến tối giản:",
+        html: `Rút gọn phân số <span class="frac"><span class="num">12</span><span class="den">18</span></span> đến tối giản ta được phân số nào?`,
+        options: [
+          { label: `A. <span class="frac"><span class="num">6</span><span class="den">9</span></span>`, plain: "A. 6/9" },
+          { label: `B. <span class="frac"><span class="num">3</span><span class="den">4</span></span>`, plain: "B. 3/4" },
+          { label: `C. <span class="frac"><span class="num">2</span><span class="den">3</span></span>`, plain: "C. 2/3" },
+          { label: `D. <span class="frac"><span class="num">4</span><span class="den">6</span></span>`, plain: "D. 4/6" }
+        ],
+        correctIdx: 2,
+        expectedText: "C. 2/3",
+        explain: "Chia cả tử và mẫu của 12/18 cho ƯCLN(12, 18) = 6 ta được 2/3."
+      },
+      {
+        id: 5,
+        fruitName: "🍍 Dứa vàng",
+        shortPrompt: "So sánh hai phân số 3/4 và 5/6:",
+        html: `So sánh hai phân số <span class="frac"><span class="num">3</span><span class="den">4</span></span> và <span class="frac"><span class="num">5</span><span class="den">6</span></span>:`,
+        options: [
+          { label: `A. <span class="frac"><span class="num">3</span><span class="den">4</span></span> &gt; <span class="frac"><span class="num">5</span><span class="den">6</span></span>`, plain: "A. 3/4 > 5/6" },
+          { label: `B. <span class="frac"><span class="num">3</span><span class="den">4</span></span> &lt; <span class="frac"><span class="num">5</span><span class="den">6</span></span>`, plain: "B. 3/4 < 5/6" },
+          { label: `C. <span class="frac"><span class="num">3</span><span class="den">4</span></span> = <span class="frac"><span class="num">5</span><span class="den">6</span></span>`, plain: "C. 3/4 = 5/6" },
+          { label: "D. Không so sánh được", plain: "D. Không so sánh được" }
+        ],
+        correctIdx: 1,
+        expectedText: "B. 3/4 < 5/6",
+        explain: "Quy đồng mẫu chung 12: 3/4 = 9/12 < 10/12 = 5/6."
+      },
+      {
+        id: 6,
+        fruitName: "🍇 Nho tím",
+        shortPrompt: "Thương của phép chia 9 : 14 viết là:",
+        html: `Thương của phép chia <b>9 : 14</b> được viết dưới dạng phân số là:`,
+        options: [
+          { label: `A. <span class="frac"><span class="num">14</span><span class="den">9</span></span>`, plain: "A. 14/9" },
+          { label: `B. <span class="frac"><span class="num">9</span><span class="den">5</span></span>`, plain: "B. 9/5" },
+          { label: `C. <span class="frac"><span class="num">9</span><span class="den">14</span></span>`, plain: "C. 9/14" },
+          { label: `D. <span class="frac"><span class="num">5</span><span class="den">14</span></span>`, plain: "D. 5/14" }
+        ],
+        correctIdx: 2,
+        expectedText: "C. 9/14",
+        explain: "Phép chia số tự nhiên a : b (b ≠ 0) viết dưới dạng phân số là a/b = 9/14."
+      }
+    ];
+
+    /* ---------- 2. ÂM THANH WEB AUDIO API ---------- */
+    let soundOn = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
+    }
+
+    function playTone(freq, type, dur, delay = 0, vol = 0.14) {
+      if (!soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + dur);
+    }
+
+    const SFX = {
+      swipe() {
+        playTone(680, "sine", 0.08, 0, 0.08);
+        playTone(420, "sine", 0.09, 0.03, 0.06);
+      },
+      slice() {
+        playTone(520, "triangle", 0.1, 0, 0.16);
+        playTone(880, "sine", 0.14, 0.05, 0.15);
+      },
+      bomb() {
+        playTone(140, "sawtooth", 0.35, 0, 0.22);
+        playTone(90, "square", 0.4, 0.08, 0.2);
+      },
+      correct() {
+        playTone(523.25, "triangle", 0.1, 0, 0.15);
+        playTone(659.25, "triangle", 0.1, 0.08, 0.15);
+        playTone(783.99, "triangle", 0.1, 0.16, 0.15);
+        playTone(1046.5, "triangle", 0.25, 0.24, 0.16);
+      },
+      wrong() {
+        playTone(240, "sawtooth", 0.16, 0, 0.15);
+        playTone(180, "sawtooth", 0.22, 0.12, 0.15);
+      },
+      revive() {
+        playTone(440, "sine", 0.1, 0, 0.15);
+        playTone(659.25, "sine", 0.1, 0.1, 0.15);
+        playTone(880, "sine", 0.28, 0.2, 0.16);
+      }
+    };
+
+    /* ---------- 3. QUẢN LÝ IP ĐỘC LẬP (KHÔNG LẤY LẠI ĐỊA CHỈ CŨ) ---------- */
+    const LS_CLOSED_ROOMS = "fnps_closed_rooms_v1";
+    const LS_USED_IPS = "fnps_used_room_ips_v1";
+    const LS_GV_RECENT_ROOMS = "fnps_gv_recent_rooms_v1";
+    let clientUniqueIP = "unknown";
+
+    async function generateFreshMachineIP() {
+      let baseIp = "";
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) baseIp = String(data.ip).trim();
+        }
+      } catch (e) {}
+
+      const freshSalt = Math.random().toString(36).slice(2, 6).toUpperCase();
+      clientUniqueIP = baseIp
+        ? `${baseIp}#${freshSalt}`
+        : `IP-${Date.now().toString(36).slice(-4).toUpperCase()}-${freshSalt}`;
+
+      const topIp = document.getElementById("topIpBadge");
+      const lobbyIp = document.getElementById("lobbyIpText");
+      if (topIp) topIp.textContent = `🌐 IP: ${clientUniqueIP}`;
+      if (lobbyIp) lobbyIp.textContent = `🌐 IP phiên mới: ${clientUniqueIP}`;
+      return clientUniqueIP;
+    }
+
+    function getUsedIpsMap() {
+      try { return JSON.parse(localStorage.getItem(LS_USED_IPS) || "{}"); } catch { return {}; }
+    }
+
+    function rememberUsedIP(roomCode, ipVal) {
+      if (!roomCode || !ipVal) return;
+      const map = getUsedIpsMap();
+      const key = roomCode.toUpperCase();
+      if (!Array.isArray(map[key])) map[key] = [];
+      if (!map[key].includes(ipVal)) map[key].push(ipVal);
+      localStorage.setItem(LS_USED_IPS, JSON.stringify(map));
+    }
+
+    function getClosedRoomsMap() {
+      try { return JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || "{}"); } catch { return {}; }
+    }
+
+    function markRoomClosed(roomCode, ipVal) {
+      if (!roomCode) return;
+      const map = getClosedRoomsMap();
+      map[roomCode.toUpperCase()] = { closedAt: Date.now(), ip: ipVal || clientUniqueIP };
+      localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(map));
+    }
+
+    function unmarkRoomClosed(roomCode) {
+      if (!roomCode) return;
+      const map = getClosedRoomsMap();
+      delete map[roomCode.toUpperCase()];
+      localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(map));
+    }
+
+    function isRoomClosedLocally(roomCode) {
+      return Boolean(getClosedRoomsMap()[(roomCode || "").toUpperCase()]);
+    }
+
+    function showLobbyAlert(msg) {
+      const el = document.getElementById("lobbyAlert");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ---------- 4. TRẠNG THÁI GAME & MỞ/ĐÓNG LÝ THUYẾT ---------- */
+    const appState = {
+      isDemo: true,
+      roomCode: "",
+      studentId: "",
+      studentName: "",
+      running: false,
+      pausedForOverlay: false,
+      lives: 3,
+      score: 0,
+      solvedIds: [],
+      wrongCount: 0,
+      reviveCount: 0,
+      nextQuestionCursor: 0,
+      spawnTimer: 0,
+      comboCount: 0,
+      comboTimer: 0,
+      teacherRoomCode: "",
+      answerFilter: "ALL",
+      lastTeacherSnapshot: { meta: null, students: {}, answers: [] }
+    };
+
+    function calcScore10(solvedCount) {
+      if (solvedCount >= QUESTIONS.length) return 10;
+      return Number(((solvedCount * 10) / QUESTIONS.length).toFixed(1));
+    }
+
+    function openTheoryModal() {
+      appState.pausedForOverlay = true;
+      isPointerDown = false;
+      bladeTrail = [];
+      document.getElementById("screen-theory").classList.remove("hidden");
+    }
+
+    function closeTheoryModal() {
+      document.getElementById("screen-theory").classList.add("hidden");
+      if (appState.running && appState.lives > 0 && document.getElementById("screen-quiz").classList.contains("hidden")) {
+        appState.pausedForOverlay = false;
+      }
+    }
+
+    /* ---------- 5. CHẾ ĐỘ GIÁO VIÊN & VÀO LẠI PHÒNG CŨ ---------- */
+    function saveRecentRoomForGV(code, className) {
+      if (!code) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || "[]");
+        const filtered = list.filter(x => x.code !== code);
+        filtered.unshift({ code, className: className || "Lớp 6", time: Date.now() });
+        localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered.slice(0, 6)));
+      } catch {}
+      renderRecentRoomsForGV();
+    }
+
+    function renderRecentRoomsForGV() {
+      const wrap = document.getElementById("recentRoomsWrap");
+      const listEl = document.getElementById("recentRoomsList");
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || "[]"); } catch {}
+
+      if (list.length === 0) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      listEl.innerHTML = list.map(item => `
+        <button type="button" class="recent-chip" onclick="quickRejoinRoom('${escapeHtml(item.code)}')">
+          ${escapeHtml(item.code)} (${escapeHtml(item.className)})
+        </button>
+      `).join("");
+    }
+
+    function quickRejoinRoom(code) {
+      document.getElementById("inpRejoinRoomCode").value = code;
+      teacherRejoinOldRoom();
+    }
+
+    function setAnswerFilter(filterType) {
+      appState.answerFilter = filterType;
+      document.querySelectorAll("#answerFilterPills .filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filterType);
+      });
+      const snap = appState.lastTeacherSnapshot;
+      renderTeacherTables(snap.meta, snap.students, snap.answers);
+    }
+
+    function openTeacherDashboard() {
+      appState.pausedForOverlay = true;
+      document.getElementById("screen-teacher").classList.remove("hidden");
+      renderRecentRoomsForGV();
+
+      const lastRoom = sessionStorage.getItem("fnps_gv_active_room") || localStorage.getItem("fnps_gv_last_room");
+      if (lastRoom) {
+        document.getElementById("inpRejoinRoomCode").value = lastRoom;
+        if (window.FirebaseBridge && window.FirebaseBridge.isTeacher) {
+          bindTeacherRoomWatcher(lastRoom);
+        }
+      }
+    }
+
+    function closeTeacherDashboard() {
+      document.getElementById("screen-teacher").classList.add("hidden");
+      if (appState.running && appState.lives > 0 && document.getElementById("screen-quiz").classList.contains("hidden")) {
+        appState.pausedForOverlay = false;
+      }
+    }
+
+    async function verifyTeacherTokenUI() {
+      const token = document.getElementById("inpTeacherToken").value.trim();
+      const toast = document.getElementById("gvToast");
+      if (!token) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "⚠️ Vui lòng nhập mã Teacher Token (VD: GV6A1)!";
+        return;
+      }
+      try {
+        await window.FirebaseBridge.setTeacherToken(token);
+        toast.style.color = "#0b6e46";
+        toast.textContent = "✔ Xác thực quyền Giáo viên thành công!";
+      } catch (err) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "Lỗi xác thực: " + err.message;
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "HQ";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    async function teacherCreateNewRoom() {
+      const toast = document.getElementById("gvToast");
+      const token = document.getElementById("inpTeacherToken").value.trim();
+      const className = document.getElementById("inpClassName").value.trim() || "Lớp 6A1";
+
+      try {
+        if (!window.FirebaseBridge.isTeacher && token) {
+          await window.FirebaseBridge.setTeacherToken(token);
+        }
+        const code = generateRoomCode();
+        await window.FirebaseBridge.createRoom({
+          room_id: code,
+          class_name: className,
+          topic: "Khởi động: Nhắc lại kiến thức phân số (Toán 6)",
+          max_students: 10,
+          status: "RACING",
+          questions: QUESTIONS
+        });
+
+        sessionStorage.setItem("fnps_gv_active_room", code);
+        localStorage.setItem("fnps_gv_last_room", code);
+        saveRecentRoomForGV(code, className);
+        bindTeacherRoomWatcher(code);
+
+        toast.style.color = "#0b6e46";
+        toast.textContent = `✔ Đã tạo phòng ${code} (Tối đa 10 HS)!`;
+      } catch (err) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "Lỗi tạo phòng: " + err.message;
+      }
+    }
+
+    async function teacherRejoinOldRoom() {
+      const toast = document.getElementById("gvToast");
+      const token = document.getElementById("inpTeacherToken").value.trim();
+      const oldCode = document.getElementById("inpRejoinRoomCode").value.trim().toUpperCase();
+
+      if (!oldCode) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "⚠️ Vui lòng nhập mã phòng cũ cần vào lại!";
+        return;
+      }
+
+      try {
+        if (!window.FirebaseBridge.isTeacher && token) {
+          await window.FirebaseBridge.setTeacherToken(token);
+        }
+
+        toast.style.color = "#1d4ed8";
+        toast.textContent = `⏳ Đang kết nối lại phòng ${oldCode}...`;
+
+        const meta = await window.FirebaseBridge.loadRoomMeta(oldCode);
+        if (!meta) {
+          toast.style.color = "#b71c1c";
+          toast.textContent = `❌ Không tìm thấy phòng cũ có mã "${oldCode}"!`;
+          return;
+        }
+
+        if (meta.class_name) document.getElementById("inpClassName").value = meta.class_name;
+
+        sessionStorage.setItem("fnps_gv_active_room", oldCode);
+        localStorage.setItem("fnps_gv_last_room", oldCode);
+        saveRecentRoomForGV(oldCode, meta.class_name || "Phòng cũ");
+        bindTeacherRoomWatcher(oldCode);
+
+        toast.style.color = "#0b6e46";
+        toast.textContent = meta.status === "ENDED"
+          ? `✔ Đã vào lại phòng cũ ${oldCode} (Phòng đang đóng - bấm "🔓 Mở lại" nếu muốn tiếp tục).`
+          : `✔ Đã vào lại phòng cũ ${oldCode} thành công!`;
+      } catch (err) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "Lỗi vào lại phòng cũ: " + err.message;
+      }
+    }
+
+    async function teacherCloseRoom() {
+      if (!appState.teacherRoomCode) return;
+      const toast = document.getElementById("gvToast");
+      try {
+        await window.FirebaseBridge.closeRoom(appState.teacherRoomCode);
+        markRoomClosed(appState.teacherRoomCode, clientUniqueIP);
+        toast.style.color = "#b71c1c";
+        toast.textContent = `🔒 Đã đóng phòng ${appState.teacherRoomCode}. Không thể dùng lại IP/mã cũ!`;
+      } catch (err) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "Lỗi đóng phòng: " + err.message;
+      }
+    }
+
+    async function teacherReopenRoom() {
+      if (!appState.teacherRoomCode) return;
+      const toast = document.getElementById("gvToast");
+      try {
+        await window.FirebaseBridge.updateRoomStatus(appState.teacherRoomCode, "RACING");
+        unmarkRoomClosed(appState.teacherRoomCode);
+        toast.style.color = "#0b6e46";
+        toast.textContent = `🔓 Đã mở lại phòng ${appState.teacherRoomCode}!`;
+      } catch (err) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "Lỗi mở lại phòng: " + err.message;
+      }
+    }
+
+    async function teacherReviveStudent(studentId) {
+      if (!appState.teacherRoomCode || !studentId) return;
+      const toast = document.getElementById("gvToast");
+      try {
+        await window.FirebaseBridge.reviveStudent(appState.teacherRoomCode, studentId);
+        toast.style.color = "#be185d";
+        toast.textContent = "💖 Đã hồi sinh 3 mạng sống cho học sinh!";
+      } catch (err) {
+        toast.style.color = "#b71c1c";
+        toast.textContent = "Lỗi hồi sinh: " + err.message;
+      }
+    }
+
+    function copyRoomLink() {
+      const url = document.getElementById("gvShareUrlText").textContent;
+      if (!url || !url.startsWith("http")) return;
+      const tmp = document.createElement("textarea");
+      tmp.value = url;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+
+      const toast = document.getElementById("gvToast");
+      toast.style.color = "#1d4ed8";
+      toast.textContent = "📋 Đã sao chép đường link gửi học sinh!";
+    }
+
+    function bindTeacherRoomWatcher(roomCode) {
+      appState.teacherRoomCode = roomCode;
+      document.getElementById("gvRoomCodeDisplay").textContent = roomCode;
+      document.getElementById("inpRejoinRoomCode").value = roomCode;
+
+      const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
+      document.getElementById("gvShareUrlText").textContent = shareUrl;
+      document.getElementById("btnCloseRoom").disabled = false;
+
+      window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {
+        appState.lastTeacherSnapshot = { meta, students, answers };
+        renderTeacherTables(meta, students, answers);
+      });
+    }
+
+    function renderTeacherTables(meta, studentsMap, answersList) {
+      const pill = document.getElementById("gvRoomStatusPill");
+      const closeBtn = document.getElementById("btnCloseRoom");
+      const reopenBtn = document.getElementById("btnReopenRoom");
+
+      if (meta && meta.status === "ENDED") {
+        pill.textContent = "ĐÃ ĐÓNG PHÒNG";
+        pill.className = "gv-status-pill gv-closed";
+        closeBtn.disabled = true;
+        reopenBtn.classList.remove("hidden");
+      } else {
+        pill.textContent = "ĐANG MỞ (RACING)";
+        pill.className = "gv-status-pill gv-open";
+        closeBtn.disabled = false;
+        reopenBtn.classList.add("hidden");
+      }
+
+      const students = Object.values(studentsMap || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById("gvStudentCount").textContent = students.length;
+
+      const stBody = document.getElementById("gvStudentsTbody");
+      if (students.length === 0) {
+        stBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:#6b7280;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
+      } else {
+        stBody.innerHTML = students.map(st => {
+          const lives = Math.max(0, Math.min(3, Number(st.lives ?? 3)));
+          const hearts = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+          const isDead = lives <= 0;
+          const solvedCount = Array.isArray(st.solved_ids) ? st.solved_ids.length : (st.solved_count || 0);
+          const score = Number(st.score || 0);
+
+          let statusHtml = `<span style="color:#1d4ed8; font-weight:800;">Đang chơi</span>`;
+          if (solvedCount >= 6) {
+            statusHtml = `<span class="tag-ok">🏆 Hoàn thành 6/6</span>`;
+          } else if (isDead) {
+            statusHtml = `<span class="tag-err">💀 Hết 3 mạng</span>`;
+          }
+
+          const reviveBtn = isDead
+            ? `<button type="button" class="gv-btn" style="background:#ec4899; color:#fff; padding:4px 10px; font-size:0.8rem;" onclick="teacherReviveStudent('${st.student_id}')">💖 Hồi sinh</button>`
+            : `<span style="color:#9ca3af;">—</span>`;
+
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:900; color:#111827;">${escapeHtml(st.name || "Học sinh")}</div>
+                <div style="font-size:0.75rem; color:#6b7280; font-family:monospace;">IP: ${escapeHtml(st.ip || "ẩn")}</div>
+              </td>
+              <td style="text-align:center;">${hearts}</td>
+              <td style="text-align:center; color:#1648b8; font-weight:900;">${solvedCount}/6 câu</td>
+              <td style="text-align:center; font-size:1.1rem; font-weight:900; color:#0b6e46;">${score} / 10</td>
+              <td style="text-align:center;">${statusHtml}</td>
+              <td style="text-align:right;">${reviveBtn}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const allAns = [...(answersList || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+      const wrongAns = allAns.filter(x => !x.is_correct);
+      const correctAns = allAns.filter(x => x.is_correct);
+
+      document.getElementById("cntAll").textContent = allAns.length;
+      document.getElementById("cntWrong").textContent = wrongAns.length;
+      document.getElementById("cntCorrect").textContent = correctAns.length;
+
+      let filteredAns = allAns;
+      if (appState.answerFilter === "WRONG") filteredAns = wrongAns;
+      else if (appState.answerFilter === "CORRECT") filteredAns = correctAns;
+
+      const ansBody = document.getElementById("gvAnswersTbody");
+      if (filteredAns.length === 0) {
+        ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#6b7280;">Chưa có dữ liệu phù hợp trong mục này.</td></tr>`;
+      } else {
+        ansBody.innerHTML = filteredAns.map(item => {
+          const timeStr = item.answered_at
+            ? new Date(item.answered_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+            : "--:--";
+          const badge = item.is_correct
+            ? `<span class="tag-ok">✔ ĐÚNG</span>`
+            : `<span class="tag-err">✘ SAI</span>`;
+
+          return `
+            <tr class="${item.is_correct ? "" : "row-wrong"}">
+              <td style="font-size:0.8rem; color:#6b7280; font-family:monospace;">${timeStr}</td>
+              <td style="font-weight:900;">${escapeHtml(item.student_name || "")}</td>
+              <td style="font-weight:900; color:#1648b8;">Câu ${item.question_id}</td>
+              <td style="font-weight:800; color:${item.is_correct ? "#0b6e46" : "#b71c1c"};">${escapeHtml(item.submitted || "")}</td>
+              <td style="font-weight:800; color:#92400e;">${escapeHtml(item.expected || "")}</td>
+              <td style="text-align:center;">${badge}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    /* ---------- 6. HỌC SINH THAM GIA PHÒNG & CHƠI THỬ ---------- */
+    async function handleStudentJoin() {
+      initAudio();
+      const rawCode = document.getElementById("inpRoomCode").value.trim().toUpperCase();
+      const studentName = document.getElementById("inpStudentName").value.trim();
+      const btn = document.getElementById("btnJoinRoom");
+
+      if (!rawCode) {
+        showLobbyAlert("⚠️ Vui lòng nhập Mã phòng do Giáo viên cung cấp!");
+        return;
+      }
+      if (!studentName) {
+        showLobbyAlert("⚠️ Vui lòng nhập Họ và tên của em!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang kiểm tra phòng & cấp IP mới...";
+
+      try {
+        const freshIP = await generateFreshMachineIP();
+
+        if (isRoomClosedLocally(rawCode)) {
+          showLobbyAlert("🔒 Phòng học này đã đóng! Hệ thống không lấy lại địa chỉ IP cũ. Vui lòng nhập mã phòng mới.");
+          document.getElementById("inpRoomCode").value = "";
+          return;
+        }
+
+        const meta = await window.FirebaseBridge.loadRoomMeta(rawCode);
+        if (!meta) {
+          showLobbyAlert("❌ Không tìm thấy mã phòng này! Hãy kiểm tra lại với Giáo viên.");
+          return;
+        }
+
+        if (meta.status === "ENDED") {
+          markRoomClosed(rawCode, freshIP);
+          showLobbyAlert("🔒 Phòng học này đã kết thúc! Không lấy lại IP cũ. Hãy nhập mã phòng mới.");
+          document.getElementById("inpRoomCode").value = "";
+          return;
+        }
+
+        const existingStudents = await window.FirebaseBridge.loadRoomStudents(rawCode);
+        const studentList = Object.values(existingStudents || {});
+
+        if (studentList.length >= 10) {
+          showLobbyAlert("🚫 Phòng đã đủ tối đa 10 học sinh! Vui lòng xin Giáo viên mã phòng khác.");
+          return;
+        }
+
+        const localUsed = getUsedIpsMap()[rawCode] || [];
+        const remoteUsed = studentList.map(s => s.ip);
+        let finalIP = freshIP;
+        if (localUsed.includes(finalIP) || remoteUsed.includes(finalIP)) {
+          finalIP = `${freshIP}-${Math.floor(100 + Math.random() * 900)}`;
+        }
+        clientUniqueIP = finalIP;
+        rememberUsedIP(rawCode, finalIP);
+
+        const uid = await window.FirebaseBridge.ensureAuth();
+        const nonce = Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        const newStudentId = `${uid}_${nonce}`;
+
+        appState.isDemo = false;
+        appState.roomCode = rawCode;
+        appState.studentId = newStudentId;
+        appState.studentName = studentName;
+
+        beginFruitSession();
+
+        await window.FirebaseBridge.saveStudentProgress(rawCode, {
+          student_id: newStudentId,
+          name: studentName,
+          ip: finalIP,
+          lives: 3,
+          score: 0,
+          solved_ids: [],
+          solved_count: 0,
+          revive_count: 0
+        });
+
+        window.FirebaseBridge.watchRoom(rawCode, ({ meta, students }) => {
+          if (appState.isDemo || appState.roomCode !== rawCode) return;
+
+          if (meta && meta.status === "ENDED") {
+            markRoomClosed(rawCode, finalIP);
+            appState.pausedForOverlay = true;
+            document.getElementById("modal-room-closed").classList.remove("hidden");
+            return;
+          }
+
+          const myData = students ? students[newStudentId] : null;
+          if (myData) {
+            const serverRevive = Number(myData.revive_count || 0);
+            if (serverRevive > appState.reviveCount) {
+              appState.reviveCount = serverRevive;
+              appState.lives = Number(myData.lives ?? 3);
+              appState.pausedForOverlay = false;
+              document.getElementById("screen-end").classList.add("hidden");
+              SFX.revive();
+              updateHUD();
+              addPopup(canvas.width * 0.5, canvas.height * 0.4, "GV ĐÃ HỒI SINH +3❤️", "#f472b6", 1.2);
+            }
+          }
+        });
+      } catch (err) {
+        showLobbyAlert("Lỗi kết nối phòng học: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚔️ VÀO PHÒNG CHÉM HOA QUẢ";
+      }
+    }
+
+    function startDemoGame() {
+      initAudio();
+      const enteredName = document.getElementById("inpStudentName").value.trim();
+      appState.isDemo = true;
+      appState.roomCode = "CHƠI THỬ";
+      appState.studentId = "demo_guest";
+      appState.studentName = enteredName || "Khách chơi thử";
+      beginFruitSession();
+    }
+
+    function beginFruitSession() {
+      appState.running = true;
+      appState.pausedForOverlay = false;
+      appState.lives = 3;
+      appState.score = 0;
+      appState.solvedIds = [];
+      appState.wrongCount = 0;
+      appState.reviveCount = 0;
+      appState.nextQuestionCursor = 0;
+      appState.spawnTimer = 20;
+
+      flyingItems = [];
+      slicedHalves = [];
+      juiceParticles = [];
+      floatingPopups = [];
+
+      document.getElementById("screen-lobby").classList.add("hidden");
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("game-hud").classList.remove("hidden");
+
+      document.getElementById("hud-room-label").textContent = appState.isDemo
+        ? `🎮 CHƠI THỬ`
+        : `PHÒNG: ${appState.roomCode} • ${appState.studentName}`;
+
+      updateHUD();
+    }
+
+    function replayCurrentMode() {
+      beginFruitSession();
+      syncStudentProgress();
+    }
+
+    function demoSelfRevive() {
+      if (!appState.isDemo) return;
+      appState.lives = 3;
+      appState.pausedForOverlay = false;
+      document.getElementById("screen-end").classList.add("hidden");
+      SFX.revive();
+      updateHUD();
+    }
+
+    function exitGameToLobby() {
+      appState.running = false;
+      appState.pausedForOverlay = false;
+      flyingItems = [];
+      document.getElementById("game-hud").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("screen-lobby").classList.remove("hidden");
+    }
+
+    function resetAfterRoomClosed() {
+      document.getElementById("modal-room-closed").classList.add("hidden");
+      exitGameToLobby();
+      document.getElementById("inpRoomCode").value = "";
+      history.replaceState({}, "", location.pathname);
+      generateFreshMachineIP();
+      showLobbyAlert("🔒 Phòng cũ đã đóng và đã hủy IP cũ. Vui lòng nhập mã phòng mới!");
+    }
+
+    function syncStudentProgress() {
+      if (appState.isDemo || !appState.roomCode || !appState.studentId || !window.FirebaseBridge) return;
+      window.FirebaseBridge.saveStudentProgress(appState.roomCode, {
+        student_id: appState.studentId,
+        name: appState.studentName,
+        ip: clientUniqueIP,
+        lives: appState.lives,
+        score: appState.score,
+        solved_ids: appState.solvedIds,
+        solved_count: appState.solvedIds.length,
+        revive_count: appState.reviveCount
+      }).catch(() => {});
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-solved").textContent = appState.solvedIds.length;
+      document.getElementById("hud-score").textContent = appState.score;
+      const h = Math.max(0, Math.min(3, appState.lives));
+      document.getElementById("hud-lives").textContent = "❤️".repeat(h) + "🖤".repeat(3 - h);
+    }
+
+    /* ---------- 7. ENGINE FRUIT NINJA (HTML5 CANVAS 2D) ---------- */
+    const canvas = document.getElementById("fruit-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const FRUIT_STYLES = [
+      { kind: "watermelon", outer: "#15803d", inner: "#ef4444", rind: "#bbf7d0", radius: 46 },
+      { kind: "orange", outer: "#ea580c", inner: "#fb923c", rind: "#fef08a", radius: 42 },
+      { kind: "apple", outer: "#b91c1c", inner: "#fef9c3", rind: "#fca5a5", radius: 42 },
+      { kind: "lime", outer: "#16a34a", inner: "#84cc16", rind: "#ecfccb", radius: 40 },
+      { kind: "pineapple", outer: "#ca8a04", inner: "#fde047", rind: "#fef9c3", radius: 45 },
+      { kind: "grape", outer: "#6b21a8", inner: "#c084fc", rind: "#f3e8ff", radius: 43 }
+    ];
+
+    let flyingItems = [];
+    let slicedHalves = [];
+    let juiceParticles = [];
+    let floatingPopups = [];
+    let bladeTrail = [];
+    let isPointerDown = false;
+    let lastSwipeSoundTime = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function getUnsolvedQuestion() {
+      const unsolved = QUESTIONS.filter(q => !appState.solvedIds.includes(q.id));
+      if (unsolved.length === 0) return null;
+      const q = unsolved[appState.nextQuestionCursor % unsolved.length];
+      appState.nextQuestionCursor++;
+      return q;
+    }
+
+    function spawnWave() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const count = 2 + Math.floor(Math.random() * 2);
+
+      for (let i = 0; i < count; i++) {
+        const isBomb = Math.random() < 0.25;
+        const startX = w * (0.18 + Math.random() * 0.64);
+        const startY = h + 55;
+        const targetX = w * (0.25 + Math.random() * 0.5);
+        const flightTime = 62 + Math.random() * 14;
+        const vx = (targetX - startX) / flightTime;
+        const vy = -(h * (0.62 + Math.random() * 0.14)) / (flightTime * 0.52);
+
+        if (isBomb) {
+          flyingItems.push({
+            isBomb: true,
+            x: startX,
+            y: startY,
+            vx,
+            vy,
+            radius: 38,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.08,
+            sliced: false
+          });
+        } else {
+          const style = FRUIT_STYLES[Math.floor(Math.random() * FRUIT_STYLES.length)];
+          flyingItems.push({
+            isBomb: false,
+            style,
+            x: startX,
+            y: startY,
+            vx,
+            vy,
+            radius: style.radius,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.07,
+            sliced: false
+          });
+        }
+      }
+    }
+
+    function createJuiceSplash(x, y, color) {
+      for (let i = 0; i < 20; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.5 + Math.random() * 7.5;
+        juiceParticles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 3 + Math.random() * 5,
+          color,
+          life: 36 + Math.random() * 16
+        });
+      }
+    }
+
+    function addPopup(x, y, text, color = "#facc15", scale = 1) {
+      floatingPopups.push({ x, y, text, color, scale, life: 55 });
+    }
+
+    function handleSliceItem(item) {
+      if (item.sliced) return;
+      item.sliced = true;
+
+      if (item.isBomb) {
+        SFX.bomb();
+        createJuiceSplash(item.x, item.y, "#ef4444");
+        createJuiceSplash(item.x, item.y, "#facc15");
+        appState.lives = Math.max(0, appState.lives - 1);
+        appState.comboCount = 0;
+        updateHUD();
+        syncStudentProgress();
+        addPopup(item.x, item.y - 20, "💥 TRÚNG BOM -1❤️", "#f87171", 1.15);
+
+        if (appState.lives <= 0) {
+          setTimeout(() => showEndScreen(false), 550);
+        }
+        return;
+      }
+
+      SFX.slice();
+      createJuiceSplash(item.x, item.y, item.style.inner);
+
+      for (const side of [-1, 1]) {
+        slicedHalves.push({
+          style: item.style,
+          x: item.x + side * 12,
+          y: item.y,
+          vx: item.vx + side * 3.2,
+          vy: item.vy - 1.5,
+          rot: item.rot,
+          vRot: side * 0.09,
+          side,
+          life: 65
+        });
+      }
+
+      appState.comboCount++;
+      appState.comboTimer = 18;
+      if (appState.comboCount >= 2) {
+        addPopup(item.x, item.y - 35, `${appState.comboCount} FRUIT COMBO!`, "#fde047", 1.2);
+      }
+
+      const q = getUnsolvedQuestion();
+      if (q) {
+        setTimeout(() => openQuizModal(q), 220);
+      }
+    }
+
+    function openQuizModal(q) {
+      if (!appState.running || appState.lives <= 0) return;
+      appState.pausedForOverlay = true;
+      isPointerDown = false;
+      bladeTrail = [];
+
+      const qNum = appState.solvedIds.length + 1;
+      document.getElementById("quiz-tag").textContent = `CÂU HỎI ${qNum} / ${QUESTIONS.length}`;
+      document.getElementById("quiz-fruit-label").textContent = q.fruitName;
+      document.getElementById("quiz-question-html").innerHTML = q.html;
+      document.getElementById("quiz-feedback").textContent = "";
+
+      const grid = document.getElementById("quiz-options-grid");
+      grid.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" class="opt-btn" onclick="selectQuizOption(${q.id}, ${idx}, this)">
+          ${opt.label}
+        </button>
+      `).join("");
+
+      document.getElementById("screen-quiz").classList.remove("hidden");
+    }
+
+    function selectQuizOption(questionId, chosenIdx, btnEl) {
+      const q = QUESTIONS.find(item => item.id === questionId);
+      if (!q) return;
+
+      const allBtns = document.querySelectorAll("#quiz-options-grid .opt-btn");
+      allBtns.forEach(b => (b.disabled = true));
+      const fb = document.getElementById("quiz-feedback");
+      const isCorrect = (chosenIdx === q.correctIdx);
+      const chosenPlain = q.options[chosenIdx] ? q.options[chosenIdx].plain : "";
+
+      if (!appState.isDemo && appState.roomCode && appState.studentId && window.FirebaseBridge) {
+        window.FirebaseBridge.appendAnswer(appState.roomCode, appState.studentId, {
+          student_id: appState.studentId,
+          student_name: appState.studentName,
+          question_id: q.id,
+          submitted: chosenPlain,
+          expected: q.expectedText,
+          is_correct: isCorrect
+        }).catch(() => {});
+      }
+
+      if (isCorrect) {
+        SFX.correct();
+        btnEl.classList.add("correct");
+        if (!appState.solvedIds.includes(q.id)) {
+          appState.solvedIds.push(q.id);
+        }
+        appState.score = calcScore10(appState.solvedIds.length);
+        updateHUD();
+        syncStudentProgress();
+
+        fb.style.color = "#15803d";
+        fb.textContent = "🎉 Chính xác! " + q.explain;
+
+        setTimeout(() => {
+          document.getElementById("screen-quiz").classList.add("hidden");
+          if (appState.solvedIds.length >= QUESTIONS.length) {
+            showEndScreen(true);
+          } else {
+            appState.pausedForOverlay = false;
+          }
+        }, 1250);
+      } else {
+        SFX.wrong();
+        btnEl.classList.add("wrong");
+        if (allBtns[q.correctIdx]) {
+          allBtns[q.correctIdx].classList.add("correct");
+        }
+        appState.wrongCount++;
+        fb.style.color = "#b91c1c";
+        fb.textContent = `❌ Chưa đúng! ${q.explain}`;
+
+        setTimeout(() => {
+          document.getElementById("screen-quiz").classList.add("hidden");
+          appState.pausedForOverlay = false;
+        }, 1600);
+      }
+    }
+
+    function showEndScreen(isWin) {
+      appState.pausedForOverlay = true;
+      document.getElementById("screen-quiz").classList.add("hidden");
+
+      const reviveBtn = document.getElementById("btn-end-revive");
+      const waitGvBox = document.getElementById("end-wait-gv");
+      const replayBtn = document.getElementById("btn-end-replay");
+
+      if (isWin) {
+        document.getElementById("end-badge").textContent = "HOÀN THÀNH 6/6 CÂU HỎI";
+        document.getElementById("end-title").textContent = "🏆 CHÚC MỪNG CÁC EM!";
+        document.getElementById("end-desc").textContent = "Các em đã nắm vững kiến thức cơ bản về phân số và sẵn sàng vào bài học mới!";
+        reviveBtn.classList.add("hidden");
+        waitGvBox.classList.add("hidden");
+        replayBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("end-badge").textContent = "HẾT 3 MẠNG SỐNG";
+        document.getElementById("end-title").textContent = "💔 TRÚNG BOM HẾT MẠNG!";
+        document.getElementById("end-desc").textContent = "Hãy cẩn thận tránh các quả bom đen chữ X nhé!";
+        if (appState.isDemo) {
+          reviveBtn.classList.remove("hidden");
+          waitGvBox.classList.add("hidden");
+          replayBtn.classList.remove("hidden");
+        } else {
+          reviveBtn.classList.add("hidden");
+          waitGvBox.classList.remove("hidden");
+          replayBtn.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("end-score-display").textContent = `${appState.score} / 10 điểm`;
+      document.getElementById("screen-end").classList.remove("hidden");
+    }
+
+    function updatePhysics() {
+      if (!appState.running || appState.pausedForOverlay || appState.lives <= 0) return;
+
+      if (appState.comboTimer > 0) {
+        appState.comboTimer--;
+        if (appState.comboTimer === 0) appState.comboCount = 0;
+      }
+
+      appState.spawnTimer--;
+      if (appState.spawnTimer <= 0 && flyingItems.length === 0) {
+        spawnWave();
+        appState.spawnTimer = 55;
+      }
+
+      const gravity = 0.25;
+      for (const item of flyingItems) {
+        item.x += item.vx;
+        item.y += item.vy;
+        item.vy += gravity;
+        item.rot += item.vRot;
+      }
+      flyingItems = flyingItems.filter(it => !it.sliced && it.y < canvas.height + 110);
+
+      for (const half of slicedHalves) {
+        half.x += half.vx;
+        half.y += half.vy;
+        half.vy += gravity * 1.1;
+        half.rot += half.vRot;
+        half.life--;
+      }
+      slicedHalves = slicedHalves.filter(h => h.life > 0);
+
+      for (const p of juiceParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life--;
+      }
+      juiceParticles = juiceParticles.filter(p => p.life > 0);
+
+      for (const fp of floatingPopups) {
+        fp.y -= 1.1;
+        fp.life--;
+      }
+      floatingPopups = floatingPopups.filter(fp => fp.life > 0);
+
+      for (const pt of bladeTrail) {
+        pt.life--;
+      }
+      bladeTrail = bladeTrail.filter(pt => pt.life > 0);
+    }
+
+    function drawFruitWhole(item) {
+      const s = item.style;
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.rot);
+
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      ctx.beginPath();
+      ctx.arc(6, 8, item.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = s.outer;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#1c0b02";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = s.rind;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius * 0.84, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = s.inner;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius * 0.74, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 26px Nunito, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.strokeStyle = "#1c0b02";
+      ctx.lineWidth = 4;
+      ctx.strokeText("?", 0, 1);
+      ctx.fillText("?", 0, 1);
+
+      ctx.restore();
+    }
+
+    function drawFruitHalf(half) {
+      const s = half.style;
+      ctx.save();
+      ctx.translate(half.x, half.y);
+      ctx.rotate(half.rot);
+
+      const startAng = half.side === -1 ? Math.PI * 0.5 : -Math.PI * 0.5;
+      const endAng = half.side === -1 ? Math.PI * 1.5 : Math.PI * 0.5;
+
+      ctx.fillStyle = s.outer;
+      ctx.beginPath();
+      ctx.arc(0, 0, s.radius, startAng, endAng);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#1c0b02";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = s.inner;
+      ctx.beginPath();
+      ctx.arc(0, 0, s.radius * 0.76, startAng, endAng);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBomb(item) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.rot);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-14, -14);
+      ctx.lineTo(14, 14);
+      ctx.moveTo(14, -14);
+      ctx.lineTo(-14, 14);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, -item.radius);
+      ctx.quadraticCurveTo(10, -item.radius - 14, 18, -item.radius - 10);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(18, -item.radius - 10, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBladeTrail() {
+      if (bladeTrail.length < 2) return;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      for (let i = 1; i < bladeTrail.length; i++) {
+        const p1 = bladeTrail[i - 1];
+        const p2 = bladeTrail[i];
+        const alpha = p2.life / 14;
+        ctx.strokeStyle = `rgba(186, 230, 253, ${alpha * 0.85})`;
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = Math.max(2, (i / bladeTrail.length) * 12);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      updatePhysics();
+
+      for (const p of juiceParticles) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const half of slicedHalves) {
+        drawFruitHalf(half);
+      }
+
+      for (const item of flyingItems) {
+        if (item.isBomb) drawBomb(item);
+        else drawFruitWhole(item);
+      }
+
+      drawBladeTrail();
+
+      for (const fp of floatingPopups) {
+        ctx.save();
+        ctx.font = `900 ${Math.round(24 * fp.scale)}px Nunito, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#1c0b02";
+        ctx.lineWidth = 5;
+        ctx.strokeText(fp.text, fp.x, fp.y);
+        ctx.fillStyle = fp.color;
+        ctx.fillText(fp.text, fp.x, fp.y);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    function checkBladeCollision(x, y) {
+      if (!appState.running || appState.pausedForOverlay || appState.lives <= 0) return;
+
+      for (const item of flyingItems) {
+        if (item.sliced) continue;
+        const dist = Math.hypot(x - item.x, y - item.y);
+        if (dist <= item.radius + 10) {
+          handleSliceItem(item);
+          break;
+        }
+      }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      initAudio();
+      isPointerDown = true;
+      bladeTrail = [{ x: e.clientX, y: e.clientY, life: 14 }];
+      checkBladeCollision(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isPointerDown) return;
+      bladeTrail.push({ x: e.clientX, y: e.clientY, life: 14 });
+      if (bladeTrail.length > 18) bladeTrail.shift();
+
+      const now = performance.now();
+      if (now - lastSwipeSoundTime > 180) {
+        SFX.swipe();
+        lastSwipeSoundTime = now;
+      }
+      checkBladeCollision(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointerup", () => {
+      isPointerDown = false;
+    });
+
+    requestAnimationFrame(renderLoop);
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await generateFreshMachineIP();
+      const params = new URLSearchParams(location.search);
+      const urlTeacher = params.get("teacher");
+      const urlRoom = (params.get("room") || "").trim().toUpperCase();
+
+      if (urlTeacher) {
+        document.getElementById("inpTeacherToken").value = urlTeacher;
+        openTeacherDashboard();
+        return;
+      }
+
+      if (urlRoom) {
+        if (isRoomClosedLocally(urlRoom)) {
+          showLobbyAlert("🔒 Phòng học trên đường dẫn này đã đóng! Hệ thống đã hủy IP cũ. Hãy nhập mã phòng mới.");
+        } else {
+          document.getElementById("inpRoomCode").value = urlRoom;
+        }
+      }
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- KẾT NỐI FIREBASE REALTIME DATABASE (gamec6-1ca83)                      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get("teacher")
+      || sessionStorage.getItem("gamec6_teacher_token")
+      || "";
+    let teacherSessionReady = false;
+    let authReadyResolve;
+    const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
+
+    function updateFirebaseStatus(isOk, text) {
+      const dot = document.getElementById("fbDot");
+      const label = document.getElementById("fbStatusText");
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.classList.remove("ok", "err");
+        dot.classList.add(isOk ? "ok" : "err");
+      }
+    }
+
+    const FirebaseBridge = {
+      get uid() { return currentUser?.uid || null; },
+      get isTeacher() { return Boolean(teacherToken); },
+
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          return currentUser.uid;
+        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+
+      async setTeacherToken(token) {
+        teacherToken = (token || "").trim();
+        sessionStorage.setItem("gamec6_teacher_token", teacherToken);
+        teacherSessionReady = false;
+        const uid = await this.ensureAuth();
+        await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+        teacherSessionReady = true;
+        updateFirebaseStatus(true, "Đã kết nối Firebase • Quyền Giáo viên");
+        return uid;
+      },
+
+      async ensureTeacherAuth() {
+        if (!teacherToken) throw new Error("Thiếu mã Teacher Token");
+        const uid = await this.ensureAuth();
+        if (!teacherSessionReady) {
+          await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+          teacherSessionReady = true;
+        }
+        return uid;
+      },
+
+      async createRoom(roomData) {
+        const uid = await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomData.room_id}/meta`), {
+          ...roomData,
+          created_by: uid,
+          created_at: Date.now()
+        });
+      },
+
+      async updateRoomStatus(roomCode, status) {
+        await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomCode}/meta/status`), status);
+      },
+
+      async closeRoom(roomCode) {
+        await this.ensureTeacherAuth();
+        await update(ref(db, `rooms/${roomCode}/meta`), {
+          status: "ENDED",
+          closed_at: Date.now()
+        });
+      },
+
+      async reviveStudent(roomCode, studentId) {
+        await this.ensureTeacherAuth();
+        const stRef = ref(db, `rooms/${roomCode}/students/${studentId}`);
+        const snap = await get(stRef);
+        const cur = snap.exists() ? snap.val() : {};
+        const nextRevive = Number(cur.revive_count || 0) + 1;
+        await update(stRef, {
+          lives: 3,
+          revive_count: nextRevive,
+          updated_at: Date.now()
+        });
+      },
+
+      async loadRoomMeta(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+
+      async loadRoomStudents(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/students`));
+        return snap.exists() ? snap.val() : {};
+      },
+
+      async saveStudentProgress(roomCode, studentObj) {
+        await this.ensureAuth();
+        await set(
+          ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`),
+          { ...studentObj, updated_at: Date.now() }
+        );
+      },
+
+      async appendAnswer(roomCode, studentId, answerObj) {
+        await this.ensureAuth();
+        const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
+        const snap = await get(listRef);
+        const list = Array.isArray(snap.val()) ? snap.val() : [];
+        list.push({ ...answerObj, answered_at: Date.now() });
+        await set(listRef, list);
+      },
+
+      watchRoom(roomCode, onUpdate) {
+        if (stopWatch) stopWatch();
+        stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          const students = {};
+          Object.values(val.students || {}).forEach((st) => {
+            if (st?.student_id) students[st.student_id] = st;
+          });
+          const answers = Object.values(val.answers || {}).flatMap((arr) =>
+            Array.isArray(arr) ? arr : []
+          );
+          onUpdate({
+            meta: val.meta || null,
+            students,
+            answers
+          });
+        });
+        return stopWatch;
+      }
+    };
+
+    window.FirebaseBridge = FirebaseBridge;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      authReadyResolve();
+    });
+
+    FirebaseBridge.ensureAuth()
+      .then(async () => {
+        if (teacherToken) {
+          await FirebaseBridge.setTeacherToken(teacherToken);
+        } else {
+          updateFirebaseStatus(true, "Đã kết nối Firebase (gamec6-1ca83)");
+        }
+      })
+      .catch((err) => {
+        console.error("Firebase init error:", err);
+        updateFirebaseStatus(false, "Lỗi kết nối Firebase");
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mario Vượt Ải Phân Số - Toán 6 (Firebase Live)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Nunito', Verdana, sans-serif;
+      background-color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Giao diện bảng đen & pixel Mario ấm áp */
+    .mario-card {
+      background: #fffbeb;
+      border: 4px solid #1e293b;
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 #0f172a;
+    }
+
+    .mario-btn {
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #1e293b;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+    }
+
+    .mario-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e293b;
+    }
+
+    .mario-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .frac-display {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-weight: 900;
+      margin: 0 4px;
+    }
+    .frac-display .num {
+      border-bottom: 3px solid currentColor;
+      padding: 0 6px 3px;
+      min-width: 28px;
+      text-align: center;
+    }
+    .frac-display .den {
+      padding: 3px 6px 0;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 68%, #bae6fd 100%);
+    }
+
+    /* Nút điều khiển cảm ứng cho iPad / Điện thoại */
+    .touch-pad-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 3px solid #1e293b;
+      box-shadow: 0 4px 0 #1e293b;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .touch-pad-btn:active, .touch-pad-btn.pressed {
+      background: #fde047;
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e293b;
+    }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popScale 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- THANH TRẠNG THÁI FIREBASE GÓC TRÊN -->
+  <div id="top-status-bar" class="fixed top-2 right-2 z-50 flex items-center gap-2 bg-slate-900/90 text-white px-3 py-1.5 rounded-full border-2 border-slate-700 text-xs font-extrabold shadow-lg">
+    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" id="fb-dot"></span>
+    <span id="fb-status-badge" class="text-amber-300">Đang kết nối Firebase...</span>
+    <button id="btn-sound-toggle" onclick="toggleSound()" class="ml-1 px-2 py-0.5 rounded-full bg-slate-700 hover:bg-slate-600 text-white cursor-pointer" title="Bật/tắt âm thanh">
+      🔊
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 1: CỔNG VÀO PHÒNG (HỌC SINH & CHUYỂN CHẾ ĐỘ GIÁO VIÊN)        -->
+  <!-- ===================================================================== -->
+  <div id="screen-lobby" class="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-400">
+    <div class="mario-card w-full max-w-xl p-6 sm:p-8 animate-pop">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-xl bg-red-600 text-white font-black text-xs tracking-wider border-2 border-slate-900">
+          TOÁN 6 • PHÂN SỐ
+        </span>
+        <button onclick="switchToTeacherGate()" class="px-3.5 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-900 font-black text-xs border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] cursor-pointer">
+          👩‍🏫 Chế độ Giáo viên
+        </button>
+      </div>
+
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-500 border-4 border-slate-900 text-white text-3xl font-black shadow-[4px_4px_0_#0f172a] mb-3">
+          🍄
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          MARIO VƯỢT ẢI PHÂN SỐ
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+          Vượt qua 5 khối <span class="px-2 py-0.5 bg-amber-300 border-2 border-slate-900 rounded-md text-slate-900 font-black">?</span> • Đạt tối đa <strong>10 điểm</strong> • Tối đa <strong>10 HS/phòng</strong>
+        </p>
+      </div>
+
+      <!-- Thông báo lỗi / phòng đã đóng / IP bị khóa -->
+      <div id="lobby-alert" class="hidden mb-4 p-3.5 rounded-2xl border-2 font-extrabold text-sm leading-relaxed"></div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-black text-slate-800 mb-1">1. Mã phòng học (do Giáo viên cấp)</label>
+          <input
+            type="text"
+            id="inp-room-code"
+            maxlength="8"
+            placeholder="Ví dụ: MR4821"
+            class="w-full px-4 py-3 rounded-xl border-3 border-slate-900 bg-white text-lg font-black uppercase tracking-widest text-center text-blue-700 focus:outline-none focus:ring-4 focus:ring-amber-300"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-black text-slate-800 mb-1">2. Họ và tên học sinh</label>
+          <input
+            type="text"
+            id="inp-student-name"
+            maxlength="32"
+            placeholder="Nhập họ tên của em..."
+            class="w-full px-4 py-3 rounded-xl border-3 border-slate-900 bg-white text-base font-extrabold text-slate-900 focus:outline-none focus:ring-4 focus:ring-amber-300"
+            onkeydown="if(event.key==='Enter') handleStudentJoin()"
+          />
+        </div>
+
+        <button
+          id="btn-join-room"
+          onclick="handleStudentJoin()"
+          class="mario-btn w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white text-lg tracking-wide"
+        >
+          🚀 VÀO PHÒNG CHƠI NGAY
+        </button>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t-2 border-dashed border-amber-300"></div>
+          <span class="flex-shrink mx-3 text-xs font-black text-slate-500 uppercase">Hoặc trải nghiệm nhanh</span>
+          <div class="flex-grow border-t-2 border-dashed border-amber-300"></div>
+        </div>
+
+        <button
+          id="btn-demo-mode"
+          onclick="startDemoMode()"
+          class="mario-btn w-full py-3 bg-amber-300 hover:bg-amber-400 text-slate-900 text-base tracking-wide flex items-center justify-center gap-2"
+        >
+          <span>🎮 Vào chơi thử (Không cần mã phòng)</span>
+        </button>
+      </div>
+
+      <div class="mt-5 pt-4 border-t-2 border-dashed border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+        <span>❤️ 3 mạng sống (Hết mạng nhờ GV hồi sinh)</span>
+        <span id="lobby-ip-badge">🌐 Đang kiểm tra phiên...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 2: XÁC THỰC & DASHBOARD GIÁO VIÊN                            -->
+  <!-- ===================================================================== -->
+  <div id="screen-teacher" class="hidden min-h-screen w-full p-3 sm:p-6 bg-slate-900 text-slate-100 overflow-y-auto">
+    <div class="max-w-7xl mx-auto space-y-5 pt-7">
+
+      <!-- Thanh tiêu đề & Xác thực Teacher Token -->
+      <div class="bg-slate-800 border-3 border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl font-black border-2 border-slate-950">
+            👩‍🏫
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-amber-300">DASHBOARD GIÁO VIÊN • MARIO TOÁN 6</h2>
+            <p class="text-xs sm:text-sm text-slate-300 font-bold">
+              Giám sát trực tiếp kết quả từng câu (10 điểm) • Hồi sinh học sinh • Quản lý phòng tối đa 10 HS
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            type="password"
+            id="inp-teacher-token"
+            value="GV6A1"
+            placeholder="Mã Token (GV6A1)"
+            class="px-3 py-2 rounded-xl bg-slate-950 border-2 border-amber-400 text-amber-300 font-black text-sm w-40 focus:outline-none"
+          />
+          <button onclick="verifyTeacherTokenUI()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm cursor-pointer">
+            🔑 Xác thực
+          </button>
+          <button onclick="backToStudentLobby()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm cursor-pointer">
+            ← Về cổng HS
+          </button>
+        </div>
+      </div>
+
+      <!-- Khu vực tạo phòng / Quản lý phòng đang mở -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Cột 1: Tạo phòng mới & Chia sẻ -->
+        <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-base font-black text-emerald-400 uppercase tracking-wider mb-3">1. Tạo & Quản lý phòng học</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Tên lớp học</label>
+                <input
+                  type="text"
+                  id="inp-class-name"
+                  value="Lớp 6A1"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-900 border-2 border-slate-600 text-white font-bold text-sm"
+                />
+              </div>
+              <div class="flex gap-2">
+                <button onclick="teacherCreateNewRoom()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
+                  ➕ Tạo mã phòng mới
+                </button>
+                <button id="btn-close-room" onclick="teacherCloseRoom()" disabled class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm cursor-pointer">
+                  🔒 Đóng phòng
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thẻ hiển thị mã phòng & link chia sẻ -->
+          <div id="teacher-room-box" class="p-4 rounded-xl bg-slate-950 border-2 border-amber-400/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">MÃ PHÒNG HIỆN TẠI:</span>
+              <span id="gv-room-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-700 text-slate-300">CHƯA TẠO</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="gv-room-code-display" class="text-3xl font-black tracking-widest text-amber-300">------</span>
+              <button onclick="copyRoomShareLink()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">
+                📋 Sao chép Link HS
+              </button>
+            </div>
+            <div id="gv-share-url-text" class="text-[11px] text-slate-400 break-all font-mono bg-slate-900 p-2 rounded-lg">
+              Tạo phòng mới để lấy đường dẫn gửi cho học sinh...
+            </div>
+            <div id="gv-toast" class="text-xs font-extrabold text-emerald-400 min-h-[18px]"></div>
+          </div>
+        </div>
+
+        <!-- Cột 2 & 3: Bảng tổng hợp 10 Học sinh & Nút Hồi sinh -->
+        <div class="lg:col-span-2 bg-slate-800 border-2 border-slate-700 rounded-2xl p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-black text-sky-400 uppercase tracking-wider">
+              2. Danh sách Học sinh trong phòng (<span id="gv-student-count" class="text-amber-300">0</span>/10)
+            </h3>
+            <span class="text-xs font-bold text-slate-400">
+              Mỗi câu đúng = +2 điểm (5 câu = 10 điểm) • Hết 3 mạng bấm Hồi sinh
+            </span>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-slate-700 text-xs font-black text-slate-400 uppercase">
+                  <th class="py-2.5 px-3">Học sinh</th>
+                  <th class="py-2.5 px-3 text-center">Mạng sống</th>
+                  <th class="py-2.5 px-3 text-center">Tiến độ</th>
+                  <th class="py-2.5 px-3 text-center">Điểm số</th>
+                  <th class="py-2.5 px-3 text-center">Trạng thái</th>
+                  <th class="py-2.5 px-3 text-right">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="gv-students-tbody" class="divide-y divide-slate-700/70 text-sm font-bold">
+                <tr>
+                  <td colspan="6" class="py-8 text-center text-slate-400">
+                    Chưa có học sinh nào vào phòng. Hãy tạo phòng và gửi mã cho học sinh!
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng chi tiết từng câu trả lời Đúng / Sai theo thời gian thực -->
+      <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-black text-amber-300 uppercase tracking-wider">
+            3. Nhật ký nhập đáp án của Học sinh (Thời gian thực)
+          </h3>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">C1: (-8):15 = <b>-8/15</b></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">C2: 14:(-25) = <b>14/-25</b></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">C3: (-11):(-13) = <b>-11/-13</b></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">C4: 0:7 = <b>0/7</b></span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">C5: (-24):7 = <b>-24/7</b></span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-72 overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-900">
+              <tr class="border-b-2 border-slate-700 text-xs font-black text-slate-400 uppercase">
+                <th class="py-2.5 px-3">Thời gian</th>
+                <th class="py-2.5 px-3">Học sinh</th>
+                <th class="py-2.5 px-3">Câu hỏi</th>
+                <th class="py-2.5 px-3">HS đã nhập</th>
+                <th class="py-2.5 px-3">Đáp án chuẩn</th>
+                <th class="py-2.5 px-3 text-center">Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="gv-answers-tbody" class="divide-y divide-slate-700/70 text-sm font-bold">
+              <tr>
+                <td colspan="6" class="py-6 text-center text-slate-400">
+                  Chưa có lượt nhập câu trả lời nào.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 3: SÂN CHƠI MARIO TOÁN HỌC (HTML5 CANVAS 2D)                 -->
+  <!-- ===================================================================== -->
+  <div id="screen-game" class="hidden fixed inset-0 w-full h-full flex flex-col bg-sky-300">
+    <!-- HUD thông tin trên cùng -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-slate-900 text-white border-b-4 border-slate-950 z-20 pr-56">
+      <div class="flex items-center gap-3">
+        <span id="hud-room-badge" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs sm:text-sm">
+          PHÒNG: <span id="hud-room-code">------</span>
+        </span>
+        <span class="font-extrabold text-xs sm:text-sm text-sky-300 truncate max-w-[140px] sm:max-w-[220px]" id="hud-student-name">
+          Học sinh
+        </span>
+        <button
+          id="btn-exit-demo"
+          onclick="exitDemoToLobby()"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-300 font-black text-xs border border-slate-500 cursor-pointer"
+          title="Thoát chế độ chơi thử về cổng chính"
+        >
+          ← Về cổng chính
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-5 text-sm sm:text-base font-black">
+        <div class="flex items-center gap-1 bg-slate-800 px-3 py-1 rounded-xl border border-slate-700" title="Mạng sống">
+          <span id="hud-lives">❤️❤️❤️</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1 rounded-xl border border-slate-700 text-amber-300">
+          <span>⭐ Điểm:</span>
+          <span id="hud-score">0</span><span>/10</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1 rounded-xl border border-slate-700 text-emerald-300">
+          <span>❓ Câu:</span>
+          <span id="hud-solved">0</span><span>/5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khu vực Canvas game -->
+    <div class="relative flex-1 w-full min-h-0">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Hướng dẫn phím tắt gọn góc trái trên -->
+      <div class="hidden sm:flex items-center gap-2 absolute top-3 left-3 bg-slate-900/75 text-white px-3 py-1.5 rounded-xl text-xs font-bold pointer-events-none">
+        <span>⬅️ ➡️ / A D: Di chuyển</span>
+        <span>•</span>
+        <span>⬆️ / W / Space: Nhảy húc khối <b>?</b></span>
+      </div>
+
+      <!-- BỘ NÚT CẢM ỨNG CHO IPAD / ĐIỆN THOẠI -->
+      <div class="sm:hidden fixed bottom-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
+        <div class="flex items-center gap-3 pointer-events-auto">
+          <button id="touch-left" class="touch-pad-btn" aria-label="Sang trái">⬅️</button>
+          <button id="touch-right" class="touch-pad-btn" aria-label="Sang phải">➡️</button>
+        </div>
+        <div class="pointer-events-auto">
+          <button id="touch-jump" class="touch-pad-btn !w-20 !bg-amber-300" aria-label="Nhảy">⬆️</button>
+        </div>
+      </div>
+
+      <!-- OVERLAY 1: HỘP CÂU HỎI TOÁN HỌC KHI HÚC KHỐI [?] -->
+      <div id="modal-question" class="hidden fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-4">
+        <div class="mario-card w-full max-w-lg p-6 animate-pop">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="q-modal-badge" class="px-3 py-1 rounded-xl bg-amber-300 border-2 border-slate-900 text-xs font-black text-slate-900">
+              CÂU HỎI SỐ 1 / 5 (+2 ĐIỂM)
+            </span>
+            <span id="q-modal-lives" class="text-base font-black">❤️❤️❤️</span>
+          </div>
+
+          <p id="q-modal-text" class="text-base sm:text-lg font-black text-slate-900 mb-5 leading-snug"></p>
+
+          <div class="flex flex-col items-center justify-center bg-white p-4 rounded-2xl border-3 border-slate-900 mb-4">
+            <span class="text-xs font-extrabold text-slate-500 uppercase mb-2">Nhập Tử số và Mẫu số (giữ nguyên dấu nếu có)</span>
+            <div class="inline-flex flex-col items-center gap-1.5">
+              <input
+                type="text"
+                id="inp-frac-num"
+                placeholder="Tử số"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') document.getElementById('inp-frac-den').focus()"
+                class="w-28 px-3 py-2 text-center text-xl font-black text-blue-700 border-3 border-slate-900 rounded-xl focus:outline-none focus:ring-4 focus:ring-amber-300"
+              />
+              <div class="w-32 h-1 bg-slate-900 rounded-full"></div>
+              <input
+                type="text"
+                id="inp-frac-den"
+                placeholder="Mẫu số"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') submitFractionAnswer()"
+                class="w-28 px-3 py-2 text-center text-xl font-black text-blue-700 border-3 border-slate-900 rounded-xl focus:outline-none focus:ring-4 focus:ring-amber-300"
+              />
+            </div>
+          </div>
+
+          <div id="q-modal-feedback" class="text-center text-sm font-black min-h-[22px] mb-3"></div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="closeQuestionModal()" class="mario-btn flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
+              Để sau
+            </button>
+            <button onclick="submitFractionAnswer()" class="mario-btn flex-[2] py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-base">
+              ✔ Nộp đáp án
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 2: HẾT 3 MẠNG SỐNG (CHỜ GIÁO VIÊN HỒI SINH HOẶC TỰ HỒI SINH KHI CHƠI THỬ) -->
+      <div id="modal-gameover" class="hidden fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-4">
+        <div class="mario-card w-full max-w-md p-6 text-center animate-pop border-rose-600">
+          <div class="text-5xl mb-3">💔</div>
+          <h2 class="text-2xl font-black text-rose-600 mb-2">HẾT 3 MẠNG SỐNG!</h2>
+
+          <!-- Nội dung khi học sinh đang trong phòng học thật -->
+          <div id="gameover-room-box">
+            <p class="text-sm sm:text-base font-bold text-slate-700 mb-4 leading-relaxed">
+              Mario đã hết cả 3 trái tim. Hãy giơ tay báo Giáo viên bấm nút <span class="px-2 py-0.5 bg-pink-200 text-pink-900 rounded-md font-black">💖 Hồi sinh</span> trên Dashboard để tiếp tục chinh phục các câu hỏi nhé!
+            </p>
+            <div class="p-3 rounded-xl bg-amber-100 border-2 border-amber-400 text-xs font-extrabold text-amber-900 flex items-center justify-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+              <span>Đang tự động lắng nghe tín hiệu hồi sinh từ Giáo viên...</span>
+            </div>
+          </div>
+
+          <!-- Nội dung khi đang ở Chế độ chơi thử -->
+          <div id="gameover-demo-box" class="hidden space-y-3">
+            <p class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
+              Bạn đã hết 3 mạng trong <strong>Chế độ chơi thử</strong>. Bạn có thể tự hồi sinh ngay để luyện tập tiếp!
+            </p>
+            <button
+              onclick="demoSelfRevive()"
+              class="mario-btn w-full py-3 bg-pink-500 hover:bg-pink-600 text-white text-base"
+            >
+              💖 Tự hồi sinh (Chơi thử)
+            </button>
+            <button
+              onclick="exitDemoToLobby()"
+              class="mario-btn w-full py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm"
+            >
+              ← Quay về cổng vào phòng
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 3: HOÀN THÀNH XUẤT SẮC 5 CÂU (10 ĐIỂM) -->
+      <div id="modal-victory" class="hidden fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-4">
+        <div class="mario-card w-full max-w-md p-6 text-center animate-pop">
+          <div class="text-5xl mb-2">🏆🍄🎉</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-emerald-600 mb-2">CHIẾN THẮNG!</h2>
+          <p class="text-base font-extrabold text-slate-800 mb-3">
+            Chúc mừng <span id="vic-student-name" class="text-blue-700"></span> đã hoàn thành 5 thử thách phân số!
+          </p>
+          <div class="p-4 rounded-2xl bg-amber-100 border-3 border-slate-900 mb-4">
+            <div class="text-xs font-black text-slate-600 uppercase">Tổng điểm đạt được</div>
+            <div class="text-4xl font-black text-red-600 mt-1"><span id="vic-score">10</span> / 10 điểm</div>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <button onclick="document.getElementById('modal-victory').classList.add('hidden')" class="mario-btn w-full py-3 bg-sky-500 hover:bg-sky-600 text-white text-base">
+              Tiếp tục dạo chơi trong màn
+            </button>
+            <button id="btn-vic-replay-demo" onclick="replayDemoMode()" class="hidden mario-btn w-full py-2.5 bg-amber-300 hover:bg-amber-400 text-slate-900 text-sm">
+              🔄 Chơi lại từ đầu (Chơi thử)
+            </button>
+            <button id="btn-vic-exit-demo" onclick="exitDemoToLobby()" class="hidden mario-btn w-full py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
+              ← Quay về cổng vào phòng
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 4: GIÁO VIÊN ĐÃ ĐÓNG PHÒNG -->
+      <div id="modal-room-closed" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
+        <div class="mario-card w-full max-w-md p-6 text-center animate-pop">
+          <div class="text-5xl mb-3">🔒</div>
+          <h2 class="text-2xl font-black text-slate-900 mb-2">PHÒNG HỌC ĐÃ ĐÓNG</h2>
+          <p class="text-sm font-bold text-slate-600 mb-5 leading-relaxed">
+            Giáo viên đã kết thúc phòng học này. Phiên và IP cũ của phòng đã được khóa để không thể truy cập lại. Vui lòng nhập mã phòng mới!
+          </p>
+          <button onclick="forceResetToNewRoom()" class="mario-btn w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 text-base">
+            Nhập mã phòng mới
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIC GAME MARIO + KIỂM TRA IP/PHIÊN + BỘ CÂU HỎI PHÂN SỐ             -->
+  <!-- ===================================================================== -->
+  <script>
+    /* ---------- 1. DANH SÁCH 5 CÂU HỎI CHUẨN ĐỀ BÀI (TỔNG 10 ĐIỂM) ---------- */
+    const QUESTIONS = [
+      {
+        id: 1,
+        prompt: "Viết kết quả phép chia (-8) : 15 dưới dạng phân số.",
+        num: "-8",
+        den: "15",
+        displayAns: "-8/15"
+      },
+      {
+        id: 2,
+        prompt: "Viết kết quả phép chia 14 : (-25) dưới dạng phân số.",
+        num: "14",
+        den: "-25",
+        displayAns: "14/-25"
+      },
+      {
+        id: 3,
+        prompt: "Viết kết quả phép chia (-11) : (-13) dưới dạng phân số.",
+        num: "-11",
+        den: "-13",
+        displayAns: "-11/-13"
+      },
+      {
+        id: 4,
+        prompt: "Viết kết quả phép chia 0 : 7 dưới dạng phân số.",
+        num: "0",
+        den: "7",
+        displayAns: "0/7"
+      },
+      {
+        id: 5,
+        prompt: "Viết kết quả phép chia (-24) : 7 dưới dạng phân số.",
+        num: "-24",
+        den: "7",
+        displayAns: "-24/7"
+      }
+    ];
+
+    /* ---------- 2. ÂM THANH WEB AUDIO API (KHÔNG CẦN FILE MP3 NGOÀI) ---------- */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btn-sound-toggle").textContent = soundEnabled ? "🔊" : "🔇";
+    }
+
+    function playTone(freq, type, duration, delay = 0, vol = 0.14) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    const SFX = {
+      jump() {
+        playTone(330, "square", 0.09, 0, 0.1);
+        playTone(520, "square", 0.12, 0.06, 0.1);
+      },
+      coin() {
+        playTone(987.77, "sine", 0.08, 0, 0.14);
+        playTone(1318.51, "sine", 0.22, 0.07, 0.14);
+      },
+      bump() {
+        playTone(180, "triangle", 0.12, 0, 0.15);
+      },
+      correct() {
+        playTone(523.25, "triangle", 0.11, 0, 0.15);
+        playTone(659.25, "triangle", 0.11, 0.09, 0.15);
+        playTone(783.99, "triangle", 0.11, 0.18, 0.15);
+        playTone(1046.5, "triangle", 0.28, 0.27, 0.16);
+      },
+      wrong() {
+        playTone(240, "sawtooth", 0.18, 0, 0.14);
+        playTone(175, "sawtooth", 0.26, 0.15, 0.14);
+      },
+      revive() {
+        playTone(440, "sine", 0.1, 0, 0.15);
+        playTone(554.37, "sine", 0.1, 0.08, 0.15);
+        playTone(659.25, "sine", 0.1, 0.16, 0.15);
+        playTone(880, "sine", 0.3, 0.24, 0.16);
+      }
+    };
+
+    /* ---------- 3. QUẢN LÝ IP, PHIÊN CŨ & KHÓA PHÒNG ĐÃ ĐÓNG ---------- */
+    const LS_CLOSED_ROOMS = "mario_toan6_closed_rooms_v1";
+    const LS_ACTIVE_SESSION = "mario_toan6_active_session_v1";
+    let clientPublicIP = "unknown";
+
+    async function fetchClientIP() {
+      const badge = document.getElementById("lobby-ip-badge");
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3200);
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) {
+            clientPublicIP = String(data.ip).trim();
+            if (badge) badge.textContent = `🌐 IP phiên: ${clientPublicIP}`;
+            return clientPublicIP;
+          }
+        }
+      } catch (err) {
+        // Fallback nếu mạng chặn api.ipify.org
+      }
+      clientPublicIP = "local-" + (sessionStorage.getItem("mario_tab_salt") || (() => {
+        const s = Math.random().toString(36).slice(2, 8);
+        sessionStorage.setItem("mario_tab_salt", s);
+        return s;
+      })());
+      if (badge) badge.textContent = "🌐 Phiên độc lập sẵn sàng";
+      return clientPublicIP;
+    }
+
+    function getClosedRoomRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function markRoomClosedLocally(roomCode, ipAddr) {
+      if (!roomCode) return;
+      const records = getClosedRoomRecords();
+      records[roomCode.toUpperCase()] = {
+        closedAt: Date.now(),
+        blockedIp: ipAddr || clientPublicIP
+      };
+      localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(records));
+      localStorage.removeItem(LS_ACTIVE_SESSION);
+    }
+
+    function isRoomBlockedLocally(roomCode, ipAddr) {
+      const records = getClosedRoomRecords();
+      const rec = records[(roomCode || "").toUpperCase()];
+      if (!rec) return false;
+      // Chặn hoàn toàn mã phòng đã đóng & IP cũ đã dùng trong phòng đó
+      return true;
+    }
+
+    function showLobbyAlert(msg, isError = true) {
+      const box = document.getElementById("lobby-alert");
+      box.textContent = msg;
+      box.classList.remove("hidden", "bg-rose-100", "border-rose-500", "text-rose-900", "bg-emerald-100", "border-emerald-500", "text-emerald-900");
+      if (isError) {
+        box.classList.add("bg-rose-100", "border-rose-500", "text-rose-900");
+      } else {
+        box.classList.add("bg-emerald-100", "border-emerald-500", "text-emerald-900");
+      }
+    }
+
+    /* ---------- 4. TRẠNG THÁI CHUNG CỦA ỨNG DỤNG ---------- */
+    const appState = {
+      mode: "LOBBY", // LOBBY | TEACHER | GAME
+      isDemo: false,
+      roomCode: "",
+      studentId: "",
+      studentName: "",
+      lives: 3,
+      score: 0,
+      solvedIds: [],
+      reviveCount: 0,
+      teacherRoomCode: "",
+      activeQuestionIndex: null,
+      isGameFrozen: false
+    };
+
+    /* ---------- 5. CHUYỂN ĐỔI GIỮA CHẾ ĐỘ HỌC SINH & GIÁO VIÊN ---------- */
+    function switchToTeacherGate() {
+      appState.mode = "TEACHER";
+      document.getElementById("screen-lobby").classList.add("hidden");
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-teacher").classList.remove("hidden");
+
+      const savedRoom = sessionStorage.getItem("mario_gv_active_room");
+      if (savedRoom && window.FirebaseBridge && window.FirebaseBridge.isTeacher) {
+        bindTeacherDashboard(savedRoom);
+      }
+    }
+
+    function backToStudentLobby() {
+      appState.mode = "LOBBY";
+      document.getElementById("screen-teacher").classList.add("hidden");
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-lobby").classList.remove("hidden");
+    }
+
+    async function verifyTeacherTokenUI() {
+      const token = document.getElementById("inp-teacher-token").value.trim();
+      const toast = document.getElementById("gv-toast");
+      if (!token) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Vui lòng nhập mã Teacher Token (ví dụ: GV6A1)!";
+        return;
+      }
+      try {
+        await window.FirebaseBridge.setTeacherToken(token);
+        toast.style.color = "#86efac";
+        toast.textContent = "✔ Xác thực quyền Giáo viên thành công!";
+      } catch (err) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Lỗi xác thực: " + err.message;
+      }
+    }
+
+    function generateRoomCode6() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "MR";
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    async function teacherCreateNewRoom() {
+      const toast = document.getElementById("gv-toast");
+      const tokenInput = document.getElementById("inp-teacher-token").value.trim();
+      const className = document.getElementById("inp-class-name").value.trim() || "Lớp 6A1";
+
+      try {
+        if (!window.FirebaseBridge.isTeacher && tokenInput) {
+          await window.FirebaseBridge.setTeacherToken(tokenInput);
+        }
+        const roomCode = generateRoomCode6();
+        await window.FirebaseBridge.createRoom({
+          room_id: roomCode,
+          class_name: className,
+          topic: "Phân số với tử và mẫu là số nguyên (Toán 6)",
+          max_students: 10,
+          status: "RACING",
+          questions: QUESTIONS
+        });
+
+        sessionStorage.setItem("mario_gv_active_room", roomCode);
+        bindTeacherDashboard(roomCode);
+        toast.style.color = "#86efac";
+        toast.textContent = `✔ Đã tạo phòng ${roomCode} (Tối đa 10 HS)!`;
+      } catch (err) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Không thể tạo phòng: " + err.message;
+      }
+    }
+
+    function bindTeacherDashboard(roomCode) {
+      appState.teacherRoomCode = roomCode;
+      document.getElementById("gv-room-code-display").textContent = roomCode;
+
+      const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
+      document.getElementById("gv-share-url-text").textContent = shareUrl;
+      document.getElementById("btn-close-room").disabled = false;
+
+      window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {
+        renderTeacherDashboard(meta, students, answers);
+      });
+    }
+
+    function renderTeacherDashboard(meta, studentsMap, answersList) {
+      const statusPill = document.getElementById("gv-room-status-pill");
+      const closeBtn = document.getElementById("btn-close-room");
+
+      if (meta && meta.status === "ENDED") {
+        statusPill.textContent = "ĐÃ ĐÓNG PHÒNG";
+        statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white";
+        closeBtn.disabled = true;
+      } else {
+        statusPill.textContent = "ĐANG MỞ (RACING)";
+        statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-slate-950";
+        closeBtn.disabled = false;
+      }
+
+      const studentArr = Object.values(studentsMap || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById("gv-student-count").textContent = studentArr.length;
+
+      const tbody = document.getElementById("gv-students-tbody");
+      if (studentArr.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Chưa có học sinh nào vào phòng.</td></tr>`;
+      } else {
+        tbody.innerHTML = studentArr.map((st) => {
+          const lives = Math.max(0, Math.min(3, Number(st.lives ?? 3)));
+          const hearts = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+          const isDead = lives <= 0;
+          const solvedCount = Array.isArray(st.solved_ids) ? st.solved_ids.length : (st.solved_count || 0);
+          const score = Number(st.score || 0);
+
+          let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Đang vượt ải</span>`;
+          if (solvedCount >= 5) {
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-amber-400/20 text-amber-300 border border-amber-400/40">🏆 Hoàn thành</span>`;
+          } else if (isDead) {
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-black bg-rose-500/25 text-rose-300 border border-rose-500/50 animate-pulse">💀 Hết 3 mạng</span>`;
+          }
+
+          const reviveBtn = isDead
+            ? `<button onclick="teacherReviveStudent('${st.student_id}')" class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-black text-xs shadow cursor-pointer">💖 Hồi sinh</button>`
+            : `<span class="text-xs text-slate-500">—</span>`;
+
+          return `
+            <tr class="hover:bg-slate-700/40">
+              <td class="py-3 px-3">
+                <div class="font-black text-white">${escapeHtml(st.name || "Học sinh")}</div>
+                <div class="text-[11px] text-slate-400">IP: ${escapeHtml(st.ip || "ẩn")}</div>
+              </td>
+              <td class="py-3 px-3 text-center text-base">${hearts}</td>
+              <td class="py-3 px-3 text-center text-sky-300">${solvedCount}/5 câu</td>
+              <td class="py-3 px-3 text-center text-lg font-black text-amber-300">${score}/10</td>
+              <td class="py-3 px-3 text-center">${statusBadge}</td>
+              <td class="py-3 px-3 text-right">${reviveBtn}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Nhật ký câu trả lời Đúng / Sai theo thời gian thực
+      const ansTbody = document.getElementById("gv-answers-tbody");
+      const sortedAns = [...(answersList || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+
+      if (sortedAns.length === 0) {
+        ansTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có lượt nhập câu trả lời nào.</td></tr>`;
+      } else {
+        ansTbody.innerHTML = sortedAns.map((item) => {
+          const timeStr = item.answered_at
+            ? new Date(item.answered_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+            : "--:--";
+          const resBadge = item.is_correct
+            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-slate-950">✔ ĐÚNG (+2đ)</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white">✘ SAI (-1❤️)</span>`;
+
+          return `
+            <tr class="hover:bg-slate-700/40">
+              <td class="py-2.5 px-3 text-xs text-slate-400 font-mono">${timeStr}</td>
+              <td class="py-2.5 px-3 text-white font-extrabold">${escapeHtml(item.student_name || "")}</td>
+              <td class="py-2.5 px-3 text-sky-300">Câu ${item.question_id}</td>
+              <td class="py-2.5 px-3 font-mono text-base ${item.is_correct ? "text-emerald-300" : "text-rose-300"}">${escapeHtml(item.submitted || "")}</td>
+              <td class="py-2.5 px-3 font-mono text-amber-300">${escapeHtml(item.expected || "")}</td>
+              <td class="py-2.5 px-3 text-center">${resBadge}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    async function teacherReviveStudent(studentId) {
+      if (!appState.teacherRoomCode || !studentId) return;
+      const toast = document.getElementById("gv-toast");
+      try {
+        await window.FirebaseBridge.reviveStudent(appState.teacherRoomCode, studentId);
+        toast.style.color = "#f472b6";
+        toast.textContent = "💖 Đã hồi sinh 3 mạng sống cho học sinh!";
+      } catch (err) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Lỗi hồi sinh: " + err.message;
+      }
+    }
+
+    async function teacherCloseRoom() {
+      if (!appState.teacherRoomCode) return;
+      const toast = document.getElementById("gv-toast");
+      try {
+        await window.FirebaseBridge.closeRoom(appState.teacherRoomCode);
+        markRoomClosedLocally(appState.teacherRoomCode, clientPublicIP);
+        toast.style.color = "#fbbf24";
+        toast.textContent = `🔒 Đã đóng phòng ${appState.teacherRoomCode}. Học sinh không thể dùng IP/mã cũ vào lại!`;
+      } catch (err) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Lỗi đóng phòng: " + err.message;
+      }
+    }
+
+    function copyRoomShareLink() {
+      const url = document.getElementById("gv-share-url-text").textContent;
+      if (!url || !url.startsWith("http")) return;
+      const temp = document.createElement("textarea");
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+
+      const toast = document.getElementById("gv-toast");
+      toast.style.color = "#38bdf8";
+      toast.textContent = "📋 Đã sao chép đường link phòng học gửi học sinh!";
+    }
+
+    /* ---------- 6. HỌC SINH THAM GIA PHÒNG (KIỂM TRA ĐÓNG PHÒNG, IP CŨ, MAX 10 HS) ---------- */
+    async function handleStudentJoin() {
+      initAudio();
+      const rawCode = document.getElementById("inp-room-code").value.trim().toUpperCase();
+      const studentName = document.getElementById("inp-student-name").value.trim();
+      const btn = document.getElementById("btn-join-room");
+
+      if (!rawCode) {
+        showLobbyAlert("⚠️ Vui lòng nhập Mã phòng do Giáo viên cung cấp!");
+        return;
+      }
+      if (!studentName) {
+        showLobbyAlert("⚠️ Vui lòng nhập Họ và tên của em!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang kiểm tra phòng...";
+
+      try {
+        const ip = await fetchClientIP();
+
+        // 1. Kiểm tra bộ nhớ cục bộ xem phòng này đã từng bị đóng trên trình duyệt/IP này chưa
+        if (isRoomBlockedLocally(rawCode, ip)) {
+          showLobbyAlert("🔒 Phòng học này đã được Giáo viên đóng! Hệ thống không sử dụng lại IP/phiên cũ. Vui lòng nhập mã phòng mới.");
+          document.getElementById("inp-room-code").value = "";
+          btn.disabled = false;
+          btn.textContent = "🚀 VÀO PHÒNG CHƠI NGAY";
+          return;
+        }
+
+        // 2. Tải thông tin phòng từ Firebase
+        const meta = await window.FirebaseBridge.loadRoomMeta(rawCode);
+        if (!meta) {
+          showLobbyAlert("❌ Không tìm thấy mã phòng này! Hãy kiểm tra lại với Giáo viên.");
+          btn.disabled = false;
+          btn.textContent = "🚀 VÀO PHÒNG CHƠI NGAY";
+          return;
+        }
+
+        // 3. Nếu Giáo viên đã đóng phòng (status === "ENDED"), khóa vĩnh viễn IP & mã phòng cũ
+        if (meta.status === "ENDED") {
+          markRoomClosedLocally(rawCode, ip);
+          showLobbyAlert("🔒 Phòng học này đã được Giáo viên đóng! Không lấy lại IP/phiên cũ. Hãy nhập mã phòng mới.");
+          document.getElementById("inp-room-code").value = "";
+          btn.disabled = false;
+          btn.textContent = "🚀 VÀO PHÒNG CHƠI NGAY";
+          return;
+        }
+
+        // 4. Kiểm tra danh sách học sinh hiện tại trong phòng (Tối đa 10 học sinh)
+        const existingStudents = await window.FirebaseBridge.loadRoomStudents(rawCode);
+        const studentList = Object.values(existingStudents || {});
+
+        // Kiểm tra xem IP này có từng nằm trong một phòng đã đóng khác không -> luôn cấp student_id mới cho mỗi phòng
+        const uid = await window.FirebaseBridge.ensureAuth();
+        const sessionNonce = Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        const newStudentId = `${uid}_${sessionNonce}`;
+
+        if (studentList.length >= 10) {
+          showLobbyAlert("🚫 Phòng đã đủ tối đa 10 học sinh! Vui lòng xin Giáo viên mã phòng khác.");
+          btn.disabled = false;
+          btn.textContent = "🚀 VÀO PHÒNG CHƠI NGAY";
+          return;
+        }
+
+        // 5. Khởi tạo trạng thái học sinh mới lên Firebase
+        appState.isDemo = false;
+        appState.roomCode = rawCode;
+        appState.studentId = newStudentId;
+        appState.studentName = studentName;
+        appState.lives = 3;
+        appState.score = 0;
+        appState.solvedIds = [];
+        appState.reviveCount = 0;
+        appState.isGameFrozen = false;
+
+        await window.FirebaseBridge.saveStudentProgress(rawCode, {
+          student_id: newStudentId,
+          name: studentName,
+          ip: clientPublicIP,
+          lives: 3,
+          score: 0,
+          solved_ids: [],
+          solved_count: 0,
+          revive_count: 0
+        });
+
+        localStorage.setItem(LS_ACTIVE_SESSION, JSON.stringify({
+          roomCode: rawCode,
+          studentId: newStudentId,
+          ip: clientPublicIP
+        }));
+
+        // Lắng nghe thay đổi từ Giáo viên (Đóng phòng hoặc Hồi sinh)
+        window.FirebaseBridge.watchRoom(rawCode, ({ meta, students }) => {
+          if (appState.isDemo || appState.roomCode !== rawCode) return;
+
+          if (meta && meta.status === "ENDED") {
+            markRoomClosedLocally(rawCode, clientPublicIP);
+            appState.isGameFrozen = true;
+            document.getElementById("modal-room-closed").classList.remove("hidden");
+            return;
+          }
+
+          const myData = students ? students[newStudentId] : null;
+          if (myData) {
+            const serverRevive = Number(myData.revive_count || 0);
+            if (serverRevive > appState.reviveCount) {
+              appState.reviveCount = serverRevive;
+              appState.lives = Number(myData.lives ?? 3);
+              appState.isGameFrozen = false;
+              document.getElementById("modal-gameover").classList.add("hidden");
+              respawnMarioSafe();
+              SFX.revive();
+              updateHUD();
+              addFloatingText(mario.x + 20, mario.y - 25, "GV ĐÃ HỒI SINH +3❤️", "#f472b6");
+            }
+          }
+        });
+
+        startMarioGameScreen();
+      } catch (err) {
+        showLobbyAlert("Lỗi kết nối phòng học: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 VÀO PHÒNG CHƠI NGAY";
+      }
+    }
+
+    /* ---------- 6B. CHẾ ĐỘ VÀO CHƠI THỬ (DEMO / PRACTICE MODE) ---------- */
+    function startDemoMode() {
+      initAudio();
+      const enteredName = document.getElementById("inp-student-name").value.trim();
+
+      appState.isDemo = true;
+      appState.roomCode = "CHƠI THỬ";
+      appState.studentId = "demo_guest";
+      appState.studentName = enteredName || "Khách chơi thử";
+      appState.lives = 3;
+      appState.score = 0;
+      appState.solvedIds = [];
+      appState.reviveCount = 0;
+      appState.activeQuestionIndex = null;
+      appState.isGameFrozen = false;
+
+      // Đặt lại toàn bộ vật phẩm và khối câu hỏi cho lượt chơi thử mới
+      questionBlocks = [];
+      mario.x = 90;
+      mario.vx = 0;
+      mario.vy = 0;
+      cameraX = 0;
+      floatingTexts = [];
+
+      document.getElementById("modal-gameover").classList.add("hidden");
+      document.getElementById("modal-victory").classList.add("hidden");
+      document.getElementById("modal-question").classList.add("hidden");
+
+      startMarioGameScreen();
+      addFloatingText(mario.x + 20, mario.y - 30, "CHẾ ĐỘ CHƠI THỬ 🎮", "#fde047");
+    }
+
+    function demoSelfRevive() {
+      if (!appState.isDemo) return;
+      appState.reviveCount += 1;
+      appState.lives = 3;
+      appState.isGameFrozen = false;
+      document.getElementById("modal-gameover").classList.add("hidden");
+      respawnMarioSafe();
+      SFX.revive();
+      updateHUD();
+      addFloatingText(mario.x + 20, mario.y - 25, "ĐÃ HỒI SINH +3❤️", "#f472b6");
+    }
+
+    function replayDemoMode() {
+      startDemoMode();
+    }
+
+    function exitDemoToLobby() {
+      appState.isDemo = false;
+      appState.isGameFrozen = false;
+      keys.left = false;
+      keys.right = false;
+      keys.jump = false;
+      document.getElementById("modal-gameover").classList.add("hidden");
+      document.getElementById("modal-victory").classList.add("hidden");
+      document.getElementById("modal-question").classList.add("hidden");
+      backToStudentLobby();
+    }
+
+    function forceResetToNewRoom() {
+      document.getElementById("modal-room-closed").classList.add("hidden");
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-lobby").classList.remove("hidden");
+      document.getElementById("inp-room-code").value = "";
+      history.replaceState({}, "", location.pathname);
+      showLobbyAlert("🔒 Phòng cũ đã đóng và xóa phiên IP cũ. Vui lòng nhập mã phòng mới!", true);
+    }
+
+    /* ---------- 7. ENGINE GAME MARIO 2D (HTML5 CANVAS) ---------- */
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const WORLD_WIDTH = 3400;
+    const GROUND_Y_OFFSET = 96; // Chiều cao mặt đất tính từ đáy canvas
+
+    const keys = { left: false, right: false, jump: false };
+
+    const mario = {
+      x: 90,
+      y: 200,
+      w: 38,
+      h: 48,
+      vx: 0,
+      vy: 0,
+      speed: 5.2,
+      jumpPower: -13.6,
+      grounded: false,
+      facing: 1,
+      walkFrame: 0,
+      invulnTimer: 0
+    };
+
+    let cameraX = 0;
+    let gameLoopStarted = false;
+    let floatingTexts = [];
+    let coins = [];
+    let enemies = [];
+    let questionBlocks = [];
+    let platforms = [];
+    let pits = [];
+    let flagPole = { x: 3200, reached: false };
+
+    function buildLevelEntities(groundY) {
+      // Hố vực (tọa độ x bắt đầu và chiều rộng)
+      pits = [
+        { x: 640, w: 110 },
+        { x: 1380, w: 120 },
+        { x: 2150, w: 125 },
+        { x: 2820, w: 115 }
+      ];
+
+      // Các bệ gạch & ống cống
+      platforms = [
+        { x: 340, y: groundY - 125, w: 130, h: 28, type: "brick" },
+        { x: 520, y: groundY - 64, w: 62, h: 64, type: "pipe" },
+        { x: 840, y: groundY - 135, w: 170, h: 28, type: "brick" },
+        { x: 1180, y: groundY - 76, w: 66, h: 76, type: "pipe" },
+        { x: 1580, y: groundY - 130, w: 160, h: 28, type: "brick" },
+        { x: 1940, y: groundY - 68, w: 62, h: 68, type: "pipe" },
+        { x: 2350, y: groundY - 135, w: 170, h: 28, type: "brick" },
+        { x: 2660, y: groundY - 82, w: 66, h: 82, type: "pipe" }
+      ];
+
+      // 5 Khối Hỏi Chấm [?] tương ứng 5 câu hỏi phân số
+      const qPositions = [405, 925, 1660, 2435, 3020];
+      questionBlocks = QUESTIONS.map((q, idx) => ({
+        qIndex: idx,
+        x: qPositions[idx],
+        y: groundY - 225,
+        w: 48,
+        h: 48,
+        bumpOffset: 0,
+        solved: appState.solvedIds.includes(q.id)
+      }));
+
+      // Xu vàng trang trí
+      coins = [
+        { x: 365, y: groundY - 170, taken: false },
+        { x: 410, y: groundY - 170, taken: false },
+        { x: 875, y: groundY - 180, taken: false },
+        { x: 920, y: groundY - 180, taken: false },
+        { x: 1615, y: groundY - 175, taken: false },
+        { x: 2390, y: groundY - 180, taken: false },
+        { x: 2980, y: groundY - 110, taken: false },
+        { x: 3040, y: groundY - 110, taken: false }
+      ];
+
+      // Quái nấm Goomba tuần tra trên mặt đất an toàn
+      enemies = [
+        { x: 460, y: groundY - 36, w: 38, h: 36, minX: 250, maxX: 500, vx: 1.5, alive: true },
+        { x: 1020, y: groundY - 36, w: 38, h: 36, minX: 800, maxX: 1150, vx: -1.7, alive: true },
+        { x: 1760, y: groundY - 36, w: 38, h: 36, minX: 1540, maxX: 1910, vx: 1.8, alive: true },
+        { x: 2520, y: groundY - 36, w: 38, h: 36, minX: 2310, maxX: 2630, vx: -1.9, alive: true }
+      ];
+
+      flagPole = { x: 3220, reached: false };
+    }
+
+    function resizeGameCanvas() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const oldGround = canvas.height ? canvas.height - GROUND_Y_OFFSET : 0;
+      canvas.width = parent.clientWidth;
+      canvas.height = parent.clientHeight;
+      const newGround = canvas.height - GROUND_Y_OFFSET;
+
+      if (questionBlocks.length === 0) {
+        buildLevelEntities(newGround);
+        mario.y = newGround - mario.h;
+      } else if (oldGround !== newGround) {
+        const diff = newGround - oldGround;
+        mario.y += diff;
+        platforms.forEach((p) => (p.y += diff));
+        questionBlocks.forEach((b) => (b.y += diff));
+        coins.forEach((c) => (c.y += diff));
+        enemies.forEach((e) => (e.y += diff));
+      }
+    }
+
+    function startMarioGameScreen() {
+      appState.mode = "GAME";
+      document.getElementById("screen-lobby").classList.add("hidden");
+      document.getElementById("screen-teacher").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("hidden");
+
+      const roomBadge = document.getElementById("hud-room-badge");
+      const exitDemoBtn = document.getElementById("btn-exit-demo");
+      const vicReplayBtn = document.getElementById("btn-vic-replay-demo");
+      const vicExitBtn = document.getElementById("btn-vic-exit-demo");
+
+      if (appState.isDemo) {
+        roomBadge.className = "px-2.5 py-1 rounded-lg bg-pink-500 text-white font-black text-xs sm:text-sm";
+        roomBadge.innerHTML = `🎮 CHẾ ĐỘ CHƠI THỬ`;
+        exitDemoBtn.classList.remove("hidden");
+        vicReplayBtn.classList.remove("hidden");
+        vicExitBtn.classList.remove("hidden");
+      } else {
+        roomBadge.className = "px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs sm:text-sm";
+        roomBadge.innerHTML = `PHÒNG: <span id="hud-room-code">${escapeHtml(appState.roomCode)}</span>`;
+        exitDemoBtn.classList.add("hidden");
+        vicReplayBtn.classList.add("hidden");
+        vicExitBtn.classList.add("hidden");
+      }
+
+      document.getElementById("hud-student-name").textContent = appState.studentName;
+      updateHUD();
+
+      resizeGameCanvas();
+      respawnMarioSafe();
+
+      if (!gameLoopStarted) {
+        gameLoopStarted = true;
+        requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function updateHUD() {
+      const livesCount = Math.max(0, Math.min(3, appState.lives));
+      document.getElementById("hud-lives").textContent = "❤️".repeat(livesCount) + "🖤".repeat(3 - livesCount);
+      document.getElementById("hud-score").textContent = appState.score;
+      document.getElementById("hud-solved").textContent = appState.solvedIds.length;
+    }
+
+    function addFloatingText(x, y, text, color = "#fde047") {
+      floatingTexts.push({ x, y, text, color, life: 55 });
+    }
+
+    function respawnMarioSafe() {
+      const groundY = canvas.height - GROUND_Y_OFFSET;
+      // Tìm vị trí an toàn gần nhất phía sau vị trí hiện tại không rơi vào hố
+      let safeX = Math.max(90, mario.x - 140);
+      for (const pit of pits) {
+        if (safeX + mario.w > pit.x - 20 && safeX < pit.x + pit.w + 20) {
+          safeX = Math.max(80, pit.x - 70);
+        }
+      }
+      mario.x = safeX;
+      mario.y = groundY - mario.h - 10;
+      mario.vx = 0;
+      mario.vy = 0;
+      mario.invulnTimer = 90;
+    }
+
+    function loseOneLife(reasonText = "-1❤️") {
+      if (appState.lives <= 0) return;
+      appState.lives = Math.max(0, appState.lives - 1);
+      SFX.wrong();
+      updateHUD();
+      addFloatingText(mario.x + 15, mario.y - 20, reasonText, "#f43f5e");
+
+      // Đồng bộ ngay số mạng lên Firebase để Dashboard GV thấy (bỏ qua nếu đang Chơi thử)
+      if (!appState.isDemo && appState.roomCode && appState.studentId) {
+        window.FirebaseBridge.saveStudentProgress(appState.roomCode, {
+          student_id: appState.studentId,
+          name: appState.studentName,
+          ip: clientPublicIP,
+          lives: appState.lives,
+          score: appState.score,
+          solved_ids: appState.solvedIds,
+          solved_count: appState.solvedIds.length,
+          revive_count: appState.reviveCount
+        }).catch(() => {});
+      }
+
+      if (appState.lives <= 0) {
+        appState.isGameFrozen = true;
+        keys.left = false;
+        keys.right = false;
+        keys.jump = false;
+        document.getElementById("modal-question").classList.add("hidden");
+
+        const roomBox = document.getElementById("gameover-room-box");
+        const demoBox = document.getElementById("gameover-demo-box");
+        if (appState.isDemo) {
+          roomBox.classList.add("hidden");
+          demoBox.classList.remove("hidden");
+        } else {
+          demoBox.classList.add("hidden");
+          roomBox.classList.remove("hidden");
+        }
+
+        document.getElementById("modal-gameover").classList.remove("hidden");
+      } else {
+        respawnMarioSafe();
+      }
+    }
+
+    /* ---------- 8. HỘP CÂU HỎI & CHẤM ĐIỂM FIREBASE ---------- */
+    function openQuestionModal(qIndex) {
+      if (appState.lives <= 0 || appState.isGameFrozen) return;
+      const q = QUESTIONS[qIndex];
+      if (!q) return;
+
+      appState.activeQuestionIndex = qIndex;
+      appState.isGameFrozen = true;
+      keys.left = false;
+      keys.right = false;
+      keys.jump = false;
+
+      document.getElementById("q-modal-badge").textContent = `CÂU HỎI SỐ ${q.id} / 5 (+2 ĐIỂM)`;
+      document.getElementById("q-modal-lives").textContent = "❤️".repeat(appState.lives) + "🖤".repeat(3 - appState.lives);
+      document.getElementById("q-modal-text").textContent = q.prompt;
+      document.getElementById("q-modal-feedback").textContent = "";
+
+      const numIn = document.getElementById("inp-frac-num");
+      const denIn = document.getElementById("inp-frac-den");
+      numIn.value = "";
+      denIn.value = "";
+
+      document.getElementById("modal-question").classList.remove("hidden");
+      setTimeout(() => numIn.focus(), 60);
+    }
+
+    function closeQuestionModal() {
+      document.getElementById("modal-question").classList.add("hidden");
+      appState.activeQuestionIndex = null;
+      if (appState.lives > 0) {
+        appState.isGameFrozen = false;
+      }
+    }
+
+    function cleanNumStr(val) {
+      return String(val || "").trim().replace(/\s+/g, "").replace(/^\+/, "");
+    }
+
+    async function submitFractionAnswer() {
+      const idx = appState.activeQuestionIndex;
+      if (idx === null || appState.lives <= 0) return;
+
+      const q = QUESTIONS[idx];
+      const rawNum = cleanNumStr(document.getElementById("inp-frac-num").value);
+      const rawDen = cleanNumStr(document.getElementById("inp-frac-den").value);
+      const fb = document.getElementById("q-modal-feedback");
+
+      if (!rawNum || !rawDen) {
+        fb.style.color = "#dc2626";
+        fb.textContent = "⚠️ Hãy nhập đầy đủ cả Tử số và Mẫu số!";
+        return;
+      }
+
+      const submittedStr = `${rawNum}/${rawDen}`;
+      const isCorrect = (rawNum === q.num && rawDen === q.den);
+
+      // Ghi nhận lịch sử trả lời (ĐÚNG hoặc SAI) lên Firebase để Giáo viên thấy ngay (bỏ qua nếu Chơi thử)
+      if (!appState.isDemo && appState.roomCode && appState.studentId) {
+        window.FirebaseBridge.appendAnswer(appState.roomCode, appState.studentId, {
+          student_id: appState.studentId,
+          student_name: appState.studentName,
+          question_id: q.id,
+          submitted: submittedStr,
+          expected: q.displayAns,
+          is_correct: isCorrect
+        }).catch(() => {});
+      }
+
+      if (isCorrect) {
+        SFX.correct();
+        if (!appState.solvedIds.includes(q.id)) {
+          appState.solvedIds.push(q.id);
+          appState.score = appState.solvedIds.length * 2;
+        }
+        if (questionBlocks[idx]) {
+          questionBlocks[idx].solved = true;
+        }
+        updateHUD();
+
+        if (!appState.isDemo && appState.roomCode && appState.studentId) {
+          await window.FirebaseBridge.saveStudentProgress(appState.roomCode, {
+            student_id: appState.studentId,
+            name: appState.studentName,
+            ip: clientPublicIP,
+            lives: appState.lives,
+            score: appState.score,
+            solved_ids: appState.solvedIds,
+            solved_count: appState.solvedIds.length,
+            revive_count: appState.reviveCount
+          }).catch(() => {});
+        }
+
+        fb.style.color = "#15803d";
+        fb.textContent = `🎉 Chính xác! ${submittedStr} (+2 điểm)`;
+
+        setTimeout(() => {
+          closeQuestionModal();
+          addFloatingText(mario.x, mario.y - 24, "+2 ĐIỂM ⭐", "#22c55e");
+
+          if (appState.solvedIds.length >= 5) {
+            document.getElementById("vic-student-name").textContent = appState.studentName;
+            document.getElementById("vic-score").textContent = appState.score;
+            document.getElementById("modal-victory").classList.remove("hidden");
+          }
+        }, 650);
+      } else {
+        fb.style.color = "#dc2626";
+        fb.textContent = `❌ Chưa đúng (${submittedStr})! Em bị trừ 1 mạng sống.`;
+        document.getElementById("q-modal-lives").textContent =
+          "❤️".repeat(Math.max(0, appState.lives - 1)) + "🖤".repeat(4 - appState.lives);
+
+        setTimeout(() => {
+          closeQuestionModal();
+          loseOneLife("SAI ĐÁP ÁN -1❤️");
+        }, 700);
+      }
+    }
+
+    /* ---------- 9. VÒNG LẶP VẬT LÝ & VẼ CANVAS MARIO ---------- */
+    function isOverPit(x, w) {
+      const center = x + w * 0.5;
+      return pits.some((pit) => center > pit.x + 12 && center < pit.x + pit.w - 12);
+    }
+
+    function updatePhysics() {
+      if (appState.mode !== "GAME" || appState.isGameFrozen || appState.lives <= 0) return;
+
+      const groundY = canvas.height - GROUND_Y_OFFSET;
+
+      if (mario.invulnTimer > 0) mario.invulnTimer--;
+
+      // Di chuyển ngang
+      if (keys.left) {
+        mario.vx = -mario.speed;
+        mario.facing = -1;
+        mario.walkFrame += 0.22;
+      } else if (keys.right) {
+        mario.vx = mario.speed;
+        mario.facing = 1;
+        mario.walkFrame += 0.22;
+      } else {
+        mario.vx *= 0.78;
+        if (Math.abs(mario.vx) < 0.1) mario.vx = 0;
+      }
+
+      // Nhảy lên
+      if (keys.jump && mario.grounded) {
+        mario.vy = mario.jumpPower;
+        mario.grounded = false;
+        SFX.jump();
+      }
+
+      // Trọng lực
+      mario.vy += 0.62;
+      if (mario.vy > 15) mario.vy = 15;
+
+      // Cập nhật X & va chạm ngang với bệ/ống cống
+      mario.x += mario.vx;
+      if (mario.x < 10) mario.x = 10;
+      if (mario.x > WORLD_WIDTH - mario.w - 20) mario.x = WORLD_WIDTH - mario.w - 20;
+
+      for (const p of platforms) {
+        if (rectsOverlap(mario, p)) {
+          if (mario.vx > 0) mario.x = p.x - mario.w;
+          else if (mario.vx < 0) mario.x = p.x + p.w;
+        }
+      }
+
+      // Cập nhật Y & va chạm đứng (đứng trên bệ hoặc húc đầu vào khối ?)
+      const prevY = mario.y;
+      mario.y += mario.vy;
+      mario.grounded = false;
+
+      // Va chạm với bệ gạch & ống cống
+      for (const p of platforms) {
+        if (rectsOverlap(mario, p)) {
+          if (mario.vy >= 0 && prevY + mario.h <= p.y + 14) {
+            mario.y = p.y - mario.h;
+            mario.vy = 0;
+            mario.grounded = true;
+          } else if (mario.vy < 0 && prevY >= p.y + p.h - 14) {
+            mario.y = p.y + p.h;
+            mario.vy = 1;
+            SFX.bump();
+          }
+        }
+      }
+
+      // Va chạm với 5 khối Hỏi Chấm [?]
+      for (const blk of questionBlocks) {
+        if (blk.bumpOffset > 0) blk.bumpOffset = Math.max(0, blk.bumpOffset - 1.5);
+        const boxRect = { x: blk.x, y: blk.y - blk.bumpOffset, w: blk.w, h: blk.h };
+        if (rectsOverlap(mario, boxRect)) {
+          if (mario.vy >= 0 && prevY + mario.h <= boxRect.y + 14) {
+            mario.y = boxRect.y - mario.h;
+            mario.vy = 0;
+            mario.grounded = true;
+          } else if (mario.vy < 0 && prevY >= boxRect.y + boxRect.h - 16) {
+            mario.y = boxRect.y + boxRect.h;
+            mario.vy = 2;
+            blk.bumpOffset = 12;
+            if (!blk.solved) {
+              SFX.coin();
+              openQuestionModal(blk.qIndex);
+              return;
+            } else {
+              SFX.bump();
+              addFloatingText(blk.x, blk.y - 18, "ĐÃ XONG ✔", "#22c55e");
+            }
+          }
+        }
+      }
+
+      // Va chạm mặt đất (nếu không nằm trên hố vực)
+      if (!isOverPit(mario.x, mario.w) && mario.y + mario.h >= groundY && prevY + mario.h <= groundY + 22) {
+        mario.y = groundY - mario.h;
+        mario.vy = 0;
+        mario.grounded = true;
+      }
+
+      // Rơi xuống hố vực -> Mất 1 mạng
+      if (mario.y > canvas.height + 30) {
+        loseOneLife("RƠI HỐ -1❤️");
+        return;
+      }
+
+      // Ăn xu vàng
+      for (const c of coins) {
+        if (!c.taken && rectsOverlap(mario, { x: c.x - 12, y: c.y - 12, w: 24, h: 24 })) {
+          c.taken = true;
+          SFX.coin();
+          addFloatingText(c.x, c.y - 14, "+XU", "#fde047");
+        }
+      }
+
+      // Quái nấm tuần tra
+      for (const en of enemies) {
+        if (!en.alive) continue;
+        en.x += en.vx;
+        if (en.x <= en.minX || en.x + en.w >= en.maxX) en.vx *= -1;
+
+        if (rectsOverlap(mario, en)) {
+          // Nhảy giẫm lên đầu quái
+          if (mario.vy > 0 && prevY + mario.h <= en.y + 16) {
+            en.alive = false;
+            mario.vy = -9.5;
+            SFX.coin();
+            addFloatingText(en.x, en.y - 12, "BẸP! 💥", "#fb923c");
+          } else if (mario.invulnTimer <= 0) {
+            loseOneLife("CHẠM QUÁI -1❤️");
+            return;
+          }
+        }
+      }
+
+      // Chạm cột cờ về đích
+      if (!flagPole.reached && mario.x + mario.w >= flagPole.x) {
+        flagPole.reached = true;
+        if (appState.solvedIds.length < 5) {
+          addFloatingText(flagPole.x - 60, groundY - 160, "Còn câu hỏi [?] chưa mở!", "#fde047");
+          flagPole.reached = false;
+        } else {
+          SFX.correct();
+          document.getElementById("vic-student-name").textContent = appState.studentName;
+          document.getElementById("vic-score").textContent = appState.score;
+          document.getElementById("modal-victory").classList.remove("hidden");
+        }
+      }
+
+      // Camera bám theo Mario mượt mà
+      const targetCam = mario.x - canvas.width * 0.36;
+      cameraX += (Math.max(0, Math.min(WORLD_WIDTH - canvas.width, targetCam)) - cameraX) * 0.14;
+
+      // Hiệu ứng chữ bay
+      floatingTexts.forEach((ft) => {
+        ft.y -= 0.9;
+        ft.life--;
+      });
+      floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
+    }
+
+    function rectsOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function drawScene() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const groundY = h - GROUND_Y_OFFSET;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Mây & đồi núi nền (Parallax nhẹ)
+      drawBackgroundDecor(groundY);
+
+      ctx.save();
+      ctx.translate(-Math.floor(cameraX), 0);
+
+      // Vẽ mặt đất cỏ xanh & đất nâu (ngắt quãng ở các hố vực)
+      drawGroundAndPits(groundY, h);
+
+      // Vẽ bệ gạch & ống cống
+      for (const p of platforms) {
+        if (p.type === "pipe") drawPipe(p);
+        else drawBrickPlatform(p);
+      }
+
+      // Vẽ 5 khối Hỏi Chấm [?]
+      for (const blk of questionBlocks) {
+        drawQuestionBlock(blk);
+      }
+
+      // Vẽ xu vàng
+      for (const c of coins) {
+        if (!c.taken) drawCoin(c);
+      }
+
+      // Vẽ quái nấm Goomba
+      for (const en of enemies) {
+        if (en.alive) drawEnemy(en);
+      }
+
+      // Vẽ cột cờ & lâu đài đích
+      drawGoalCastle(groundY);
+
+      // Vẽ nhân vật Mario
+      drawMario();
+
+      // Vẽ chữ nổi
+      for (const ft of floatingTexts) {
+        ctx.font = "900 18px Nunito, sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x + 18, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x + 18, ft.y);
+      }
+
+      ctx.restore();
+    }
+
+    function drawBackgroundDecor(groundY) {
+      // Đồi xanh xa
+      ctx.fillStyle = "#4ade80";
+      for (let i = 0; i < 8; i++) {
+        const hx = i * 520 - (cameraX * 0.25) % 520;
+        ctx.beginPath();
+        ctx.arc(hx + 120, groundY + 10, 140, Math.PI, 0);
+        ctx.fill();
+      }
+      // Đám mây trắng
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      for (let i = 0; i < 10; i++) {
+        const cx = i * 420 - (cameraX * 0.4) % 420 + 60;
+        const cy = 65 + (i % 3) * 32;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2);
+        ctx.arc(cx + 46, cy, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawGroundAndPits(groundY, canvasH) {
+      let cursorX = 0;
+      const sortedPits = [...pits].sort((a, b) => a.x - b.x);
+
+      for (const pit of sortedPits) {
+        if (pit.x > cursorX) {
+          drawGroundSegment(cursorX, pit.x - cursorX, groundY, canvasH);
+        }
+        // Vẽ dung nham/nước sâu dưới đáy hố
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(pit.x, canvasH - 18, pit.w, 18);
+        cursorX = pit.x + pit.w;
+      }
+      if (cursorX < WORLD_WIDTH) {
+        drawGroundSegment(cursorX, WORLD_WIDTH - cursorX, groundY, canvasH);
+      }
+    }
+
+    function drawGroundSegment(x, w, groundY, canvasH) {
+      // Lớp đất nâu
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(x, groundY, w, canvasH - groundY);
+      // Lớp cỏ xanh trên mặt
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(x, groundY, w, 18);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, groundY, w, canvasH - groundY);
+    }
+
+    function drawBrickPlatform(p) {
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y + p.h / 2);
+      ctx.lineTo(p.x + p.w, p.y + p.h / 2);
+      ctx.stroke();
+    }
+
+    function drawPipe(p) {
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(p.x + 4, p.y + 18, p.w - 8, p.h - 18);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(p.x + 4, p.y + 18, p.w - 8, p.h - 18);
+
+      // Miệng ống cống
+      ctx.fillStyle = "#4ade80";
+      ctx.fillRect(p.x, p.y, p.w, 20);
+      ctx.strokeRect(p.x, p.y, p.w, 20);
+    }
+
+    function drawQuestionBlock(blk) {
+      const drawY = blk.y - blk.bumpOffset;
+      ctx.fillStyle = blk.solved ? "#94a3b8" : "#facc15";
+      ctx.fillRect(blk.x, drawY, blk.w, blk.h);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(blk.x, drawY, blk.w, blk.h);
+
+      // 4 đinh tán góc
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(blk.x + 4, drawY + 4, 4, 4);
+      ctx.fillRect(blk.x + blk.w - 8, drawY + 4, 4, 4);
+      ctx.fillRect(blk.x + 4, drawY + blk.h - 8, 4, 4);
+      ctx.fillRect(blk.x + blk.w - 8, drawY + blk.h - 8, 4, 4);
+
+      ctx.font = "900 26px Nunito, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = blk.solved ? "#f8fafc" : "#7c2d12";
+      ctx.fillText(blk.solved ? "✔" : "?", blk.x + blk.w / 2, drawY + blk.h / 2 + 1);
+
+      // Nhãn số câu nhỏ phía trên khối
+      ctx.font = "900 13px Nunito, sans-serif";
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(`Câu ${blk.qIndex + 1}`, blk.x + blk.w / 2, drawY - 10);
+    }
+
+    function drawCoin(c) {
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, 10, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    function drawEnemy(en) {
+      // Thân nấm Goomba
+      ctx.fillStyle = "#92400e";
+      ctx.beginPath();
+      ctx.arc(en.x + en.w / 2, en.y + 16, 18, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillRect(en.x + 10, en.y + 16, 18, 14);
+      ctx.strokeRect(en.x + 10, en.y + 16, 18, 14);
+
+      // Mắt giận
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(en.x + 12, en.y + 10, 4, 6);
+      ctx.fillRect(en.x + 22, en.y + 10, 4, 6);
+    }
+
+    function drawGoalCastle(groundY) {
+      // Cột cờ
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(flagPole.x, groundY - 230, 8, 230);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(flagPole.x, groundY - 230, 8, 230);
+
+      // Lá cờ đỏ
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.moveTo(flagPole.x + 8, groundY - 225);
+      ctx.lineTo(flagPole.x + 68, groundY - 205);
+      ctx.lineTo(flagPole.x + 8, groundY - 185);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Lâu đài nhỏ phía sau
+      const cx = flagPole.x + 85;
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(cx, groundY - 120, 95, 120);
+      ctx.strokeRect(cx, groundY - 120, 95, 120);
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(cx + 47, groundY, 24, Math.PI, 0);
+      ctx.fill();
+    }
+
+    function drawMario() {
+      if (mario.invulnTimer > 0 && Math.floor(mario.invulnTimer / 5) % 2 === 0) return;
+
+      const x = mario.x;
+      const y = mario.y;
+
+      // Quần yếm xanh
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(x + 6, y + 24, 26, 18);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x + 6, y + 24, 26, 18);
+
+      // Áo đỏ
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(x + 4, y + 18, 30, 10);
+
+      // Đầu da
+      ctx.fillStyle = "#fed7aa";
+      ctx.fillRect(x + 8, y + 6, 22, 14);
+      ctx.strokeRect(x + 8, y + 6, 22, 14);
+
+      // Mũ đỏ Mario
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(x + 6, y, 26, 8);
+      if (mario.facing === 1) ctx.fillRect(x + 18, y + 4, 18, 4);
+      else ctx.fillRect(x + 2, y + 4, 18, 4);
+
+      // Mắt
+      ctx.fillStyle = "#0f172a";
+      const eyeX = mario.facing === 1 ? x + 23 : x + 12;
+      ctx.fillRect(eyeX, y + 10, 3.5, 4.5);
+
+      // Giày nâu
+      const stepOffset = mario.grounded && Math.abs(mario.vx) > 0.4 ? Math.sin(mario.walkFrame) * 3 : 0;
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(x + 4, y + 42 + stepOffset, 13, 6);
+      ctx.fillRect(x + 21, y + 42 - stepOffset, 13, 6);
+    }
+
+    function gameLoop() {
+      updatePhysics();
+      drawScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ---------- 10. SỰ KIỆN PHÍM CỨNG & CẢM ỨNG ---------- */
+    window.addEventListener("resize", () => {
+      if (appState.mode === "GAME") resizeGameCanvas();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (appState.mode !== "GAME" || appState.isGameFrozen) return;
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = true;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = true;
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w" || e.key === " ") {
+        e.preventDefault();
+        keys.jump = true;
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = false;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = false;
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w" || e.key === " ") keys.jump = false;
+    });
+
+    function bindTouchButton(btnId, keyName) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const press = (e) => {
+        e.preventDefault();
+        initAudio();
+        keys[keyName] = true;
+        btn.classList.add("pressed");
+      };
+      const release = (e) => {
+        e.preventDefault();
+        keys[keyName] = false;
+        btn.classList.remove("pressed");
+      };
+      btn.addEventListener("touchstart", press, { passive: false });
+      btn.addEventListener("touchend", release, { passive: false });
+      btn.addEventListener("touchcancel", release, { passive: false });
+      btn.addEventListener("mousedown", press);
+      btn.addEventListener("mouseup", release);
+      btn.addEventListener("mouseleave", release);
+    }
+
+    bindTouchButton("touch-left", "left");
+    bindTouchButton("touch-right", "right");
+    bindTouchButton("touch-jump", "jump");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ---------- 11. KHỞI TẠO KHI MỞ TRANG (XỬ LÝ ?teacher= VÀ ?room=) ---------- */
+    window.addEventListener("DOMContentLoaded", async () => {
+      const ip = await fetchClientIP();
+      const params = new URLSearchParams(location.search);
+      const urlTeacher = params.get("teacher");
+      const urlRoom = (params.get("room") || "").trim().toUpperCase();
+
+      if (urlTeacher) {
+        document.getElementById("inp-teacher-token").value = urlTeacher;
+        switchToTeacherGate();
+        return;
+      }
+
+      if (urlRoom) {
+        if (isRoomBlockedLocally(urlRoom, ip)) {
+          showLobbyAlert("🔒 Phòng học trên đường dẫn này đã được Giáo viên đóng! Hệ thống đã khóa phiên/IP cũ. Hãy nhập mã phòng mới.");
+        } else {
+          document.getElementById("inp-room-code").value = urlRoom;
+        }
+      }
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- TÍCH HỢP FIREBASE REALTIME DATABASE (TEMPLATE CHUẨN gamec6-1ca83)     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get("teacher")
+      || sessionStorage.getItem("gamec6_teacher_token")
+      || "";
+    let teacherSessionReady = false;
+    let authReadyResolve;
+    const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
+
+    function updateConnectionStatus(isOk, label) {
+      const badge = document.getElementById("fb-status-badge");
+      const dot = document.getElementById("fb-dot");
+      if (!badge) return;
+      badge.textContent = label;
+      badge.style.color = isOk ? "#86efac" : "#fca5a5";
+      if (dot) {
+        dot.className = isOk
+          ? "w-2.5 h-2.5 rounded-full bg-emerald-400"
+          : "w-2.5 h-2.5 rounded-full bg-rose-500";
+      }
+    }
+
+    const FirebaseBridge = {
+      get uid() { return currentUser?.uid || null; },
+      get isTeacher() { return Boolean(teacherToken); },
+
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          return currentUser.uid;
+        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+
+      async setTeacherToken(token) {
+        teacherToken = (token || "").trim();
+        sessionStorage.setItem("gamec6_teacher_token", teacherToken);
+        teacherSessionReady = false;
+        const uid = await this.ensureAuth();
+        await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+        teacherSessionReady = true;
+        updateConnectionStatus(true, "Đã kết nối Firebase • Quyền Giáo viên");
+        return uid;
+      },
+
+      async ensureTeacherAuth() {
+        if (!teacherToken) throw new Error("Thiếu mã Teacher Token");
+        const uid = await this.ensureAuth();
+        if (!teacherSessionReady) {
+          await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+          teacherSessionReady = true;
+        }
+        return uid;
+      },
+
+      async createRoom(roomData) {
+        const uid = await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomData.room_id}/meta`), {
+          ...roomData,
+          created_by: uid,
+          created_at: Date.now()
+        });
+      },
+
+      async updateRoomStatus(roomCode, status) {
+        await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomCode}/meta/status`), status);
+      },
+
+      async closeRoom(roomCode) {
+        await this.ensureTeacherAuth();
+        await update(ref(db, `rooms/${roomCode}/meta`), {
+          status: "ENDED",
+          closed_at: Date.now()
+        });
+      },
+
+      async reviveStudent(roomCode, studentId) {
+        await this.ensureTeacherAuth();
+        const stRef = ref(db, `rooms/${roomCode}/students/${studentId}`);
+        const snap = await get(stRef);
+        const cur = snap.exists() ? snap.val() : {};
+        const nextRevive = Number(cur.revive_count || 0) + 1;
+        await update(stRef, {
+          lives: 3,
+          revive_count: nextRevive,
+          updated_at: Date.now()
+        });
+      },
+
+      async loadRoomMeta(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+
+      async loadRoomStudents(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/students`));
+        return snap.exists() ? snap.val() : {};
+      },
+
+      async saveStudentProgress(roomCode, studentObj) {
+        await this.ensureAuth();
+        await set(
+          ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`),
+          { ...studentObj, updated_at: Date.now() }
+        );
+      },
+
+      async appendAnswer(roomCode, studentId, answerObj) {
+        await this.ensureAuth();
+        const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
+        const snap = await get(listRef);
+        const list = Array.isArray(snap.val()) ? snap.val() : [];
+        list.push({ ...answerObj, answered_at: Date.now() });
+        await set(listRef, list);
+      },
+
+      async clearRoomStudents(roomCode) {
+        await this.ensureTeacherAuth();
+        await Promise.all([
+          remove(ref(db, `rooms/${roomCode}/students`)),
+          remove(ref(db, `rooms/${roomCode}/answers`))
+        ]);
+      },
+
+      watchRoom(roomCode, onUpdate) {
+        if (stopWatch) stopWatch();
+        stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          const students = {};
+          Object.values(val.students || {}).forEach((st) => {
+            if (st?.student_id) students[st.student_id] = st;
+          });
+          const answers = Object.values(val.answers || {}).flatMap((arr) =>
+            Array.isArray(arr) ? arr : []
+          );
+          onUpdate({
+            meta: val.meta || null,
+            students,
+            answers
+          });
+        });
+        return stopWatch;
+      }
+    };
+
+    window.FirebaseBridge = FirebaseBridge;
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      authReadyResolve();
+    });
+
+    FirebaseBridge.ensureAuth()
+      .then(async () => {
+        if (teacherToken) {
+          await FirebaseBridge.setTeacherToken(teacherToken);
+        } else {
+          updateConnectionStatus(true, "Đã kết nối Firebase (gamec6-1ca83)");
+        }
+      })
+      .catch((err) => {
+        console.error("Firebase init error:", err);
+        updateConnectionStatus(false, "Lỗi kết nối Firebase");
+      });
+  </script>
+</body>
+</html>

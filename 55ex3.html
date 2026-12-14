@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rút Gọn Phân Số Qua ƯCLN - Toán 6 (Firebase Live)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #FFFDF2;
+            --card-white: #FFFFFF;
+            --header-gray: #F3F5F8;
+            --border-brown: #3D1E08;
+            --text-dark: #1E1E1E;
+            --frac-blue: #1648B8;
+            --gold-border: #F5CD47;
+            --gold-bg: #FFF9E2;
+            --btn-green: #12A368;
+            --btn-green-hover: #0E8A57;
+            --btn-gray: #EBE8E6;
+            --btn-gray-hover: #DFDBD8;
+            --correct-bg: #E6F8F0;
+            --correct-border: #12A368;
+            --wrong-bg: #FDECEC;
+            --wrong-border: #E03E3E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Thanh trạng thái Firebase góc trên */
+        .fb-status-pill {
+            width: 100%;
+            max-width: 1140px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: #2B1608;
+            color: #FFFDF2;
+            padding: 8px 16px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .fb-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fb-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #F5CD47;
+        }
+
+        .fb-dot.ok { background: #10B981; }
+        .fb-dot.err { background: #EF4444; }
+
+        .mode-switch-btn {
+            background: #FFD54F;
+            color: var(--border-brown);
+            border: 2px solid #FFFDF2;
+            border-radius: 12px;
+            padding: 5px 14px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .mode-switch-btn:hover {
+            transform: translateY(-1px);
+            background: #FFE082;
+        }
+
+        /* ================= LOBBY CỔNG VÀO PHÒNG ================= */
+        .lobby-card {
+            width: 100%;
+            max-width: 540px;
+            background: var(--card-white);
+            border: 4px solid var(--border-brown);
+            border-radius: 26px;
+            padding: 28px 30px;
+            box-shadow: 0 6px 0 var(--border-brown);
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .lobby-header { text-align: center; }
+
+        .lobby-badge {
+            display: inline-block;
+            background: #FFD54F;
+            border: 2.5px solid var(--border-brown);
+            color: var(--border-brown);
+            font-weight: 900;
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .lobby-title {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: var(--border-brown);
+        }
+
+        .lobby-sub {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .lobby-alert {
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .lobby-alert.error {
+            background: var(--wrong-bg);
+            border: 2px solid var(--wrong-border);
+            color: #B71C1C;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--border-brown);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 3px solid var(--border-brown);
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            background: #FFFDF9;
+            outline: none;
+            user-select: text;
+        }
+
+        .form-input:focus {
+            border-color: var(--frac-blue);
+            background: #FFFFFF;
+        }
+
+        .form-input.room-code {
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 3px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--frac-blue);
+        }
+
+        .lobby-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .lobby-divider::before,
+        .lobby-divider::after {
+            content: "";
+            flex: 1;
+            border-top: 2px dashed #DDD;
+        }
+
+        .lobby-footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #666;
+            padding-top: 10px;
+            border-top: 2px dashed #EAEAEA;
+        }
+
+        /* ================= DASHBOARD GIÁO VIÊN ================= */
+        .teacher-wrapper {
+            width: 100%;
+            max-width: 1140px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .gv-card {
+            background: var(--card-white);
+            border: 3.5px solid var(--border-brown);
+            border-radius: 22px;
+            padding: 18px 22px;
+            box-shadow: 0 4px 0 var(--border-brown);
+        }
+
+        .gv-top-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .gv-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--border-brown);
+        }
+
+        .gv-token-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gv-small-input {
+            padding: 9px 12px;
+            border: 2.5px solid var(--border-brown);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            background: #FFFDF7;
+            outline: none;
+            user-select: text;
+        }
+
+        .gv-btn {
+            padding: 9px 14px;
+            border: 2.5px solid var(--border-brown);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .gv-btn:active:not(:disabled) { transform: translateY(2px); }
+        .gv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .gv-btn-gold { background: #FFD54F; color: var(--border-brown); }
+        .gv-btn-green { background: var(--btn-green); color: #FFF; }
+        .gv-btn-red { background: #E03E3E; color: #FFF; }
+        .gv-btn-blue { background: #2563EB; color: #FFF; }
+        .gv-btn-gray { background: #EBE8E6; color: var(--text-dark); }
+
+        .gv-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 920px) {
+            .gv-grid { grid-template-columns: 1fr; }
+        }
+
+        .gv-section-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--border-brown);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .gv-room-box {
+            margin-top: 12px;
+            background: var(--gold-bg);
+            border: 3px solid var(--gold-border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gv-room-code-big {
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--frac-blue);
+        }
+
+        .gv-status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 900;
+        }
+
+        .gv-status-open { background: #D1FAE5; color: #065F46; border: 1.5px solid #10B981; }
+        .gv-status-closed { background: #FEE2E2; color: #991B1B; border: 1.5px solid #EF4444; }
+
+        .gv-share-box {
+            background: #FFFFFF;
+            border: 2px dashed #D1D5DB;
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #4B5563;
+            word-break: break-all;
+            user-select: text;
+        }
+
+        .recent-rooms-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .recent-room-chip {
+            background: #F3F4F6;
+            border: 2px solid #9CA3AF;
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #1F2937;
+            cursor: pointer;
+        }
+
+        .recent-room-chip:hover {
+            border-color: var(--frac-blue);
+            background: #EFF6FF;
+        }
+
+        .filter-pills {
+            display: inline-flex;
+            gap: 6px;
+            background: #F3F5F8;
+            padding: 4px;
+            border-radius: 12px;
+            border: 2px solid #D1D5DB;
+        }
+
+        .filter-pill {
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: #4B5563;
+            cursor: pointer;
+        }
+
+        .filter-pill.active {
+            background: var(--border-brown);
+            color: #FFFFFF;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        table.gv-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        table.gv-table th {
+            background: #F3F5F8;
+            color: var(--border-brown);
+            font-weight: 900;
+            padding: 10px 12px;
+            border-bottom: 3px solid var(--border-brown);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        table.gv-table td {
+            padding: 10px 12px;
+            border-bottom: 1.5px solid #E5E7EB;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        table.gv-table tr:hover td { background: #FFFDF5; }
+        table.gv-table tr.row-wrong td { background: #FFF8F8; }
+
+        .tag-ok {
+            display: inline-block;
+            background: var(--correct-bg);
+            color: #0B6E46;
+            border: 1.5px solid var(--correct-border);
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 900;
+        }
+
+        .tag-err {
+            display: inline-block;
+            background: var(--wrong-bg);
+            color: #B71C1C;
+            border: 1.5px solid var(--wrong-border);
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 900;
+        }
+
+        .tag-warn {
+            display: inline-block;
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1.5px solid #F59E0B;
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 900;
+        }
+
+        .q-mini-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .q-mini-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: 2px solid #9CA3AF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #6B7280;
+            background: #F9FAFB;
+        }
+
+        .q-mini-dot.solved {
+            background: var(--btn-green);
+            border-color: var(--border-brown);
+            color: #FFFFFF;
+        }
+
+        .q-mini-dot.has-wrong:not(.solved) {
+            background: #FEE2E2;
+            border-color: #E03E3E;
+            color: #B71C1C;
+        }
+
+        /* ================= GIAO DIỆN BÀI TẬP RÚT GỌN PHÂN SỐ ================= */
+        .app-container {
+            width: 100%;
+            max-width: 980px;
+            background: var(--bg-cream);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card-white);
+            border: 3px solid var(--border-brown);
+            border-radius: 20px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 0 var(--border-brown);
+        }
+
+        .student-room-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #EFF6FF;
+            border: 2.5px solid var(--frac-blue);
+            color: var(--frac-blue);
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .nav-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-pill {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            border: 3px solid var(--border-brown);
+            background: #FFFFFF;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--border-brown);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-pill:hover {
+            transform: translateY(-2px);
+            background: var(--gold-bg);
+        }
+
+        .nav-pill.active {
+            background: #FFD54F;
+            box-shadow: 0 3px 0 var(--border-brown);
+            transform: translateY(-2px);
+        }
+
+        .nav-pill.done {
+            background: var(--btn-green);
+            color: #FFFFFF;
+            border-color: var(--border-brown);
+        }
+
+        .nav-pill.done.active {
+            box-shadow: 0 0 0 3px #FFD54F, 0 3px 0 var(--border-brown);
+        }
+
+        .score-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gold-bg);
+            border: 3px solid var(--gold-border);
+            padding: 8px 18px;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--border-brown);
+        }
+
+        .score-value {
+            color: var(--btn-green);
+            font-size: 1.4rem;
+        }
+
+        /* Đề bài phân số */
+        .prompt-box {
+            background-color: var(--header-gray);
+            border-radius: 24px;
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .prompt-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--text-dark);
+        }
+
+        .fraction-display {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 1.95rem;
+            font-weight: 900;
+            color: var(--frac-blue);
+            line-height: 1.1;
+        }
+
+        .fraction-display .num {
+            padding: 0 12px 4px;
+            border-bottom: 4px solid var(--frac-blue);
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .fraction-display .den {
+            padding: 4px 12px 0;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        /* Các thẻ bước giải */
+        .step-card {
+            background: var(--card-white);
+            border: 3.5px solid var(--border-brown);
+            border-radius: 24px;
+            padding: 18px 24px;
+        }
+
+        .step-title {
+            font-size: 1.28rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        /* Bước 1: Phân tích thừa số nguyên tố */
+        .prime-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prime-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #FFFDF7;
+            border: 2.5px solid #E5D5B5;
+            border-radius: 16px;
+            padding: 10px 16px;
+        }
+
+        .prime-target {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--frac-blue);
+            min-width: 68px;
+        }
+
+        .prime-factors-wrap {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .factor-term {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 2px;
+        }
+
+        .prime-base-input {
+            width: 58px;
+            height: 48px;
+            border: 3px solid var(--border-brown);
+            border-radius: 12px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--text-dark);
+            background: #FFFFFF;
+            outline: none;
+            user-select: text;
+        }
+
+        .prime-exp-input {
+            width: 34px;
+            height: 30px;
+            border: 2.5px solid #9CA3AF;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 900;
+            text-align: center;
+            color: #B45309;
+            background: #FFFBEB;
+            outline: none;
+            margin-top: -6px;
+            user-select: text;
+        }
+
+        .prime-base-input:focus,
+        .prime-exp-input:focus {
+            border-color: var(--frac-blue);
+        }
+
+        .dot-mul {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--border-brown);
+            padding: 0 2px;
+        }
+
+        /* Bước 2: Nhập ƯCLN */
+        .ucln-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .ucln-input-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ucln-label {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--border-brown);
+        }
+
+        .ucln-input {
+            width: 150px;
+            height: 56px;
+            border: 4px solid var(--gold-border);
+            border-radius: 16px;
+            font-size: 1.55rem;
+            font-weight: 900;
+            text-align: center;
+            color: #0B6E46;
+            background: #FFFFFF;
+            outline: none;
+            user-select: text;
+        }
+
+        .ucln-input:focus {
+            border-color: #E5B217;
+            background: #FFFDF5;
+        }
+
+        /* Bước 3: Chia tử và mẫu cho ƯCLN & Kết quả tối giản */
+        .simplify-workspace {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding: 6px 0;
+        }
+
+        .eq-sign {
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: var(--border-brown);
+        }
+
+        .div-step-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: var(--gold-bg);
+            border: 2.5px solid var(--gold-border);
+            border-radius: 18px;
+            padding: 12px 16px;
+        }
+
+        .div-line-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+
+        .mini-div-input {
+            width: 72px;
+            height: 46px;
+            border: 3px solid var(--border-brown);
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--text-dark);
+            background: #FFFFFF;
+            outline: none;
+            user-select: text;
+        }
+
+        .div-bar {
+            width: 150px;
+            height: 3.5px;
+            background: var(--border-brown);
+            border-radius: 2px;
+        }
+
+        .frac-input-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .frac-box {
+            width: 105px;
+            height: 56px;
+            border: 3.5px solid var(--border-brown);
+            border-radius: 16px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--frac-blue);
+            background: #FFFFFF;
+            outline: none;
+            user-select: text;
+        }
+
+        .frac-line {
+            width: 116px;
+            height: 4px;
+            background-color: var(--border-brown);
+            border-radius: 2px;
+        }
+
+        .input-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: #0B6E46 !important;
+        }
+
+        .input-wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: #B71C1C !important;
+        }
+
+        .feedback-msg {
+            min-height: 32px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 8px 16px;
+            border-radius: 14px;
+            display: none;
+            margin-top: 12px;
+        }
+
+        .feedback-msg.show { display: block; }
+
+        .feedback-msg.success {
+            background: var(--correct-bg);
+            color: #0B6E46;
+            border: 2px solid var(--correct-border);
+        }
+
+        .feedback-msg.error {
+            background: var(--wrong-bg);
+            color: #B71C1C;
+            border: 2px solid var(--wrong-border);
+        }
+
+        .bottom-controls {
+            display: grid;
+            grid-template-columns: auto 1fr 1.6fr auto;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .btn {
+            border: 3.5px solid var(--border-brown);
+            border-radius: 20px;
+            padding: 15px 18px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(2px); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-nav {
+            background: #FFFFFF;
+            color: var(--border-brown);
+        }
+
+        .btn-nav:hover:not(:disabled) { background: var(--gold-bg); }
+
+        .btn-reset {
+            background-color: var(--btn-gray);
+            color: var(--text-dark);
+        }
+
+        .btn-reset:hover:not(:disabled) { background-color: var(--btn-gray-hover); }
+
+        .btn-submit {
+            background-color: var(--btn-green);
+            color: #FFFFFF;
+        }
+
+        .btn-submit:hover:not(:disabled) { background-color: var(--btn-green-hover); }
+
+        .complete-banner {
+            display: none;
+            background: linear-gradient(135deg, #FFF3CD 0%, #FFE082 100%);
+            border: 3.5px solid var(--border-brown);
+            border-radius: 22px;
+            padding: 14px 24px;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--border-brown);
+            box-shadow: 0 4px 0 var(--border-brown);
+        }
+
+        .complete-banner.show {
+            display: block;
+            animation: popIn 0.35s ease;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 12, 5, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-box {
+            background: var(--card-white);
+            border: 4px solid var(--border-brown);
+            border-radius: 24px;
+            padding: 28px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 6px 0 var(--border-brown);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 720px) {
+            .bottom-controls { grid-template-columns: 1fr 1fr; }
+            .btn-submit { grid-column: span 2; order: -1; }
+            .prompt-text { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- THANH TRẠNG THÁI FIREBASE -->
+<div class="fb-status-pill">
+    <div class="fb-indicator">
+        <span class="fb-dot" id="fbDot"></span>
+        <span id="fbStatusText">Đang kết nối Firebase (gamec6-1ca83)...</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+        <span id="topIpText" style="color:#FDE68A; font-size:0.78rem;">🌐 IP phiên mới...</span>
+        <button type="button" class="mode-switch-btn" onclick="openTeacherDashboard()">
+            👩‍🏫 Chế độ Giáo viên
+        </button>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 1. CỔNG VÀO PHÒNG HỌC SINH                                            -->
+<!-- ===================================================================== -->
+<div class="lobby-card" id="screenLobby">
+    <div class="lobby-header">
+        <span class="lobby-badge">TOÁN 6 • RÚT GỌN PHÂN SỐ BẰNG ƯCLN</span>
+        <h1 class="lobby-title">RÚT GỌN PHÂN SỐ QUA ƯCLN</h1>
+        <p class="lobby-sub">6 bài tập phân tích thừa số nguyên tố & tìm ƯCLN • Tối đa <strong>10 điểm</strong> (10 HS/phòng)</p>
+    </div>
+
+    <div id="lobbyAlert" class="lobby-alert error hidden"></div>
+
+    <div class="form-group">
+        <label class="form-label" for="inpRoomCode">1. Mã phòng học (do Giáo viên cung cấp)</label>
+        <input type="text" id="inpRoomCode" class="form-input room-code" maxlength="8" placeholder="VD: RG4821" autocomplete="off">
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="inpStudentName">2. Họ và tên học sinh</label>
+        <input type="text" id="inpStudentName" class="form-input" maxlength="32" placeholder="Nhập họ và tên của em..." onkeydown="if(event.key==='Enter') handleStudentJoin()">
+    </div>
+
+    <button type="button" class="btn btn-submit" id="btnJoinRoom" onclick="handleStudentJoin()">
+        🚀 VÀO PHÒNG LÀM BÀI
+    </button>
+
+    <div class="lobby-divider">Hoặc tự luyện tập</div>
+
+    <button type="button" class="btn btn-nav" style="background:#FFF9E2;" onclick="startPracticeMode()">
+        📝 Vào luyện tập tự do (Không cần mã phòng)
+    </button>
+
+    <div class="lobby-footer">
+        <span>✔ Ghi nhận trực tiếp cả lượt đúng & sai về GV</span>
+        <span id="lobbyIpBadge">🌐 IP phiên độc lập</span>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 2. DASHBOARD GIÁO VIÊN                                                -->
+<!-- ===================================================================== -->
+<div class="teacher-wrapper hidden" id="screenTeacher">
+    <div class="gv-card gv-top-header">
+        <div>
+            <h2 class="gv-title">👩‍🏫 DASHBOARD GIÁO VIÊN • RÚT GỌN PHÂN SỐ QUA ƯCLN</h2>
+        </div>
+        <div class="gv-token-bar">
+            <input type="password" id="inpTeacherToken" class="gv-small-input" style="width:140px;" value="GV6A1" placeholder="Token (GV6A1)">
+            <button type="button" class="gv-btn gv-btn-gold" onclick="verifyTeacherTokenUI()">🔑 Xác thực</button>
+            <button type="button" class="gv-btn gv-btn-gray" onclick="backToLobby()">← Về cổng HS</button>
+        </div>
+    </div>
+
+    <div class="gv-grid">
+        <!-- Cột trái: Tạo phòng mới & Ô nhập vào lại phòng cũ -->
+        <div class="gv-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div>
+                <div class="gv-section-title">1. Tạo & Quản lý phòng</div>
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label style="font-size:0.85rem; font-weight:800; color:#4B5563;">Tên lớp học</label>
+                    <input type="text" id="inpClassName" class="gv-small-input" value="Lớp 6A1">
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="gv-btn gv-btn-green" style="flex:1;" onclick="teacherCreateNewRoom()">➕ Tạo phòng mới</button>
+                    <button type="button" class="gv-btn gv-btn-red" id="btnCloseRoom" disabled onclick="teacherCloseRoom()">🔒 Đóng phòng</button>
+                </div>
+
+                <!-- Ô nhập vào lại phòng cũ cho GV -->
+                <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #E5E7EB;">
+                    <div class="gv-section-title" style="color:#1D4ED8; font-size:0.95rem;">🔄 Ô nhập vào lại phòng cũ</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="inpRejoinRoomCode" class="gv-small-input" maxlength="8" style="flex:1; text-transform:uppercase; font-weight:900; color:#1D4ED8;" placeholder="Nhập mã cũ (VD: RG4821)" onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()">
+                        <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">🔄 Vào lại</button>
+                    </div>
+                    <div id="recentRoomsWrap" class="hidden" style="margin-top:8px;">
+                        <div style="font-size:0.78rem; font-weight:800; color:#6B7280;">Phòng gần đây trên máy này:</div>
+                        <div class="recent-rooms-list" id="recentRoomsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hộp thông tin mã phòng hiện tại -->
+            <div class="gv-room-box">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <span style="font-size:0.78rem; font-weight:900; color:#6B7280;">MÃ PHÒNG HIỆN TẠI:</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span class="gv-status-badge gv-status-closed" id="gvRoomStatusPill">CHƯA TẠO</span>
+                        <button type="button" id="btnReopenRoom" class="gv-btn gv-btn-green hidden" style="padding:2px 8px; font-size:0.75rem;" onclick="teacherReopenRoom()">🔓 Mở lại</button>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span class="gv-room-code-big" id="gvRoomCodeDisplay">------</span>
+                    <button type="button" class="gv-btn gv-btn-blue" style="font-size:0.8rem;" onclick="copyRoomLink()">📋 Sao chép Link HS</button>
+                </div>
+                <div class="gv-share-box" id="gvShareUrlText">Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn gửi học sinh...</div>
+                <div id="gvToast" style="font-size:0.85rem; font-weight:800; color:#0B6E46; min-height:20px;"></div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Danh sách tối đa 10 học sinh -->
+        <div class="gv-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div class="gv-section-title" style="margin-bottom:0;">2. Danh sách Học sinh (<span id="gvStudentCount" style="color:#1648B8;">0</span>/10)</div>
+                <span style="font-size:0.82rem; font-weight:800; color:#6B7280;">Xanh = Đã đúng • Đỏ = Đang nhập sai • 6 câu = 10 điểm</span>
+            </div>
+
+            <div class="table-scroll">
+                <table class="gv-table">
+                    <thead>
+                        <tr>
+                            <th>Học sinh (IP phiên)</th>
+                            <th style="text-align:center;">Tiến độ 6 câu</th>
+                            <th style="text-align:center;">Lượt nhập sai</th>
+                            <th style="text-align:center;">Điểm số</th>
+                            <th style="text-align:center;">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gvStudentsTbody">
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">
+                                Chưa có học sinh nào tham gia phòng.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng nhật ký so sánh đáp án đã nhập (cả ĐÚNG & SAI) so với đáp án chuẩn -->
+    <div class="gv-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div class="gv-section-title" style="margin-bottom:0;">3. Lịch sử nhập bài của Học sinh (Cả Đúng & Sai)</div>
+                <div class="filter-pills" id="answerFilterPills">
+                    <button type="button" class="filter-pill active" data-filter="ALL" onclick="setAnswerFilter('ALL')">Tất cả (<span id="cntAll">0</span>)</button>
+                    <button type="button" class="filter-pill" data-filter="WRONG" onclick="setAnswerFilter('WRONG')">✘ Chỉ câu Sai (<span id="cntWrong">0</span>)</button>
+                    <button type="button" class="filter-pill" data-filter="CORRECT" onclick="setAnswerFilter('CORRECT')">✔ Chỉ câu Đúng (<span id="cntCorrect">0</span>)</button>
+                </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.76rem; font-weight:800;">
+                <span style="background:#F3F4F6; padding:3px 7px; border-radius:8px;">C1: 15/45 → ƯCLN=<b>15</b> (<b>1/3</b>)</span>
+                <span style="background:#F3F4F6; padding:3px 7px; border-radius:8px;">C2: -18/27 → ƯCLN=<b>9</b> (<b>-2/3</b>)</span>
+                <span style="background:#F3F4F6; padding:3px 7px; border-radius:8px;">C3: 42/-56 → ƯCLN=<b>14</b> (<b>-3/4</b>)</span>
+                <span style="background:#F3F4F6; padding:3px 7px; border-radius:8px;">C4: -30/-48 → ƯCLN=<b>6</b> (<b>5/8</b>)</span>
+                <span style="background:#F3F4F6; padding:3px 7px; border-radius:8px;">C5: 75/100 → ƯCLN=<b>25</b> (<b>3/4</b>)</span>
+                <span style="background:#F3F4F6; padding:3px 7px; border-radius:8px;">C6: -60/144 → ƯCLN=<b>12</b> (<b>-5/12</b>)</span>
+            </div>
+        </div>
+
+        <div class="table-scroll">
+            <table class="gv-table">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Học sinh</th>
+                        <th>Câu</th>
+                        <th>Phần HS đã nhập (Thừa số NT | ƯCLN | Rút gọn)</th>
+                        <th>Đáp án chuẩn</th>
+                        <th style="text-align:center;">Kết quả</th>
+                    </tr>
+                </thead>
+                <tbody id="gvAnswersTbody">
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">
+                            Chưa có lượt nhấn "Kiểm tra & Chấm điểm" nào từ học sinh.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- 3. GIAO DIỆN BÀI TẬP RÚT GỌN PHÂN SỐ QUA ƯCLN (6 CÂU)                 -->
+<!-- ===================================================================== -->
+<div class="app-container hidden" id="screenExercise">
+    <div class="top-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="student-room-tag" id="studentRoomTag">PHÒNG: ------</span>
+            <div class="nav-pills" id="navPills"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="score-badge">
+                <span>Điểm số:</span>
+                <span class="score-value" id="scoreDisplay">0 / 10</span>
+            </div>
+            <button type="button" class="gv-btn gv-btn-gray hidden" id="btnExitPractice" onclick="exitPracticeToLobby()">← Về cổng chính</button>
+        </div>
+    </div>
+
+    <div class="complete-banner" id="completeBanner">
+        🎉 Xuất sắc! Em đã hoàn thành đúng cả 6 bài rút gọn phân số qua ƯCLN và đạt 10/10 điểm! 🎉
+    </div>
+
+    <!-- Đề bài -->
+    <div class="prompt-box">
+        <span class="prompt-text" id="qLabel">Câu 1: Rút gọn phân số</span>
+        <div class="fraction-display">
+            <span class="num" id="origNum">15</span>
+            <span class="den" id="origDen">45</span>
+        </div>
+    </div>
+
+    <!-- BƯỚC 1: Nhập phân tích thừa số nguyên tố (Các ô để trống hoàn toàn) -->
+    <div class="step-card">
+        <div class="step-title">Bước 1. Phân tích giá trị tuyệt đối của tử và mẫu ra thừa số nguyên tố:</div>
+        <div class="prime-rows" id="primeRowsContainer"></div>
+    </div>
+
+    <!-- BƯỚC 2: Nhập ƯCLN (Ô nhập để trống hoàn toàn) -->
+    <div class="step-card">
+        <div class="ucln-row">
+            <div class="step-title" style="margin-bottom:0;">Bước 2. Tìm ƯCLN của <span id="uclnPairText" style="color:var(--frac-blue);">15 và 45</span>:</div>
+            <div class="ucln-input-group">
+                <span class="ucln-label">ƯCLN =</span>
+                <input type="number" id="uclnInput" class="ucln-input" placeholder="">
+            </div>
+        </div>
+    </div>
+
+    <!-- BƯỚC 3: Chia tử và mẫu cho ƯCLN & Kết quả phân số tối giản (Các ô để trống hoàn toàn) -->
+    <div class="step-card">
+        <div class="step-title">Bước 3. Chia cả tử và mẫu cho ƯCLN để được phân số tối giản (mẫu dương):</div>
+        <div class="simplify-workspace">
+            <div class="fraction-display">
+                <span class="num" id="step3Num">15</span>
+                <span class="den" id="step3Den">45</span>
+            </div>
+
+            <span class="eq-sign">=</span>
+
+            <div class="div-step-col">
+                <div class="div-line-row">
+                    <span id="divOrigNum" style="color:var(--frac-blue);">15</span>
+                    <span>:</span>
+                    <input type="number" id="divByTopInput" class="mini-div-input" placeholder="">
+                </div>
+                <div class="div-bar"></div>
+                <div class="div-line-row">
+                    <span id="divOrigDen" style="color:var(--frac-blue);">45</span>
+                    <span>:</span>
+                    <input type="number" id="divByBotInput" class="mini-div-input" placeholder="">
+                </div>
+            </div>
+
+            <span class="eq-sign">=</span>
+
+            <div class="frac-input-col">
+                <input type="number" id="ansNumInput" class="frac-box" placeholder="">
+                <div class="frac-line"></div>
+                <input type="number" id="ansDenInput" class="frac-box" placeholder="">
+            </div>
+        </div>
+
+        <div id="feedbackMsg" class="feedback-msg"></div>
+    </div>
+
+    <!-- Thanh điều hướng dưới cùng -->
+    <div class="bottom-controls">
+        <button type="button" class="btn btn-nav" id="prevBtn">◀ Câu trước</button>
+        <button type="button" class="btn btn-reset" id="resetBtn">Làm lại câu này</button>
+        <button type="button" class="btn btn-submit" id="checkBtn">✔ Kiểm tra & Chấm điểm</button>
+        <button type="button" class="btn btn-nav" id="nextBtn">Câu sau ▶</button>
+    </div>
+</div>
+
+<!-- MODAL THÔNG BÁO PHÒNG ĐÃ ĐÓNG -->
+<div class="modal-backdrop hidden" id="modalRoomClosed">
+    <div class="modal-box">
+        <div style="font-size:3rem; margin-bottom:8px;">🔒</div>
+        <h3 style="font-size:1.5rem; font-weight:900; color:var(--border-brown); margin-bottom:8px;">PHÒNG HỌC ĐÃ ĐÓNG</h3>
+        <p style="font-size:0.95rem; font-weight:700; color:#4B5563; margin-bottom:18px; line-height:1.5;">
+            Giáo viên đã kết thúc phòng học này. Hệ thống đã hủy địa chỉ IP cũ để không thể truy cập lại. Vui lòng nhập mã phòng mới!
+        </p>
+        <button type="button" class="btn btn-submit" style="width:100%;" onclick="resetAfterRoomClosed()">
+            Nhập mã phòng mới
+        </button>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- LOGIC BÀI TẬP RÚT GỌN PHÂN SỐ QUA ƯCLN + ĐỒNG BỘ FIREBASE             -->
+<!-- ===================================================================== -->
+<script>
+    const questions = [
+        {
+            id: 1,
+            num: 15, den: 45,
+            absNum: 15, absDen: 45,
+            numFactors: [{ p: 3, e: 1 }, { p: 5, e: 1 }],
+            denFactors: [{ p: 3, e: 2 }, { p: 5, e: 1 }],
+            ucln: 15,
+            ansNum: 1, ansDen: 3,
+            expectedSummary: '15=3.5; 45=3^2.5 | ƯCLN=15 | 1/3'
+        },
+        {
+            id: 2,
+            num: -18, den: 27,
+            absNum: 18, absDen: 27,
+            numFactors: [{ p: 2, e: 1 }, { p: 3, e: 2 }],
+            denFactors: [{ p: 3, e: 3 }],
+            ucln: 9,
+            ansNum: -2, ansDen: 3,
+            expectedSummary: '18=2.3^2; 27=3^3 | ƯCLN=9 | -2/3'
+        },
+        {
+            id: 3,
+            num: 42, den: -56,
+            absNum: 42, absDen: 56,
+            numFactors: [{ p: 2, e: 1 }, { p: 3, e: 1 }, { p: 7, e: 1 }],
+            denFactors: [{ p: 2, e: 3 }, { p: 7, e: 1 }],
+            ucln: 14,
+            ansNum: -3, ansDen: 4,
+            expectedSummary: '42=2.3.7; 56=2^3.7 | ƯCLN=14 | -3/4'
+        },
+        {
+            id: 4,
+            num: -30, den: -48,
+            absNum: 30, absDen: 48,
+            numFactors: [{ p: 2, e: 1 }, { p: 3, e: 1 }, { p: 5, e: 1 }],
+            denFactors: [{ p: 2, e: 4 }, { p: 3, e: 1 }],
+            ucln: 6,
+            ansNum: 5, ansDen: 8,
+            expectedSummary: '30=2.3.5; 48=2^4.3 | ƯCLN=6 | 5/8'
+        },
+        {
+            id: 5,
+            num: 75, den: 100,
+            absNum: 75, absDen: 100,
+            numFactors: [{ p: 3, e: 1 }, { p: 5, e: 2 }],
+            denFactors: [{ p: 2, e: 2 }, { p: 5, e: 2 }],
+            ucln: 25,
+            ansNum: 3, ansDen: 4,
+            expectedSummary: '75=3.5^2; 100=2^2.5^2 | ƯCLN=25 | 3/4'
+        },
+        {
+            id: 6,
+            num: -60, den: 144,
+            absNum: 60, absDen: 144,
+            numFactors: [{ p: 2, e: 2 }, { p: 3, e: 1 }, { p: 5, e: 1 }],
+            denFactors: [{ p: 2, e: 4 }, { p: 3, e: 2 }],
+            ucln: 12,
+            ansNum: -5, ansDen: 12,
+            expectedSummary: '60=2^2.3.5; 144=2^4.3^2 | ƯCLN=12 | -5/12'
+        }
+    ];
+
+    function createBlankQuestionState(q) {
+        return {
+            numBases: q.numFactors.map(() => ''),
+            numExps: q.numFactors.map(() => ''),
+            denBases: q.denFactors.map(() => ''),
+            denExps: q.denFactors.map(() => ''),
+            ucln: '',
+            divTop: '',
+            divBot: '',
+            ansNum: '',
+            ansDen: '',
+            completed: false,
+            wrongAttempts: 0,
+            feedback: '',
+            feedbackType: ''
+        };
+    }
+
+    const state = questions.map(q => createBlankQuestionState(q));
+    let currentIdx = 0;
+
+    /* ---------- QUẢN LÝ IP ĐỘC LẬP (KHÔNG LẤY LẠI ĐỊA CHỈ CŨ) ---------- */
+    const LS_CLOSED_ROOMS = 'rgps_closed_rooms_v1';
+    const LS_USED_IPS = 'rgps_used_room_ips_v1';
+    const LS_GV_RECENT_ROOMS = 'rgps_gv_recent_rooms_v1';
+    let clientUniqueIP = 'unknown';
+
+    async function generateFreshMachineIP() {
+        let baseIp = '';
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 3000);
+            const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+            clearTimeout(timer);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.ip) baseIp = String(data.ip).trim();
+            }
+        } catch (e) {}
+
+        const freshSalt = Math.random().toString(36).slice(2, 6).toUpperCase();
+        clientUniqueIP = baseIp
+            ? `${baseIp}#${freshSalt}`
+            : `IP-${Date.now().toString(36).slice(-4).toUpperCase()}-${freshSalt}`;
+
+        const topIp = document.getElementById('topIpText');
+        const lobbyIp = document.getElementById('lobbyIpBadge');
+        if (topIp) topIp.textContent = `🌐 IP: ${clientUniqueIP}`;
+        if (lobbyIp) lobbyIp.textContent = `🌐 IP phiên mới: ${clientUniqueIP}`;
+        return clientUniqueIP;
+    }
+
+    function getUsedIpsMap() {
+        try { return JSON.parse(localStorage.getItem(LS_USED_IPS) || '{}'); } catch { return {}; }
+    }
+
+    function rememberUsedIP(roomCode, ipVal) {
+        if (!roomCode || !ipVal) return;
+        const map = getUsedIpsMap();
+        const key = roomCode.toUpperCase();
+        if (!Array.isArray(map[key])) map[key] = [];
+        if (!map[key].includes(ipVal)) map[key].push(ipVal);
+        localStorage.setItem(LS_USED_IPS, JSON.stringify(map));
+    }
+
+    function getClosedRoomsMap() {
+        try { return JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || '{}'); } catch { return {}; }
+    }
+
+    function markRoomClosed(roomCode, ipVal) {
+        if (!roomCode) return;
+        const map = getClosedRoomsMap();
+        map[roomCode.toUpperCase()] = { closedAt: Date.now(), ip: ipVal || clientUniqueIP };
+        localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(map));
+    }
+
+    function unmarkRoomClosed(roomCode) {
+        if (!roomCode) return;
+        const map = getClosedRoomsMap();
+        delete map[roomCode.toUpperCase()];
+        localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(map));
+    }
+
+    function isRoomClosedLocally(roomCode) {
+        return Boolean(getClosedRoomsMap()[(roomCode || '').toUpperCase()]);
+    }
+
+    /* ---------- TRẠNG THÁI ỨNG DỤNG & DASHBOARD GIÁO VIÊN ---------- */
+    const sessionState = {
+        isPractice: false,
+        roomCode: '',
+        studentId: '',
+        studentName: '',
+        teacherRoomCode: '',
+        answerFilter: 'ALL',
+        lastTeacherSnapshot: { meta: null, students: {}, answers: [] }
+    };
+
+    function showLobbyAlert(msg) {
+        const el = document.getElementById('lobbyAlert');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function saveRecentRoomForGV(code, className) {
+        if (!code) return;
+        try {
+            const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]');
+            const filtered = list.filter(x => x.code !== code);
+            filtered.unshift({ code, className: className || 'Lớp 6', time: Date.now() });
+            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered.slice(0, 6)));
+        } catch {}
+        renderRecentRoomsForGV();
+    }
+
+    function renderRecentRoomsForGV() {
+        const wrap = document.getElementById('recentRoomsWrap');
+        const listEl = document.getElementById('recentRoomsList');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]'); } catch {}
+
+        if (list.length === 0) {
+            wrap.classList.add('hidden');
+            return;
+        }
+        wrap.classList.remove('hidden');
+        listEl.innerHTML = list.map(item => `
+            <button type="button" class="recent-room-chip" onclick="quickRejoinRoom('${escapeHtml(item.code)}')">
+                ${escapeHtml(item.code)} (${escapeHtml(item.className)})
+            </button>
+        `).join('');
+    }
+
+    function quickRejoinRoom(code) {
+        document.getElementById('inpRejoinRoomCode').value = code;
+        teacherRejoinOldRoom();
+    }
+
+    function setAnswerFilter(filterType) {
+        sessionState.answerFilter = filterType;
+        document.querySelectorAll('#answerFilterPills .filter-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.filter === filterType);
+        });
+        const snap = sessionState.lastTeacherSnapshot;
+        renderTeacherTables(snap.meta, snap.students, snap.answers);
+    }
+
+    function openTeacherDashboard() {
+        document.getElementById('screenLobby').classList.add('hidden');
+        document.getElementById('screenExercise').classList.add('hidden');
+        document.getElementById('screenTeacher').classList.remove('hidden');
+        renderRecentRoomsForGV();
+
+        const lastRoom = sessionStorage.getItem('rgps_gv_active_room') || localStorage.getItem('rgps_gv_last_room');
+        if (lastRoom) {
+            document.getElementById('inpRejoinRoomCode').value = lastRoom;
+            if (window.FirebaseBridge && window.FirebaseBridge.isTeacher) {
+                bindTeacherRoomWatcher(lastRoom);
+            }
+        }
+    }
+
+    function backToLobby() {
+        document.getElementById('screenTeacher').classList.add('hidden');
+        document.getElementById('screenExercise').classList.add('hidden');
+        document.getElementById('screenLobby').classList.remove('hidden');
+    }
+
+    async function verifyTeacherTokenUI() {
+        const token = document.getElementById('inpTeacherToken').value.trim();
+        const toast = document.getElementById('gvToast');
+        if (!token) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = '⚠️ Vui lòng nhập mã Teacher Token (VD: GV6A1)!';
+            return;
+        }
+        try {
+            await window.FirebaseBridge.setTeacherToken(token);
+            toast.style.color = '#0B6E46';
+            toast.textContent = '✔ Xác thực quyền Giáo viên thành công!';
+        } catch (err) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = 'Lỗi xác thực: ' + err.message;
+        }
+    }
+
+    function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'RG';
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+    }
+
+    async function teacherCreateNewRoom() {
+        const toast = document.getElementById('gvToast');
+        const token = document.getElementById('inpTeacherToken').value.trim();
+        const className = document.getElementById('inpClassName').value.trim() || 'Lớp 6A1';
+
+        try {
+            if (!window.FirebaseBridge.isTeacher && token) {
+                await window.FirebaseBridge.setTeacherToken(token);
+            }
+            const code = generateRoomCode();
+            await window.FirebaseBridge.createRoom({
+                room_id: code,
+                class_name: className,
+                topic: 'Rút gọn phân số thông qua ƯCLN (Toán 6)',
+                max_students: 10,
+                status: 'RACING',
+                questions: questions
+            });
+
+            sessionStorage.setItem('rgps_gv_active_room', code);
+            localStorage.setItem('rgps_gv_last_room', code);
+            saveRecentRoomForGV(code, className);
+            bindTeacherRoomWatcher(code);
+
+            toast.style.color = '#0B6E46';
+            toast.textContent = `✔ Đã tạo phòng ${code} (Tối đa 10 HS)!`;
+        } catch (err) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = 'Lỗi tạo phòng: ' + err.message;
+        }
+    }
+
+    async function teacherRejoinOldRoom() {
+        const toast = document.getElementById('gvToast');
+        const token = document.getElementById('inpTeacherToken').value.trim();
+        const oldCode = document.getElementById('inpRejoinRoomCode').value.trim().toUpperCase();
+
+        if (!oldCode) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = '⚠️ Vui lòng nhập mã phòng cũ cần vào lại!';
+            return;
+        }
+
+        try {
+            if (!window.FirebaseBridge.isTeacher && token) {
+                await window.FirebaseBridge.setTeacherToken(token);
+            }
+
+            toast.style.color = '#1D4ED8';
+            toast.textContent = `⏳ Đang kết nối lại phòng ${oldCode}...`;
+
+            const meta = await window.FirebaseBridge.loadRoomMeta(oldCode);
+            if (!meta) {
+                toast.style.color = '#B71C1C';
+                toast.textContent = `❌ Không tìm thấy phòng cũ có mã "${oldCode}"!`;
+                return;
+            }
+
+            if (meta.class_name) document.getElementById('inpClassName').value = meta.class_name;
+
+            sessionStorage.setItem('rgps_gv_active_room', oldCode);
+            localStorage.setItem('rgps_gv_last_room', oldCode);
+            saveRecentRoomForGV(oldCode, meta.class_name || 'Phòng cũ');
+            bindTeacherRoomWatcher(oldCode);
+
+            toast.style.color = '#0B6E46';
+            toast.textContent = meta.status === 'ENDED'
+                ? `✔ Đã vào lại phòng cũ ${oldCode} (Phòng đang đóng - bấm "🔓 Mở lại" nếu muốn tiếp tục).`
+                : `✔ Đã vào lại phòng cũ ${oldCode} thành công!`;
+        } catch (err) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = 'Lỗi vào lại phòng cũ: ' + err.message;
+        }
+    }
+
+    async function teacherCloseRoom() {
+        if (!sessionState.teacherRoomCode) return;
+        const toast = document.getElementById('gvToast');
+        try {
+            await window.FirebaseBridge.closeRoom(sessionState.teacherRoomCode);
+            markRoomClosed(sessionState.teacherRoomCode, clientUniqueIP);
+            toast.style.color = '#B71C1C';
+            toast.textContent = `🔒 Đã đóng phòng ${sessionState.teacherRoomCode}. Không thể dùng lại IP/mã cũ!`;
+        } catch (err) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = 'Lỗi đóng phòng: ' + err.message;
+        }
+    }
+
+    async function teacherReopenRoom() {
+        if (!sessionState.teacherRoomCode) return;
+        const toast = document.getElementById('gvToast');
+        try {
+            await window.FirebaseBridge.updateRoomStatus(sessionState.teacherRoomCode, 'RACING');
+            unmarkRoomClosed(sessionState.teacherRoomCode);
+            toast.style.color = '#0B6E46';
+            toast.textContent = `🔓 Đã mở lại phòng ${sessionState.teacherRoomCode}!`;
+        } catch (err) {
+            toast.style.color = '#B71C1C';
+            toast.textContent = 'Lỗi mở lại phòng: ' + err.message;
+        }
+    }
+
+    function copyRoomLink() {
+        const url = document.getElementById('gvShareUrlText').textContent;
+        if (!url || !url.startsWith('http')) return;
+        const tmp = document.createElement('textarea');
+        tmp.value = url;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+
+        const toast = document.getElementById('gvToast');
+        toast.style.color = '#1D4ED8';
+        toast.textContent = '📋 Đã sao chép đường link gửi học sinh!';
+    }
+
+    function bindTeacherRoomWatcher(roomCode) {
+        sessionState.teacherRoomCode = roomCode;
+        document.getElementById('gvRoomCodeDisplay').textContent = roomCode;
+        document.getElementById('inpRejoinRoomCode').value = roomCode;
+
+        const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
+        document.getElementById('gvShareUrlText').textContent = shareUrl;
+        document.getElementById('btnCloseRoom').disabled = false;
+
+        window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {
+            sessionState.lastTeacherSnapshot = { meta, students, answers };
+            renderTeacherTables(meta, students, answers);
+        });
+    }
+
+    function renderTeacherTables(meta, studentsMap, answersList) {
+        const pill = document.getElementById('gvRoomStatusPill');
+        const closeBtn = document.getElementById('btnCloseRoom');
+        const reopenBtn = document.getElementById('btnReopenRoom');
+
+        if (meta && meta.status === 'ENDED') {
+            pill.textContent = 'ĐÃ ĐÓNG PHÒNG';
+            pill.className = 'gv-status-badge gv-status-closed';
+            closeBtn.disabled = true;
+            reopenBtn.classList.remove('hidden');
+        } else {
+            pill.textContent = 'ĐANG MỞ (RACING)';
+            pill.className = 'gv-status-badge gv-status-open';
+            closeBtn.disabled = false;
+            reopenBtn.classList.add('hidden');
+        }
+
+        const students = Object.values(studentsMap || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+        document.getElementById('gvStudentCount').textContent = students.length;
+
+        const stBody = document.getElementById('gvStudentsTbody');
+        if (students.length === 0) {
+            stBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
+        } else {
+            stBody.innerHTML = students.map(st => {
+                const solvedIds = Array.isArray(st.solved_ids) ? st.solved_ids : [];
+                const wrongQIds = Array.isArray(st.wrong_q_ids) ? st.wrong_q_ids : [];
+                const wrongCount = Number(st.wrong_count || 0);
+                const score = Number(st.score || 0);
+
+                const dotsHtml = [1, 2, 3, 4, 5, 6].map(num => {
+                    const isSolved = solvedIds.includes(num);
+                    const hasWrong = wrongQIds.includes(num);
+                    const cls = isSolved ? 'solved' : (hasWrong ? 'has-wrong' : '');
+                    return `<span class="q-mini-dot ${cls}">${num}</span>`;
+                }).join('');
+
+                const wrongBadge = wrongCount > 0
+                    ? `<span class="tag-err">✘ ${wrongCount} lần</span>`
+                    : `<span style="color:#6B7280; font-size:0.85rem;">0 lần</span>`;
+
+                let statusHtml = `<span style="color:#1D4ED8; font-weight:800;">Đang làm (${solvedIds.length}/6)</span>`;
+                if (solvedIds.length >= 6) {
+                    statusHtml = `<span class="tag-ok">🏆 Hoàn thành 6/6</span>`;
+                } else if (wrongCount >= 3) {
+                    statusHtml = `<span class="tag-warn">⚠️ Cần hỗ trợ</span>`;
+                }
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight:900; color:#111827;">${escapeHtml(st.name || 'Học sinh')}</div>
+                            <div style="font-size:0.75rem; color:#6B7280; font-family:monospace;">IP: ${escapeHtml(st.ip || 'ẩn')}</div>
+                        </td>
+                        <td style="text-align:center;"><div class="q-mini-dots">${dotsHtml}</div></td>
+                        <td style="text-align:center;">${wrongBadge}</td>
+                        <td style="text-align:center; font-size:1.1rem; font-weight:900; color:#0B6E46;">${score} / 10</td>
+                        <td style="text-align:center;">${statusHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const allAns = [...(answersList || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+        const wrongAns = allAns.filter(x => !x.is_correct);
+        const correctAns = allAns.filter(x => x.is_correct);
+
+        document.getElementById('cntAll').textContent = allAns.length;
+        document.getElementById('cntWrong').textContent = wrongAns.length;
+        document.getElementById('cntCorrect').textContent = correctAns.length;
+
+        let filteredAns = allAns;
+        if (sessionState.answerFilter === 'WRONG') filteredAns = wrongAns;
+        else if (sessionState.answerFilter === 'CORRECT') filteredAns = correctAns;
+
+        const ansBody = document.getElementById('gvAnswersTbody');
+        if (filteredAns.length === 0) {
+            ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">Chưa có dữ liệu phù hợp trong mục này.</td></tr>`;
+        } else {
+            ansBody.innerHTML = filteredAns.map(item => {
+                const timeStr = item.answered_at
+                    ? new Date(item.answered_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                    : '--:--';
+
+                const isIncomplete = item.status_type === 'INCOMPLETE';
+                let badge = `<span class="tag-ok">✔ ĐÚNG</span>`;
+                if (!item.is_correct) {
+                    badge = isIncomplete
+                        ? `<span class="tag-warn">⚠ THIẾU Ô</span>`
+                        : `<span class="tag-err">✘ NHẬP SAI</span>`;
+                }
+
+                const errorNoteHtml = (!item.is_correct && item.error_detail)
+                    ? `<div style="font-size:0.78rem; color:#B71C1C; font-weight:800; margin-top:2px;">↳ ${escapeHtml(item.error_detail)}</div>`
+                    : '';
+
+                return `
+                    <tr class="${item.is_correct ? '' : 'row-wrong'}">
+                        <td style="font-size:0.8rem; color:#6B7280; font-family:monospace;">${timeStr}</td>
+                        <td style="font-weight:900;">${escapeHtml(item.student_name || '')}</td>
+                        <td style="font-weight:900; color:#1648B8;">Câu ${item.question_id}</td>
+                        <td>
+                            <div style="font-family:monospace; font-weight:800; color:${item.is_correct ? '#0B6E46' : '#B71C1C'};">${escapeHtml(item.submitted || '')}</div>
+                            ${errorNoteHtml}
+                        </td>
+                        <td style="font-family:monospace; font-weight:800; color:#92400E;">${escapeHtml(item.expected || '')}</td>
+                        <td style="text-align:center;">${badge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    }
+
+    /* ---------- HỌC SINH VÀO PHÒNG ---------- */
+    async function handleStudentJoin() {
+        const rawCode = document.getElementById('inpRoomCode').value.trim().toUpperCase();
+        const studentName = document.getElementById('inpStudentName').value.trim();
+        const btn = document.getElementById('btnJoinRoom');
+
+        if (!rawCode) {
+            showLobbyAlert('⚠️ Vui lòng nhập Mã phòng do Giáo viên cung cấp!');
+            return;
+        }
+        if (!studentName) {
+            showLobbyAlert('⚠️ Vui lòng nhập Họ và tên của em!');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang kiểm tra phòng & cấp IP mới...';
+
+        try {
+            const freshIP = await generateFreshMachineIP();
+
+            if (isRoomClosedLocally(rawCode)) {
+                showLobbyAlert('🔒 Phòng học này đã đóng! Hệ thống không lấy lại địa chỉ IP cũ. Vui lòng nhập mã phòng mới.');
+                document.getElementById('inpRoomCode').value = '';
+                return;
+            }
+
+            const meta = await window.FirebaseBridge.loadRoomMeta(rawCode);
+            if (!meta) {
+                showLobbyAlert('❌ Không tìm thấy mã phòng này! Hãy kiểm tra lại với Giáo viên.');
+                return;
+            }
+
+            if (meta.status === 'ENDED') {
+                markRoomClosed(rawCode, freshIP);
+                showLobbyAlert('🔒 Phòng học này đã kết thúc! Không sử dụng lại địa chỉ IP cũ. Hãy nhập mã phòng mới.');
+                document.getElementById('inpRoomCode').value = '';
+                return;
+            }
+
+            const existingStudents = await window.FirebaseBridge.loadRoomStudents(rawCode);
+            const studentList = Object.values(existingStudents || {});
+
+            if (studentList.length >= 10) {
+                showLobbyAlert('🚫 Phòng đã đủ tối đa 10 học sinh! Vui lòng xin Giáo viên mã phòng khác.');
+                return;
+            }
+
+            const localUsed = getUsedIpsMap()[rawCode] || [];
+            const remoteUsed = studentList.map(s => s.ip);
+            let finalIP = freshIP;
+            if (localUsed.includes(finalIP) || remoteUsed.includes(finalIP)) {
+                finalIP = `${freshIP}-${Math.floor(100 + Math.random() * 900)}`;
+            }
+            clientUniqueIP = finalIP;
+            rememberUsedIP(rawCode, finalIP);
+
+            const uid = await window.FirebaseBridge.ensureAuth();
+            const nonce = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+            const newStudentId = `${uid}_${nonce}`;
+
+            sessionState.isPractice = false;
+            sessionState.roomCode = rawCode;
+            sessionState.studentId = newStudentId;
+            sessionState.studentName = studentName;
+
+            resetAllQuestionsState();
+
+            await window.FirebaseBridge.saveStudentProgress(rawCode, {
+                student_id: newStudentId,
+                name: studentName,
+                ip: finalIP,
+                score: 0,
+                solved_ids: [],
+                solved_count: 0,
+                wrong_count: 0,
+                wrong_q_ids: []
+            });
+
+            window.FirebaseBridge.watchRoom(rawCode, ({ meta }) => {
+                if (sessionState.isPractice || sessionState.roomCode !== rawCode) return;
+                if (meta && meta.status === 'ENDED') {
+                    markRoomClosed(rawCode, finalIP);
+                    document.getElementById('modalRoomClosed').classList.remove('hidden');
+                }
+            });
+
+            enterExerciseScreen();
+        } catch (err) {
+            showLobbyAlert('Lỗi kết nối phòng học: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🚀 VÀO PHÒNG LÀM BÀI';
+        }
+    }
+
+    function startPracticeMode() {
+        const name = document.getElementById('inpStudentName').value.trim();
+        sessionState.isPractice = true;
+        sessionState.roomCode = 'LUYỆN TẬP';
+        sessionState.studentId = 'practice_guest';
+        sessionState.studentName = name || 'Học sinh tự luyện';
+        resetAllQuestionsState();
+        enterExerciseScreen();
+    }
+
+    function exitPracticeToLobby() {
+        sessionState.isPractice = false;
+        backToLobby();
+    }
+
+    function resetAfterRoomClosed() {
+        document.getElementById('modalRoomClosed').classList.add('hidden');
+        document.getElementById('screenExercise').classList.add('hidden');
+        document.getElementById('screenLobby').classList.remove('hidden');
+        document.getElementById('inpRoomCode').value = '';
+        history.replaceState({}, '', location.pathname);
+        generateFreshMachineIP();
+        showLobbyAlert('🔒 Phòng cũ đã đóng và đã hủy địa chỉ IP cũ. Vui lòng nhập mã phòng mới!');
+    }
+
+    function resetAllQuestionsState() {
+        currentIdx = 0;
+        for (let i = 0; i < questions.length; i++) {
+            state[i] = createBlankQuestionState(questions[i]);
+        }
+    }
+
+    function enterExerciseScreen() {
+        document.getElementById('screenLobby').classList.add('hidden');
+        document.getElementById('screenTeacher').classList.add('hidden');
+        document.getElementById('screenExercise').classList.remove('hidden');
+
+        const tag = document.getElementById('studentRoomTag');
+        const exitBtn = document.getElementById('btnExitPractice');
+        if (sessionState.isPractice) {
+            tag.textContent = `📝 TỰ LUYỆN • ${sessionState.studentName}`;
+            exitBtn.classList.remove('hidden');
+        } else {
+            tag.textContent = `PHÒNG: ${sessionState.roomCode} • ${sessionState.studentName}`;
+            exitBtn.classList.add('hidden');
+        }
+
+        loadQuestion();
+    }
+
+    /* ---------- RENDER & KIỂM TRA BÀI LÀM RÚT GỌN PHÂN SỐ QUA ƯCLN ---------- */
+    const navPills = document.getElementById('navPills');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const completeBanner = document.getElementById('completeBanner');
+    const primeRowsContainer = document.getElementById('primeRowsContainer');
+    const uclnInput = document.getElementById('uclnInput');
+    const divByTopInput = document.getElementById('divByTopInput');
+    const divByBotInput = document.getElementById('divByBotInput');
+    const ansNumInput = document.getElementById('ansNumInput');
+    const ansDenInput = document.getElementById('ansDenInput');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const checkBtn = document.getElementById('checkBtn');
+
+    function calcScore10(solvedCount) {
+        if (solvedCount >= questions.length) return 10;
+        return Number(((solvedCount * 10) / questions.length).toFixed(1));
+    }
+
+    function renderNavPills() {
+        navPills.innerHTML = '';
+        questions.forEach((_, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nav-pill' +
+                (idx === currentIdx ? ' active' : '') +
+                (state[idx].completed ? ' done' : '');
+            btn.textContent = idx + 1;
+            btn.title = `Chuyển sang Câu ${idx + 1}`;
+            btn.addEventListener('click', () => {
+                saveCurrentInputs();
+                currentIdx = idx;
+                loadQuestion();
+            });
+            navPills.appendChild(btn);
+        });
+    }
+
+    function buildPrimeFactorRows(q, s) {
+        const makeRowHtml = (targetVal, factorsArr, prefix) => {
+            const bases = prefix === 'num' ? s.numBases : s.denBases;
+            const exps = prefix === 'num' ? s.numExps : s.denExps;
+
+            const termsHtml = factorsArr.map((_, i) => `
+                ${i > 0 ? '<span class="dot-mul">.</span>' : ''}
+                <span class="factor-term">
+                    <input
+                        type="number"
+                        class="prime-base-input"
+                        id="${prefix}_base_${i}"
+                        value="${escapeHtml(bases[i])}"
+                        placeholder=""
+                        ${s.completed ? 'disabled' : ''}
+                    />
+                    <input
+                        type="number"
+                        class="prime-exp-input"
+                        id="${prefix}_exp_${i}"
+                        value="${escapeHtml(exps[i])}"
+                        placeholder=""
+                        ${s.completed ? 'disabled' : ''}
+                    />
+                </span>
+            `).join('');
+
+            return `
+                <div class="prime-row">
+                    <span class="prime-target">${targetVal} =</span>
+                    <div class="prime-factors-wrap">${termsHtml}</div>
+                </div>
+            `;
+        };
+
+        primeRowsContainer.innerHTML =
+            makeRowHtml(q.absNum, q.numFactors, 'num') +
+            makeRowHtml(q.absDen, q.denFactors, 'den');
+    }
+
+    function saveCurrentInputs() {
+        const q = questions[currentIdx];
+        const s = state[currentIdx];
+        if (s.completed) return;
+
+        q.numFactors.forEach((_, i) => {
+            const bEl = document.getElementById(`num_base_${i}`);
+            const eEl = document.getElementById(`num_exp_${i}`);
+            if (bEl) s.numBases[i] = bEl.value;
+            if (eEl) s.numExps[i] = eEl.value;
+        });
+
+        q.denFactors.forEach((_, i) => {
+            const bEl = document.getElementById(`den_base_${i}`);
+            const eEl = document.getElementById(`den_exp_${i}`);
+            if (bEl) s.denBases[i] = bEl.value;
+            if (eEl) s.denExps[i] = eEl.value;
+        });
+
+        s.ucln = uclnInput.value;
+        s.divTop = divByTopInput.value;
+        s.divBot = divByBotInput.value;
+        s.ansNum = ansNumInput.value;
+        s.ansDen = ansDenInput.value;
+    }
+
+    function updateScoreUI() {
+        const solvedCount = state.filter(s => s.completed).length;
+        scoreDisplay.textContent = `${calcScore10(solvedCount)} / 10`;
+
+        if (solvedCount === questions.length) {
+            completeBanner.classList.add('show');
+        } else {
+            completeBanner.classList.remove('show');
+        }
+    }
+
+    function clearValidationClasses() {
+        document.querySelectorAll('.prime-base-input, .prime-exp-input, .ucln-input, .mini-div-input, .frac-box').forEach(el => {
+            el.classList.remove('input-correct', 'input-wrong');
+        });
+    }
+
+    function loadQuestion() {
+        const q = questions[currentIdx];
+        const s = state[currentIdx];
+
+        document.getElementById('qLabel').textContent = `Câu ${q.id}: Rút gọn phân số`;
+        document.getElementById('origNum').textContent = q.num;
+        document.getElementById('origDen').textContent = q.den;
+        document.getElementById('uclnPairText').textContent = `${q.absNum} và ${q.absDen}`;
+
+        document.getElementById('step3Num').textContent = q.num;
+        document.getElementById('step3Den').textContent = q.den;
+        document.getElementById('divOrigNum').textContent = q.num;
+        document.getElementById('divOrigDen').textContent = q.den;
+
+        buildPrimeFactorRows(q, s);
+
+        uclnInput.value = s.ucln;
+        divByTopInput.value = s.divTop;
+        divByBotInput.value = s.divBot;
+        ansNumInput.value = s.ansNum;
+        ansDenInput.value = s.ansDen;
+
+        [uclnInput, divByTopInput, divByBotInput, ansNumInput, ansDenInput].forEach(el => {
+            el.disabled = s.completed;
+        });
+
+        clearValidationClasses();
+        if (s.completed) {
+            document.querySelectorAll('.prime-base-input, .prime-exp-input, .ucln-input, .mini-div-input, .frac-box').forEach(el => {
+                el.classList.add('input-correct');
+            });
+            checkBtn.disabled = true;
+            checkBtn.textContent = '✔ Đã hoàn thành câu này';
+        } else {
+            checkBtn.disabled = false;
+            checkBtn.textContent = '✔ Kiểm tra & Chấm điểm';
+        }
+
+        if (s.feedback) {
+            feedbackMsg.textContent = s.feedback;
+            feedbackMsg.className = `feedback-msg show ${s.feedbackType}`;
+        } else {
+            feedbackMsg.className = 'feedback-msg';
+            feedbackMsg.textContent = '';
+        }
+
+        prevBtn.disabled = currentIdx === 0;
+        nextBtn.disabled = currentIdx === questions.length - 1;
+
+        renderNavPills();
+        updateScoreUI();
+    }
+
+    uclnInput.addEventListener('input', () => {
+        if (state[currentIdx].completed) return;
+        const val = uclnInput.value.trim();
+        if (val && Number(val) > 0) {
+            divByTopInput.value = val;
+            divByBotInput.value = val;
+        }
+    });
+
+    function formatFactorDisplay(bases, exps) {
+        return bases.map((b, i) => {
+            const baseStr = String(b || '').trim() || '?';
+            const expStr = String(exps[i] || '').trim();
+            return expStr && expStr !== '1' ? `${baseStr}^${expStr}` : baseStr;
+        }).join('.');
+    }
+
+    function getStudentProgressStats() {
+        const solvedIds = [];
+        const wrongQIds = [];
+        let totalWrongCount = 0;
+
+        state.forEach((s, idx) => {
+            const qId = questions[idx].id;
+            totalWrongCount += (s.wrongAttempts || 0);
+            if (s.completed) solvedIds.push(qId);
+            else if ((s.wrongAttempts || 0) > 0) wrongQIds.push(qId);
+        });
+
+        return { solvedIds, wrongQIds, totalWrongCount };
+    }
+
+    function syncStudentSummaryToFirebase() {
+        if (sessionState.isPractice || !sessionState.roomCode || !sessionState.studentId || !window.FirebaseBridge) return;
+        const stats = getStudentProgressStats();
+        window.FirebaseBridge.saveStudentProgress(sessionState.roomCode, {
+            student_id: sessionState.studentId,
+            name: sessionState.studentName,
+            ip: clientUniqueIP,
+            score: calcScore10(stats.solvedIds.length),
+            solved_ids: stats.solvedIds,
+            solved_count: stats.solvedIds.length,
+            wrong_count: stats.totalWrongCount,
+            wrong_q_ids: stats.wrongQIds
+        }).catch(() => {});
+    }
+
+    checkBtn.addEventListener('click', () => {
+        const q = questions[currentIdx];
+        const s = state[currentIdx];
+        if (s.completed) return;
+
+        saveCurrentInputs();
+        clearValidationClasses();
+
+        const numFactorStr = `${q.absNum}=${formatFactorDisplay(s.numBases, s.numExps)}`;
+        const denFactorStr = `${q.absDen}=${formatFactorDisplay(s.denBases, s.denExps)}`;
+        const uclnStr = String(s.ucln || '').trim();
+        const ansNumStr = String(s.ansNum || '').trim();
+        const ansDenStr = String(s.ansDen || '').trim();
+
+        const submittedSummary = `${numFactorStr}; ${denFactorStr} | ƯCLN=${uclnStr || '?'} | ${ansNumStr || '?'}/${ansDenStr || '?'}`;
+
+        const missingBase = s.numBases.some(v => !String(v || '').trim()) || s.denBases.some(v => !String(v || '').trim());
+        const missingMain = !uclnStr || !String(s.divTop || '').trim() || !String(s.divBot || '').trim() || !ansNumStr || !ansDenStr;
+
+        if (missingBase || missingMain) {
+            s.wrongAttempts = (s.wrongAttempts || 0) + 1;
+            s.feedback = '⚠️ Em hãy nhập đầy đủ các thừa số nguyên tố, ƯCLN, phép chia và phân số tối giản nhé!';
+            s.feedbackType = 'error';
+
+            if (!sessionState.isPractice && sessionState.roomCode && sessionState.studentId && window.FirebaseBridge) {
+                window.FirebaseBridge.appendAnswer(sessionState.roomCode, sessionState.studentId, {
+                    student_id: sessionState.studentId,
+                    student_name: sessionState.studentName,
+                    question_id: q.id,
+                    submitted: submittedSummary,
+                    expected: q.expectedSummary,
+                    is_correct: false,
+                    status_type: 'INCOMPLETE',
+                    error_detail: 'Bấm kiểm tra khi còn bỏ trống ô'
+                }).catch(() => {});
+                syncStudentSummaryToFirebase();
+            }
+
+            loadQuestion();
+            return;
+        }
+
+        let isNumPrimeOk = true;
+        q.numFactors.forEach((f, i) => {
+            const bVal = Number(s.numBases[i]);
+            const eRaw = String(s.numExps[i] || '').trim();
+            const eVal = eRaw === '' ? 1 : Number(eRaw);
+            const ok = (bVal === f.p && eVal === f.e);
+            if (!ok) isNumPrimeOk = false;
+
+            const bEl = document.getElementById(`num_base_${i}`);
+            const eEl = document.getElementById(`num_exp_${i}`);
+            if (bEl) bEl.classList.add(ok ? 'input-correct' : 'input-wrong');
+            if (eEl) eEl.classList.add(ok ? 'input-correct' : 'input-wrong');
+        });
+
+        let isDenPrimeOk = true;
+        q.denFactors.forEach((f, i) => {
+            const bVal = Number(s.denBases[i]);
+            const eRaw = String(s.denExps[i] || '').trim();
+            const eVal = eRaw === '' ? 1 : Number(eRaw);
+            const ok = (bVal === f.p && eVal === f.e);
+            if (!ok) isDenPrimeOk = false;
+
+            const bEl = document.getElementById(`den_base_${i}`);
+            const eEl = document.getElementById(`den_exp_${i}`);
+            if (bEl) bEl.classList.add(ok ? 'input-correct' : 'input-wrong');
+            if (eEl) eEl.classList.add(ok ? 'input-correct' : 'input-wrong');
+        });
+
+        const uclnVal = Number(uclnStr);
+        const isUclnOk = (uclnVal === q.ucln);
+        uclnInput.classList.add(isUclnOk ? 'input-correct' : 'input-wrong');
+
+        const divTopVal = Number(s.divTop);
+        const divBotVal = Number(s.divBot);
+        const isDivOk = (divTopVal === q.ucln && divBotVal === q.ucln);
+        divByTopInput.classList.add(divTopVal === q.ucln ? 'input-correct' : 'input-wrong');
+        divByBotInput.classList.add(divBotVal === q.ucln ? 'input-correct' : 'input-wrong');
+
+        const ansN = Number(ansNumStr);
+        const ansD = Number(ansDenStr);
+        const isAnsOk = (ansN === q.ansNum && ansD === q.ansDen);
+        ansNumInput.classList.add(ansN === q.ansNum ? 'input-correct' : 'input-wrong');
+        ansDenInput.classList.add(ansD === q.ansDen ? 'input-correct' : 'input-wrong');
+
+        const isAllCorrect = isNumPrimeOk && isDenPrimeOk && isUclnOk && isDivOk && isAnsOk;
+
+        let shortErrors = [];
+        if (!isNumPrimeOk) shortErrors.push(`Sai phân tích ${q.absNum}`);
+        if (!isDenPrimeOk) shortErrors.push(`Sai phân tích ${q.absDen}`);
+        if (!isUclnOk) shortErrors.push('Sai ƯCLN');
+        if (!isDivOk) shortErrors.push('Sai số chia ƯCLN');
+        if (!isAnsOk) shortErrors.push('Sai phân số tối giản');
+
+        if (isAllCorrect) {
+            s.completed = true;
+            s.feedback = `🎉 Chính xác! Em đã phân tích đúng thừa số nguyên tố, tìm được ƯCLN = ${q.ucln} và rút gọn thành ${q.ansNum}/${q.ansDen}.`;
+            s.feedbackType = 'success';
+        } else {
+            s.wrongAttempts = (s.wrongAttempts || 0) + 1;
+            s.feedback = '❌ Chưa đạt yêu cầu: ' + shortErrors.join(' • ') + '. Hãy sửa các ô màu đỏ rồi bấm kiểm tra lại!';
+            s.feedbackType = 'error';
+        }
+
+        if (!sessionState.isPractice && sessionState.roomCode && sessionState.studentId && window.FirebaseBridge) {
+            window.FirebaseBridge.appendAnswer(sessionState.roomCode, sessionState.studentId, {
+                student_id: sessionState.studentId,
+                student_name: sessionState.studentName,
+                question_id: q.id,
+                submitted: submittedSummary,
+                expected: q.expectedSummary,
+                is_correct: isAllCorrect,
+                status_type: isAllCorrect ? 'CORRECT' : 'WRONG',
+                error_detail: isAllCorrect ? '' : shortErrors.join(', ')
+            }).catch(() => {});
+
+            syncStudentSummaryToFirebase();
+        }
+
+        if (isAllCorrect) {
+            loadQuestion();
+        } else {
+            feedbackMsg.textContent = s.feedback;
+            feedbackMsg.className = 'feedback-msg show error';
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        const prevWrong = state[currentIdx].wrongAttempts || 0;
+        state[currentIdx] = createBlankQuestionState(questions[currentIdx]);
+        state[currentIdx].wrongAttempts = prevWrong;
+        loadQuestion();
+        syncStudentSummaryToFirebase();
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentIdx > 0) {
+            saveCurrentInputs();
+            currentIdx--;
+            loadQuestion();
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentIdx < questions.length - 1) {
+            saveCurrentInputs();
+            currentIdx++;
+            loadQuestion();
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        await generateFreshMachineIP();
+        const params = new URLSearchParams(location.search);
+        const urlTeacher = params.get('teacher');
+        const urlRoom = (params.get('room') || '').trim().toUpperCase();
+
+        if (urlTeacher) {
+            document.getElementById('inpTeacherToken').value = urlTeacher;
+            openTeacherDashboard();
+            return;
+        }
+
+        if (urlRoom) {
+            if (isRoomClosedLocally(urlRoom)) {
+                showLobbyAlert('🔒 Phòng học trên đường dẫn này đã đóng! Hệ thống đã hủy địa chỉ IP cũ. Hãy nhập mã phòng mới.');
+            } else {
+                document.getElementById('inpRoomCode').value = urlRoom;
+            }
+        }
+    });
+</script>
+
+<!-- ===================================================================== -->
+<!-- KẾT NỐI FIREBASE REALTIME DATABASE (gamec6-1ca83)                      -->
+<!-- ===================================================================== -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+        authDomain: "gamec6-1ca83.firebaseapp.com",
+        databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "gamec6-1ca83",
+        storageBucket: "gamec6-1ca83.firebasestorage.app",
+        messagingSenderId: "730994948854",
+        appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+        measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get("teacher")
+        || sessionStorage.getItem("gamec6_teacher_token")
+        || "";
+    let teacherSessionReady = false;
+    let authReadyResolve;
+    const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
+
+    function updateFirebaseStatus(isOk, text) {
+        const dot = document.getElementById("fbDot");
+        const label = document.getElementById("fbStatusText");
+        if (label) label.textContent = text;
+        if (dot) {
+            dot.classList.remove("ok", "err");
+            dot.classList.add(isOk ? "ok" : "err");
+        }
+    }
+
+    const FirebaseBridge = {
+        get uid() { return currentUser?.uid || null; },
+        get isTeacher() { return Boolean(teacherToken); },
+
+        async ensureAuth() {
+            await authReady;
+            if (auth.currentUser) {
+                currentUser = auth.currentUser;
+                return currentUser.uid;
+            }
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+            return currentUser.uid;
+        },
+
+        async setTeacherToken(token) {
+            teacherToken = (token || "").trim();
+            sessionStorage.setItem("gamec6_teacher_token", teacherToken);
+            teacherSessionReady = false;
+            const uid = await this.ensureAuth();
+            await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+            teacherSessionReady = true;
+            updateFirebaseStatus(true, "Đã kết nối Firebase • Quyền Giáo viên");
+            return uid;
+        },
+
+        async ensureTeacherAuth() {
+            if (!teacherToken) throw new Error("Thiếu mã Teacher Token");
+            const uid = await this.ensureAuth();
+            if (!teacherSessionReady) {
+                await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+                teacherSessionReady = true;
+            }
+            return uid;
+        },
+
+        async createRoom(roomData) {
+            const uid = await this.ensureTeacherAuth();
+            await set(ref(db, `rooms/${roomData.room_id}/meta`), {
+                ...roomData,
+                created_by: uid,
+                created_at: Date.now()
+            });
+        },
+
+        async updateRoomStatus(roomCode, status) {
+            await this.ensureTeacherAuth();
+            await set(ref(db, `rooms/${roomCode}/meta/status`), status);
+        },
+
+        async closeRoom(roomCode) {
+            await this.ensureTeacherAuth();
+            await update(ref(db, `rooms/${roomCode}/meta`), {
+                status: "ENDED",
+                closed_at: Date.now()
+            });
+        },
+
+        async loadRoomMeta(roomCode) {
+            await this.ensureAuth();
+            const snap = await get(ref(db, `rooms/${roomCode}/meta`));
+            return snap.exists() ? snap.val() : null;
+        },
+
+        async loadRoomStudents(roomCode) {
+            await this.ensureAuth();
+            const snap = await get(ref(db, `rooms/${roomCode}/students`));
+            return snap.exists() ? snap.val() : {};
+        },
+
+        async saveStudentProgress(roomCode, studentObj) {
+            await this.ensureAuth();
+            await set(
+                ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`),
+                { ...studentObj, updated_at: Date.now() }
+            );
+        },
+
+        async appendAnswer(roomCode, studentId, answerObj) {
+            await this.ensureAuth();
+            const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
+            const snap = await get(listRef);
+            const list = Array.isArray(snap.val()) ? snap.val() : [];
+            list.push({ ...answerObj, answered_at: Date.now() });
+            await set(listRef, list);
+        },
+
+        watchRoom(roomCode, onUpdate) {
+            if (stopWatch) stopWatch();
+            stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+                const val = snap.val();
+                if (!val) return;
+                const students = {};
+                Object.values(val.students || {}).forEach((st) => {
+                    if (st?.student_id) students[st.student_id] = st;
+                });
+                const answers = Object.values(val.answers || {}).flatMap((arr) =>
+                    Array.isArray(arr) ? arr : []
+                );
+                onUpdate({
+                    meta: val.meta || null,
+                    students,
+                    answers
+                });
+            });
+            return stopWatch;
+        }
+    };
+
+    window.FirebaseBridge = FirebaseBridge;
+
+    onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        authReadyResolve();
+    });
+
+    FirebaseBridge.ensureAuth()
+        .then(async () => {
+            if (teacherToken) {
+                await FirebaseBridge.setTeacherToken(teacherToken);
+            } else {
+                updateFirebaseStatus(true, "Đã kết nối Firebase (gamec6-1ca83)");
+            }
+        })
+        .catch((err) => {
+            console.error("Firebase init error:", err);
+            updateFirebaseStatus(false, "Lỗi kết nối Firebase");
+        });
+</script>
+</body>
+</html>

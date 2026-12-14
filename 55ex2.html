@@ -51,7 +51,7 @@
         /* Thanh trạng thái Firebase góc trên */
         .fb-status-pill {
             width: 100%;
-            max-width: 960px;
+            max-width: 1140px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -79,13 +79,8 @@
             background: #F5CD47;
         }
 
-        .fb-dot.ok {
-            background: #10B981;
-        }
-
-        .fb-dot.err {
-            background: #EF4444;
-        }
+        .fb-dot.ok { background: #10B981; }
+        .fb-dot.err { background: #EF4444; }
 
         .mode-switch-btn {
             background: #FFD54F;
@@ -119,9 +114,7 @@
             gap: 16px;
         }
 
-        .lobby-header {
-            text-align: center;
-        }
+        .lobby-header { text-align: center; }
 
         .lobby-badge {
             display: inline-block;
@@ -301,14 +294,8 @@
             transition: transform 0.1s ease;
         }
 
-        .gv-btn:active:not(:disabled) {
-            transform: translateY(2px);
-        }
-
-        .gv-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
+        .gv-btn:active:not(:disabled) { transform: translateY(2px); }
+        .gv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .gv-btn-gold { background: #FFD54F; color: var(--border-brown); }
         .gv-btn-green { background: var(--btn-green); color: #FFF; }
@@ -318,14 +305,12 @@
 
         .gv-grid {
             display: grid;
-            grid-template-columns: 360px 1fr;
+            grid-template-columns: 350px 1fr;
             gap: 16px;
         }
 
-        @media (max-width: 900px) {
-            .gv-grid {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 920px) {
+            .gv-grid { grid-template-columns: 1fr; }
         }
 
         .gv-section-title {
@@ -400,11 +385,36 @@
             background: #EFF6FF;
         }
 
-        /* Bảng dữ liệu Giáo viên */
+        /* Bộ lọc nhật ký câu trả lời */
+        .filter-pills {
+            display: inline-flex;
+            gap: 6px;
+            background: #F3F5F8;
+            padding: 4px;
+            border-radius: 12px;
+            border: 2px solid #D1D5DB;
+        }
+
+        .filter-pill {
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: #4B5563;
+            cursor: pointer;
+        }
+
+        .filter-pill.active {
+            background: var(--border-brown);
+            color: #FFFFFF;
+        }
+
         .table-scroll {
             width: 100%;
             overflow-x: auto;
-            max-height: 360px;
+            max-height: 380px;
             overflow-y: auto;
         }
 
@@ -433,9 +443,8 @@
             vertical-align: middle;
         }
 
-        table.gv-table tr:hover td {
-            background: #FFFDF5;
-        }
+        table.gv-table tr:hover td { background: #FFFDF5; }
+        table.gv-table tr.row-wrong td { background: #FFF8F8; }
 
         .tag-ok {
             display: inline-block;
@@ -453,6 +462,17 @@
             background: var(--wrong-bg);
             color: #B71C1C;
             border: 1.5px solid var(--wrong-border);
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 900;
+        }
+
+        .tag-warn {
+            display: inline-block;
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1.5px solid #F59E0B;
             padding: 2px 9px;
             border-radius: 99px;
             font-size: 0.8rem;
@@ -482,6 +502,12 @@
             background: var(--btn-green);
             border-color: var(--border-brown);
             color: #FFFFFF;
+        }
+
+        .q-mini-dot.has-wrong:not(.solved) {
+            background: #FEE2E2;
+            border-color: #E03E3E;
+            color: #B71C1C;
         }
 
         /* ================= GIAO DIỆN BÀI TẬP HỌC SINH ================= */
@@ -801,9 +827,7 @@
             display: none;
         }
 
-        .feedback-msg.show {
-            display: block;
-        }
+        .feedback-msg.show { display: block; }
 
         .feedback-msg.success {
             background: var(--correct-bg);
@@ -838,41 +862,29 @@
             gap: 8px;
         }
 
-        .btn:active:not(:disabled) {
-            transform: translateY(2px);
-        }
-
-        .btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
+        .btn:active:not(:disabled) { transform: translateY(2px); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .btn-nav {
             background: #FFFFFF;
             color: var(--border-brown);
         }
 
-        .btn-nav:hover:not(:disabled) {
-            background: var(--gold-bg);
-        }
+        .btn-nav:hover:not(:disabled) { background: var(--gold-bg); }
 
         .btn-reset {
             background-color: var(--btn-gray);
             color: var(--text-dark);
         }
 
-        .btn-reset:hover:not(:disabled) {
-            background-color: var(--btn-gray-hover);
-        }
+        .btn-reset:hover:not(:disabled) { background-color: var(--btn-gray-hover); }
 
         .btn-submit {
             background-color: var(--btn-green);
             color: #FFFFFF;
         }
 
-        .btn-submit:hover:not(:disabled) {
-            background-color: var(--btn-green-hover);
-        }
+        .btn-submit:hover:not(:disabled) { background-color: var(--btn-green-hover); }
 
         .complete-banner {
             display: none;
@@ -892,7 +904,6 @@
             animation: popIn 0.35s ease;
         }
 
-        /* Overlay khi phòng bị Giáo viên đóng */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -926,16 +937,9 @@
         }
 
         @media (max-width: 720px) {
-            .bottom-controls {
-                grid-template-columns: 1fr 1fr;
-            }
-            .btn-submit {
-                grid-column: span 2;
-                order: -1;
-            }
-            .prompt-text {
-                font-size: 1.45rem;
-            }
+            .bottom-controls { grid-template-columns: 1fr 1fr; }
+            .btn-submit { grid-column: span 2; order: -1; }
+            .prompt-text { font-size: 1.45rem; }
         }
     </style>
 </head>
@@ -988,7 +992,7 @@
     </button>
 
     <div class="lobby-footer">
-        <span>✔ Chấm điểm trực tiếp từng câu (+2đ)</span>
+        <span>✔ Ghi nhận trực tiếp cả lượt đúng & sai về GV</span>
         <span id="lobbyIpBadge">🌐 IP phiên độc lập</span>
     </div>
 </div>
@@ -1000,7 +1004,7 @@
     <div class="gv-card gv-top-header">
         <div>
             <h2 class="gv-title">👩‍🏫 DASHBOARD GIÁO VIÊN • SO SÁNH PHÂN SỐ</h2>
-            <p class="gv-subtitle">Theo dõi tối đa 10 HS/phòng • So sánh từng bước MSC, quy đồng, dấu với Đáp án chuẩn • Vào lại phòng cũ</p>
+            <p class="gv-subtitle">Theo dõi tối đa 10 HS/phòng • Cập nhật cả lượt nhập đúng & nhập sai theo thời gian thực • Vào lại phòng cũ</p>
         </div>
         <div class="gv-token-bar">
             <input type="password" id="inpTeacherToken" class="gv-small-input" style="width:140px;" value="GV6A1" placeholder="Token (GV6A1)">
@@ -1059,7 +1063,7 @@
         <div class="gv-card">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div class="gv-section-title" style="margin-bottom:0;">2. Danh sách Học sinh (<span id="gvStudentCount" style="color:#1648B8;">0</span>/10)</div>
-                <span style="font-size:0.82rem; font-weight:800; color:#6B7280;">Mỗi câu đúng = +2 điểm • 5 câu = 10 điểm</span>
+                <span style="font-size:0.82rem; font-weight:800; color:#6B7280;">Xanh = Đã đúng • Đỏ = Đang nhập sai • 5 câu = 10 điểm</span>
             </div>
 
             <div class="table-scroll">
@@ -1068,13 +1072,14 @@
                         <tr>
                             <th>Học sinh (IP phiên)</th>
                             <th style="text-align:center;">Tiến độ 5 câu</th>
+                            <th style="text-align:center;">Lượt nhập sai</th>
                             <th style="text-align:center;">Điểm số</th>
                             <th style="text-align:center;">Trạng thái</th>
                         </tr>
                     </thead>
                     <tbody id="gvStudentsTbody">
                         <tr>
-                            <td colspan="4" style="text-align:center; padding:28px; color:#6B7280;">
+                            <td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">
                                 Chưa có học sinh nào tham gia phòng.
                             </td>
                         </tr>
@@ -1084,10 +1089,17 @@
         </div>
     </div>
 
-    <!-- Bảng nhật ký so sánh đáp án đã nhập so với đáp án chuẩn -->
+    <!-- Bảng nhật ký so sánh đáp án đã nhập (cả ĐÚNG & SAI) so với đáp án chuẩn -->
     <div class="gv-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <div class="gv-section-title" style="margin-bottom:0;">3. So sánh đáp án Học sinh đã nhập với Đáp án chuẩn (Thời gian thực)</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div class="gv-section-title" style="margin-bottom:0;">3. Lịch sử nhập bài của Học sinh (Cả Đúng & Sai)</div>
+                <div class="filter-pills" id="answerFilterPills">
+                    <button type="button" class="filter-pill active" data-filter="ALL" onclick="setAnswerFilter('ALL')">Tất cả (<span id="cntAll">0</span>)</button>
+                    <button type="button" class="filter-pill" data-filter="WRONG" onclick="setAnswerFilter('WRONG')">✘ Chỉ câu Sai (<span id="cntWrong">0</span>)</button>
+                    <button type="button" class="filter-pill" data-filter="CORRECT" onclick="setAnswerFilter('CORRECT')">✔ Chỉ câu Đúng (<span id="cntCorrect">0</span>)</button>
+                </div>
+            </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.78rem; font-weight:800;">
                 <span style="background:#F3F4F6; padding:3px 8px; border-radius:8px;">C1: MSC=<b>24</b> (-20/24 &gt; -21/24)</span>
                 <span style="background:#F3F4F6; padding:3px 8px; border-radius:8px;">C2: MSC=<b>12</b> (-9/12 &gt; -10/12)</span>
@@ -1104,7 +1116,7 @@
                         <th>Thời gian</th>
                         <th>Học sinh</th>
                         <th>Câu</th>
-                        <th>Đáp án HS đã nhập (MSC | Quy đồng | Dấu)</th>
+                        <th>Đáp án HS đã nhập & Chi tiết lỗi (nếu sai)</th>
                         <th>Đáp án chuẩn</th>
                         <th style="text-align:center;">Kết quả</th>
                     </tr>
@@ -1125,7 +1137,6 @@
 <!-- 3. GIAO DIỆN BÀI TẬP HỌC SINH (GIỮ NGUYÊN THIẾT KẾ GỐC)               -->
 <!-- ===================================================================== -->
 <div class="app-container hidden" id="screenExercise">
-    <!-- Top Bar -->
     <div class="top-bar">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span class="student-room-tag" id="studentRoomTag">PHÒNG: ------</span>
@@ -1140,12 +1151,10 @@
         </div>
     </div>
 
-    <!-- Victory Banner -->
     <div class="complete-banner" id="completeBanner">
         🎉 Xuất sắc! Em đã hoàn thành đúng cả 5 bài tập và đạt 10/10 điểm! 🎉
     </div>
 
-    <!-- Prompt Header -->
     <div class="prompt-box">
         <span class="prompt-text" id="qLabel">Câu 1: So sánh hai phân số</span>
         <div class="fraction-display">
@@ -1159,7 +1168,6 @@
         </div>
     </div>
 
-    <!-- Step 1 -->
     <div class="step-card">
         <div class="step-1-row">
             <div class="step-title">Bước 1. Nhập Mẫu số chung dương (MSC):</div>
@@ -1170,26 +1178,22 @@
         </div>
     </div>
 
-    <!-- Step 2 -->
     <div class="step-card">
         <div class="step-2-container">
             <div class="step-title">Bước 2. Điền hai phân số sau khi quy đồng và chọn dấu so sánh:</div>
             <div class="comparison-workspace">
-                <!-- Fraction 1 -->
                 <div class="frac-input-col">
                     <input type="number" id="num1Input" class="frac-box" placeholder="Tử 1">
                     <div class="frac-line"></div>
                     <input type="number" id="den1Input" class="frac-box" placeholder="Mẫu 1">
                 </div>
 
-                <!-- Operators -->
                 <div class="operator-group">
                     <button type="button" class="op-btn" data-op="<">&lt;</button>
                     <button type="button" class="op-btn" data-op="=">=</button>
                     <button type="button" class="op-btn" data-op=">">&gt;</button>
                 </div>
 
-                <!-- Fraction 2 -->
                 <div class="frac-input-col">
                     <input type="number" id="num2Input" class="frac-box" placeholder="Tử 2">
                     <div class="frac-line"></div>
@@ -1200,7 +1204,6 @@
         </div>
     </div>
 
-    <!-- Bottom Controls -->
     <div class="bottom-controls">
         <button type="button" class="btn btn-nav" id="prevBtn">◀ Câu trước</button>
         <button type="button" class="btn btn-reset" id="resetBtn">Làm lại câu này</button>
@@ -1224,7 +1227,7 @@
 </div>
 
 <!-- ===================================================================== -->
-<!-- LOGIC BÀI TẬP + QUẢN LÝ IP ĐỘC LẬP + ĐỒNG BỘ GIÁO VIÊN                -->
+<!-- LOGIC BÀI TẬP + GHI NHẬN LỊCH SỬ ĐÚNG & SAI VỀ FIREBASE               -->
 <!-- ===================================================================== -->
 <script>
     const questions = [
@@ -1278,6 +1281,7 @@
         den2: '',
         op: '',
         completed: false,
+        wrongAttempts: 0,
         feedback: '',
         feedbackType: ''
     }));
@@ -1303,7 +1307,6 @@
             }
         } catch (e) {}
 
-        // Luôn gắn thêm định danh phiên ngẫu nhiên để mỗi lần mở link là một địa chỉ IP mới, không lấy lại IP cũ
         const freshSalt = Math.random().toString(36).slice(2, 6).toUpperCase();
         clientUniqueIP = baseIp
             ? `${baseIp}#${freshSalt}`
@@ -1362,13 +1365,15 @@
         return Boolean(map[(roomCode || '').toUpperCase()]);
     }
 
-    /* ---------- TRẠNG THÁI ỨNG DỤNG ---------- */
+    /* ---------- TRẠNG THÁI ỨNG DỤNG & BỘ LỌC GIÁO VIÊN ---------- */
     const sessionState = {
         isPractice: false,
         roomCode: '',
         studentId: '',
         studentName: '',
-        teacherRoomCode: ''
+        teacherRoomCode: '',
+        answerFilter: 'ALL', // ALL | WRONG | CORRECT
+        lastTeacherSnapshot: { meta: null, students: {}, answers: [] }
     };
 
     function showLobbyAlert(msg, isError = true) {
@@ -1421,6 +1426,15 @@
     function quickRejoinRoom(code) {
         document.getElementById('inpRejoinRoomCode').value = code;
         teacherRejoinOldRoom();
+    }
+
+    function setAnswerFilter(filterType) {
+        sessionState.answerFilter = filterType;
+        document.querySelectorAll('#answerFilterPills .filter-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.filter === filterType);
+        });
+        const snap = sessionState.lastTeacherSnapshot;
+        renderTeacherTables(snap.meta, snap.students, snap.answers);
     }
 
     function openTeacherDashboard() {
@@ -1601,6 +1615,7 @@
         document.getElementById('btnCloseRoom').disabled = false;
 
         window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {
+            sessionState.lastTeacherSnapshot = { meta, students, answers };
             renderTeacherTables(meta, students, answers);
         });
     }
@@ -1627,18 +1642,31 @@
 
         const stBody = document.getElementById('gvStudentsTbody');
         if (students.length === 0) {
-            stBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:28px; color:#6B7280;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
+            stBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
         } else {
             stBody.innerHTML = students.map(st => {
                 const solvedIds = Array.isArray(st.solved_ids) ? st.solved_ids : [];
+                const wrongQIds = Array.isArray(st.wrong_q_ids) ? st.wrong_q_ids : [];
+                const wrongCount = Number(st.wrong_count || 0);
                 const score = Number(st.score || 0);
-                const dotsHtml = [1, 2, 3, 4, 5].map(num =>
-                    `<span class="q-mini-dot ${solvedIds.includes(num) ? 'solved' : ''}">${num}</span>`
-                ).join('');
 
-                const statusHtml = solvedIds.length >= 5
-                    ? `<span class="tag-ok">🏆 Hoàn thành 5/5</span>`
-                    : `<span style="color:#1D4ED8; font-weight:800;">Đang làm (${solvedIds.length}/5)</span>`;
+                const dotsHtml = [1, 2, 3, 4, 5].map(num => {
+                    const isSolved = solvedIds.includes(num);
+                    const hasWrong = wrongQIds.includes(num);
+                    const cls = isSolved ? 'solved' : (hasWrong ? 'has-wrong' : '');
+                    return `<span class="q-mini-dot ${cls}" title="Câu ${num}${isSolved ? ' (Đã đúng)' : (hasWrong ? ' (Đang sai)' : '')}">${num}</span>`;
+                }).join('');
+
+                const wrongBadge = wrongCount > 0
+                    ? `<span class="tag-err">✘ ${wrongCount} lần</span>`
+                    : `<span style="color:#6B7280; font-size:0.85rem;">0 lần</span>`;
+
+                let statusHtml = `<span style="color:#1D4ED8; font-weight:800;">Đang làm (${solvedIds.length}/5)</span>`;
+                if (solvedIds.length >= 5) {
+                    statusHtml = `<span class="tag-ok">🏆 Hoàn thành 5/5</span>`;
+                } else if (wrongCount >= 3) {
+                    statusHtml = `<span class="tag-warn">⚠️ Cần hỗ trợ</span>`;
+                }
 
                 return `
                     <tr>
@@ -1647,6 +1675,7 @@
                             <div style="font-size:0.75rem; color:#6B7280; font-family:monospace;">IP: ${escapeHtml(st.ip || 'ẩn')}</div>
                         </td>
                         <td style="text-align:center;"><div class="q-mini-dots">${dotsHtml}</div></td>
+                        <td style="text-align:center;">${wrongBadge}</td>
                         <td style="text-align:center; font-size:1.1rem; font-weight:900; color:#0B6E46;">${score} / 10</td>
                         <td style="text-align:center;">${statusHtml}</td>
                     </tr>
@@ -1654,26 +1683,49 @@
             }).join('');
         }
 
-        const ansBody = document.getElementById('gvAnswersTbody');
-        const sortedAns = [...(answersList || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+        // Cập nhật số đếm bộ lọc trên bảng lịch sử
+        const allAns = [...(answersList || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+        const wrongAns = allAns.filter(x => !x.is_correct);
+        const correctAns = allAns.filter(x => x.is_correct);
 
-        if (sortedAns.length === 0) {
-            ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">Chưa có lượt nhấn "Kiểm tra & Chấm điểm" nào từ học sinh.</td></tr>`;
+        document.getElementById('cntAll').textContent = allAns.length;
+        document.getElementById('cntWrong').textContent = wrongAns.length;
+        document.getElementById('cntCorrect').textContent = correctAns.length;
+
+        let filteredAns = allAns;
+        if (sessionState.answerFilter === 'WRONG') filteredAns = wrongAns;
+        else if (sessionState.answerFilter === 'CORRECT') filteredAns = correctAns;
+
+        const ansBody = document.getElementById('gvAnswersTbody');
+        if (filteredAns.length === 0) {
+            ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">Chưa có dữ liệu phù hợp trong mục này.</td></tr>`;
         } else {
-            ansBody.innerHTML = sortedAns.map(item => {
+            ansBody.innerHTML = filteredAns.map(item => {
                 const timeStr = item.answered_at
                     ? new Date(item.answered_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
                     : '--:--';
-                const badge = item.is_correct
-                    ? `<span class="tag-ok">✔ ĐÚNG (+2đ)</span>`
-                    : `<span class="tag-err">✘ CHƯA ĐẠT</span>`;
+
+                const isIncomplete = item.status_type === 'INCOMPLETE';
+                let badge = `<span class="tag-ok">✔ ĐÚNG (+2đ)</span>`;
+                if (!item.is_correct) {
+                    badge = isIncomplete
+                        ? `<span class="tag-warn">⚠ THIẾU DỮ LIỆU</span>`
+                        : `<span class="tag-err">✘ NHẬP SAI</span>`;
+                }
+
+                const errorNoteHtml = (!item.is_correct && item.error_detail)
+                    ? `<div style="font-size:0.78rem; color:#B71C1C; font-weight:800; margin-top:2px;">↳ ${escapeHtml(item.error_detail)}</div>`
+                    : '';
 
                 return `
-                    <tr>
+                    <tr class="${item.is_correct ? '' : 'row-wrong'}">
                         <td style="font-size:0.8rem; color:#6B7280; font-family:monospace;">${timeStr}</td>
                         <td style="font-weight:900;">${escapeHtml(item.student_name || '')}</td>
                         <td style="font-weight:900; color:#1648B8;">Câu ${item.question_id}</td>
-                        <td style="font-family:monospace; font-weight:800; color:${item.is_correct ? '#0B6E46' : '#B71C1C'};">${escapeHtml(item.submitted || '')}</td>
+                        <td>
+                            <div style="font-family:monospace; font-weight:800; color:${item.is_correct ? '#0B6E46' : '#B71C1C'};">${escapeHtml(item.submitted || '')}</div>
+                            ${errorNoteHtml}
+                        </td>
                         <td style="font-family:monospace; font-weight:800; color:#92400E;">${escapeHtml(item.expected || '')}</td>
                         <td style="text-align:center;">${badge}</td>
                     </tr>
@@ -1701,7 +1753,6 @@
         btn.textContent = '⏳ Đang kiểm tra phòng & cấp IP mới...';
 
         try {
-            // Luôn cấp IP mới mỗi lần vào link, không lấy lại địa chỉ IP cũ
             const freshIP = await generateFreshMachineIP();
 
             if (isRoomClosedLocally(rawCode)) {
@@ -1731,7 +1782,6 @@
                 return;
             }
 
-            // Đảm bảo IP mới chưa từng xuất hiện trong lịch sử phòng này
             const localUsed = getUsedIpsMap()[rawCode] || [];
             const remoteUsed = studentList.map(s => s.ip);
             let finalIP = freshIP;
@@ -1758,7 +1808,9 @@
                 ip: finalIP,
                 score: 0,
                 solved_ids: [],
-                solved_count: 0
+                solved_count: 0,
+                wrong_count: 0,
+                wrong_q_ids: []
             });
 
             window.FirebaseBridge.watchRoom(rawCode, ({ meta }) => {
@@ -1814,6 +1866,7 @@
                 den2: '',
                 op: '',
                 completed: false,
+                wrongAttempts: 0,
                 feedback: '',
                 feedbackType: ''
             };
@@ -1838,7 +1891,7 @@
         loadQuestion();
     }
 
-    /* ---------- LOGIC LÀM BÀI & ĐỒNG BỘ ĐÁP ÁN LÊN FIREBASE ---------- */
+    /* ---------- LOGIC LÀM BÀI & ĐỒNG BỘ CẢ LỊCH SỬ NHẬP SAI VỀ FIREBASE ---------- */
     const navPills = document.getElementById('navPills');
     const scoreDisplay = document.getElementById('scoreDisplay');
     const completeBanner = document.getElementById('completeBanner');
@@ -1880,12 +1933,39 @@
         });
     }
 
-    function getCurrentSolvedIds() {
-        const ids = [];
+    function getStudentProgressStats() {
+        const solvedIds = [];
+        const wrongQIds = [];
+        let totalWrongCount = 0;
+
         state.forEach((s, idx) => {
-            if (s.completed) ids.push(questions[idx].id);
+            const qId = questions[idx].id;
+            totalWrongCount += (s.wrongAttempts || 0);
+            if (s.completed) {
+                solvedIds.push(qId);
+            } else if ((s.wrongAttempts || 0) > 0) {
+                wrongQIds.push(qId);
+            }
         });
-        return ids;
+
+        return { solvedIds, wrongQIds, totalWrongCount };
+    }
+
+    function syncStudentSummaryToFirebase() {
+        if (sessionState.isPractice || !sessionState.roomCode || !sessionState.studentId || !window.FirebaseBridge) {
+            return;
+        }
+        const stats = getStudentProgressStats();
+        window.FirebaseBridge.saveStudentProgress(sessionState.roomCode, {
+            student_id: sessionState.studentId,
+            name: sessionState.studentName,
+            ip: clientUniqueIP,
+            score: stats.solvedIds.length * 2,
+            solved_ids: stats.solvedIds,
+            solved_count: stats.solvedIds.length,
+            wrong_count: stats.totalWrongCount,
+            wrong_q_ids: stats.wrongQIds
+        }).catch(() => {});
     }
 
     function updateScore() {
@@ -1977,7 +2057,7 @@
         });
     });
 
-    checkBtn.addEventListener('click', async () => {
+    checkBtn.addEventListener('click', () => {
         const q = questions[currentIdx];
         const s = state[currentIdx];
         if (s.completed) return;
@@ -1985,19 +2065,44 @@
         saveCurrentInputs();
         clearValidationClasses();
 
-        const msc = Number(s.msc);
-        const n1 = Number(s.num1);
-        const d1 = Number(s.den1);
-        const n2 = Number(s.num2);
-        const d2 = Number(s.den2);
+        const rawMsc = String(s.msc || '').trim();
+        const rawN1 = String(s.num1 || '').trim();
+        const rawD1 = String(s.den1 || '').trim();
+        const rawN2 = String(s.num2 || '').trim();
+        const rawD2 = String(s.den2 || '').trim();
         const op = s.op;
 
-        if (!s.msc || !s.num1 || !s.den1 || !s.num2 || !s.den2 || !op) {
+        const submittedSummary = `MSC=${rawMsc || '?'} | ${rawN1 || '?'}/${rawD1 || '?'} ${op || '?'} ${rawN2 || '?'}/${rawD2 || '?'}`;
+
+        // Trường hợp HS bấm kiểm tra khi còn thiếu ô hoặc chưa chọn dấu -> vẫn ghi nhận lịch sử về GV
+        if (!rawMsc || !rawN1 || !rawD1 || !rawN2 || !rawD2 || !op) {
+            s.wrongAttempts = (s.wrongAttempts || 0) + 1;
             s.feedback = '⚠️ Em hãy điền đầy đủ MSC, hai phân số sau quy đồng và chọn dấu so sánh nhé!';
             s.feedbackType = 'error';
+
+            if (!sessionState.isPractice && sessionState.roomCode && sessionState.studentId && window.FirebaseBridge) {
+                window.FirebaseBridge.appendAnswer(sessionState.roomCode, sessionState.studentId, {
+                    student_id: sessionState.studentId,
+                    student_name: sessionState.studentName,
+                    question_id: q.id,
+                    submitted: submittedSummary,
+                    expected: q.expectedSummary,
+                    is_correct: false,
+                    status_type: 'INCOMPLETE',
+                    error_detail: 'Bấm nộp khi chưa điền đủ ô / chưa chọn dấu'
+                }).catch(() => {});
+                syncStudentSummaryToFirebase();
+            }
+
             loadQuestion();
             return;
         }
+
+        const msc = Number(rawMsc);
+        const n1 = Number(rawN1);
+        const d1 = Number(rawD1);
+        const n2 = Number(rawN2);
+        const d2 = Number(rawD2);
 
         const absD1 = Math.abs(q.d1);
         const absD2 = Math.abs(q.d2);
@@ -2013,8 +2118,30 @@
         num2Input.classList.add(isFrac2Valid ? 'input-correct' : 'input-wrong');
         den2Input.classList.add(isFrac2Valid ? 'input-correct' : 'input-wrong');
 
-        // Đồng bộ chi tiết bài làm học sinh đã nhập lên Firebase so với Đáp án chuẩn
-        const submittedSummary = `MSC=${s.msc} | ${s.num1}/${s.den1} ${op} ${s.num2}/${s.den2}`;
+        let errors = [];
+        if (!isMscValid) errors.push('Sai MSC');
+        if (!isFrac1Valid) errors.push('Sai phân số 1');
+        if (!isFrac2Valid) errors.push('Sai phân số 2');
+        if (!isOpValid) errors.push('Sai dấu so sánh');
+        const errorDetailStr = errors.join(', ');
+
+        if (isAllCorrect) {
+            s.completed = true;
+            s.feedback = `🎉 Chính xác! Em được cộng 2 điểm cho Câu ${currentIdx + 1}.`;
+            s.feedbackType = 'success';
+        } else {
+            s.wrongAttempts = (s.wrongAttempts || 0) + 1;
+            let fullErrors = [];
+            if (!isMscValid) fullErrors.push('Mẫu số chung dương chưa chia hết cho cả hai mẫu');
+            if (!isFrac1Valid) fullErrors.push('Phân số thứ nhất quy đồng chưa đúng');
+            if (!isFrac2Valid) fullErrors.push('Phân số thứ hai quy đồng chưa đúng');
+            if (!isOpValid) fullErrors.push('Dấu so sánh chưa chính xác');
+
+            s.feedback = '❌ Chưa đạt yêu cầu: ' + fullErrors.join(' • ') + '. Hãy sửa lại để ghi điểm!';
+            s.feedbackType = 'error';
+        }
+
+        // Luôn cập nhật lịch sử lên Firebase cho Giáo viên (cả ĐÚNG lẫn SAI)
         if (!sessionState.isPractice && sessionState.roomCode && sessionState.studentId && window.FirebaseBridge) {
             window.FirebaseBridge.appendAnswer(sessionState.roomCode, sessionState.studentId, {
                 student_id: sessionState.studentId,
@@ -2022,42 +2149,24 @@
                 question_id: q.id,
                 submitted: submittedSummary,
                 expected: q.expectedSummary,
-                is_correct: isAllCorrect
+                is_correct: isAllCorrect,
+                status_type: isAllCorrect ? 'CORRECT' : 'WRONG',
+                error_detail: isAllCorrect ? '' : errorDetailStr
             }).catch(() => {});
+
+            syncStudentSummaryToFirebase();
         }
 
         if (isAllCorrect) {
-            s.completed = true;
-            s.feedback = `🎉 Chính xác! Em được cộng 2 điểm cho Câu ${currentIdx + 1}.`;
-            s.feedbackType = 'success';
             loadQuestion();
-
-            if (!sessionState.isPractice && sessionState.roomCode && sessionState.studentId && window.FirebaseBridge) {
-                const solvedIds = getCurrentSolvedIds();
-                window.FirebaseBridge.saveStudentProgress(sessionState.roomCode, {
-                    student_id: sessionState.studentId,
-                    name: sessionState.studentName,
-                    ip: clientUniqueIP,
-                    score: solvedIds.length * 2,
-                    solved_ids: solvedIds,
-                    solved_count: solvedIds.length
-                }).catch(() => {});
-            }
         } else {
-            let errors = [];
-            if (!isMscValid) errors.push('Mẫu số chung dương chưa chia hết cho cả hai mẫu');
-            if (!isFrac1Valid) errors.push('Phân số thứ nhất quy đồng chưa đúng');
-            if (!isFrac2Valid) errors.push('Phân số thứ hai quy đồng chưa đúng');
-            if (!isOpValid) errors.push('Dấu so sánh chưa chính xác');
-
-            s.feedback = '❌ Chưa đạt yêu cầu: ' + errors.join(' • ') + '. Hãy sửa lại để ghi điểm!';
-            s.feedbackType = 'error';
             feedbackMsg.textContent = s.feedback;
             feedbackMsg.className = 'feedback-msg show error';
         }
     });
 
     resetBtn.addEventListener('click', () => {
+        const prevWrong = state[currentIdx].wrongAttempts || 0;
         state[currentIdx] = {
             msc: '',
             num1: '',
@@ -2066,22 +2175,12 @@
             den2: '',
             op: '',
             completed: false,
+            wrongAttempts: prevWrong,
             feedback: '',
             feedbackType: ''
         };
         loadQuestion();
-
-        if (!sessionState.isPractice && sessionState.roomCode && sessionState.studentId && window.FirebaseBridge) {
-            const solvedIds = getCurrentSolvedIds();
-            window.FirebaseBridge.saveStudentProgress(sessionState.roomCode, {
-                student_id: sessionState.studentId,
-                name: sessionState.studentName,
-                ip: clientUniqueIP,
-                score: solvedIds.length * 2,
-                solved_ids: solvedIds,
-                solved_count: solvedIds.length
-            }).catch(() => {});
-        }
+        syncStudentSummaryToFirebase();
     });
 
     prevBtn.addEventListener('click', () => {

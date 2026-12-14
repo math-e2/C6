@@ -219,7 +219,7 @@
           <div>
             <h2 class="text-xl sm:text-2xl font-black text-amber-300">DASHBOARD GIÁO VIÊN • MARIO TOÁN 6</h2>
             <p class="text-xs sm:text-sm text-slate-300 font-bold">
-              Giám sát trực tiếp kết quả từng câu (10 điểm) • Hồi sinh học sinh • Quản lý phòng tối đa 10 HS
+              Giám sát trực tiếp kết quả từng câu (10 điểm) • Hồi sinh học sinh • Quản lý & vào lại phòng cũ
             </p>
           </div>
         </div>
@@ -241,38 +241,79 @@
         </div>
       </div>
 
-      <!-- Khu vực tạo phòng / Quản lý phòng đang mở -->
+      <!-- Khu vực tạo phòng / Vào lại phòng cũ / Quản lý phòng đang mở -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Cột 1: Tạo phòng mới & Chia sẻ -->
+        <!-- Cột 1: Tạo phòng mới, Vào lại phòng cũ & Chia sẻ -->
         <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4">
-          <div>
-            <h3 class="text-base font-black text-emerald-400 uppercase tracking-wider mb-3">1. Tạo & Quản lý phòng học</h3>
-            <div class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Tên lớp học</label>
+          <div class="space-y-4">
+            <!-- Phần 1A: Tạo phòng mới -->
+            <div>
+              <h3 class="text-base font-black text-emerald-400 uppercase tracking-wider mb-2.5">1. Tạo & Quản lý phòng học</h3>
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-300 mb-1">Tên lớp học</label>
+                  <input
+                    type="text"
+                    id="inp-class-name"
+                    value="Lớp 6A1"
+                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border-2 border-slate-600 text-white font-bold text-sm"
+                  />
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="teacherCreateNewRoom()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
+                    ➕ Tạo phòng mới
+                  </button>
+                  <button id="btn-close-room" onclick="teacherCloseRoom()" disabled class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm cursor-pointer">
+                    🔒 Đóng phòng
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phần 1B: Vào lại phòng cũ (khi lỡ tải lại trang hoặc thoát nhầm) -->
+            <div class="pt-3 border-t border-slate-700">
+              <label class="block text-xs font-black text-sky-300 uppercase tracking-wider mb-1.5">
+                🔄 Vào lại phòng cũ (nếu lỡ thoát / F5)
+              </label>
+              <div class="flex gap-2">
                 <input
                   type="text"
-                  id="inp-class-name"
-                  value="Lớp 6A1"
-                  class="w-full px-3 py-2 rounded-xl bg-slate-900 border-2 border-slate-600 text-white font-bold text-sm"
+                  id="inp-rejoin-room-code"
+                  maxlength="8"
+                  placeholder="Nhập mã cũ (VD: MR4821)"
+                  onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border-2 border-sky-500/70 text-sky-200 font-black uppercase tracking-wider text-sm focus:outline-none focus:border-sky-400"
                 />
+                <button
+                  onclick="teacherRejoinOldRoom()"
+                  class="py-2 px-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm cursor-pointer whitespace-nowrap"
+                >
+                  🔄 Vào lại
+                </button>
               </div>
-              <div class="flex gap-2">
-                <button onclick="teacherCreateNewRoom()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
-                  ➕ Tạo mã phòng mới
-                </button>
-                <button id="btn-close-room" onclick="teacherCloseRoom()" disabled class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm cursor-pointer">
-                  🔒 Đóng phòng
-                </button>
+              <!-- Danh sách các mã phòng gần đây trên máy giáo viên -->
+              <div id="gv-recent-rooms-wrap" class="hidden mt-2">
+                <div class="text-[11px] font-bold text-slate-400 mb-1">Phòng gần đây trên máy này:</div>
+                <div id="gv-recent-rooms-list" class="flex flex-wrap gap-1.5"></div>
               </div>
             </div>
           </div>
 
           <!-- Thẻ hiển thị mã phòng & link chia sẻ -->
           <div id="teacher-room-box" class="p-4 rounded-xl bg-slate-950 border-2 border-amber-400/70 space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-400">MÃ PHÒNG HIỆN TẠI:</span>
-              <span id="gv-room-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-700 text-slate-300">CHƯA TẠO</span>
+              <div class="flex items-center gap-1.5">
+                <span id="gv-room-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-700 text-slate-300">CHƯA TẠO</span>
+                <button
+                  id="btn-reopen-room"
+                  onclick="teacherReopenRoom()"
+                  class="hidden px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer"
+                  title="Mở lại phòng nếu đã lỡ bấm Đóng phòng"
+                >
+                  🔓 Mở lại
+                </button>
+              </div>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span id="gv-room-code-display" class="text-3xl font-black tracking-widest text-amber-300">------</span>
@@ -281,7 +322,7 @@
               </button>
             </div>
             <div id="gv-share-url-text" class="text-[11px] text-slate-400 break-all font-mono bg-slate-900 p-2 rounded-lg">
-              Tạo phòng mới để lấy đường dẫn gửi cho học sinh...
+              Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn...
             </div>
             <div id="gv-toast" class="text-xs font-extrabold text-emerald-400 min-h-[18px]"></div>
           </div>
@@ -313,7 +354,7 @@
               <tbody id="gv-students-tbody" class="divide-y divide-slate-700/70 text-sm font-bold">
                 <tr>
                   <td colspan="6" class="py-8 text-center text-slate-400">
-                    Chưa có học sinh nào vào phòng. Hãy tạo phòng và gửi mã cho học sinh!
+                    Chưa có học sinh nào vào phòng. Hãy tạo phòng mới hoặc nhập mã phòng cũ để theo dõi!
                   </td>
                 </tr>
               </tbody>
@@ -427,51 +468,46 @@
       <div id="modal-question" class="hidden fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-4">
         <div class="mario-card w-full max-w-lg p-6 animate-pop">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="px-3 py-1 rounded-xl bg-amber-300 border-2 border-slate-900 text-xs font-black text-slate-900">
+            <span id="q-modal-badge" class="px-3 py-1 rounded-xl bg-amber-300 border-2 border-slate-900 text-xs font-black text-slate-900">
               CÂU HỎI SỐ 1 / 5 (+2 ĐIỂM)
             </span>
             <span id="q-modal-lives" class="text-base font-black">❤️❤️❤️</span>
           </div>
-          <!-- Thẻ hiển thị mã phòng & link chia sẻ -->
-          <div id="teacher-room-box" class="p-4 rounded-xl bg-slate-950 border-2 border-amber-400/70 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-400">MÃ PHÒNG HIỆN TẠI:</span>
-              <span id="gv-room-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-700 text-slate-300">CHƯA TẠO</span>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span id="gv-room-code-display" class="text-3xl font-black tracking-widest text-amber-300">------</span>
-              <button onclick="copyRoomShareLink()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">
-                📋 Sao chép Link HS
-              </button>
-            </div>
-            <div id="gv-share-url-text" class="text-[11px] text-slate-400 break-all font-mono bg-slate-900 p-2 rounded-lg">
-              Tạo phòng mới để lấy đường dẫn gửi cho học sinh...
-            </div>
-            <div id="gv-toast" class="text-xs font-extrabold text-emerald-400 min-h-[18px]"></div>
-          </div>
 
-          <!-- Khu vực Vào lại phòng cũ nếu Giáo viên lỡ thoát / mất link -->
-          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-sky-400 uppercase">🔄 Vào lại phòng cũ (khi lỡ thoát)</span>
-              <button onclick="refreshTeacherRoomHistory()" class="text-[11px] font-bold text-slate-400 hover:text-white underline cursor-pointer">
-                Tải danh sách
-              </button>
-            </div>
-            <div class="flex gap-2">
+          <p id="q-modal-text" class="text-base sm:text-lg font-black text-slate-900 mb-5 leading-snug"></p>
+
+          <div class="flex flex-col items-center justify-center bg-white p-4 rounded-2xl border-3 border-slate-900 mb-4">
+            <span class="text-xs font-extrabold text-slate-500 uppercase mb-2">Nhập Tử số và Mẫu số (giữ nguyên dấu nếu có)</span>
+            <div class="inline-flex flex-col items-center gap-1.5">
               <input
                 type="text"
-                id="inp-rejoin-room-code"
-                maxlength="8"
-                placeholder="Nhập mã phòng cũ (VD: MR4821)"
-                onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()"
-                class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-amber-300 font-black uppercase text-xs tracking-wider focus:outline-none focus:border-sky-400"
+                id="inp-frac-num"
+                placeholder="Tử số"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') document.getElementById('inp-frac-den').focus()"
+                class="w-28 px-3 py-2 text-center text-xl font-black text-blue-700 border-3 border-slate-900 rounded-xl focus:outline-none focus:ring-4 focus:ring-amber-300"
               />
-              <button onclick="teacherRejoinOldRoom()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-black text-xs cursor-pointer">
-                Vào lại
-              </button>
+              <div class="w-32 h-1 bg-slate-900 rounded-full"></div>
+              <input
+                type="text"
+                id="inp-frac-den"
+                placeholder="Mẫu số"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') submitFractionAnswer()"
+                class="w-28 px-3 py-2 text-center text-xl font-black text-blue-700 border-3 border-slate-900 rounded-xl focus:outline-none focus:ring-4 focus:ring-amber-300"
+              />
             </div>
-            <div id="gv-recent-rooms-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+
+          <div id="q-modal-feedback" class="text-center text-sm font-black min-h-[22px] mb-3"></div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="closeQuestionModal()" class="mario-btn flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
+              Để sau
+            </button>
+            <button onclick="submitFractionAnswer()" class="mario-btn flex-[2] py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-base">
+              ✔ Nộp đáp án
+            </button>
           </div>
         </div>
       </div>
@@ -670,6 +706,7 @@
     /* ---------- 3. QUẢN LÝ IP, PHIÊN CŨ & KHÓA PHÒNG ĐÃ ĐÓNG ---------- */
     const LS_CLOSED_ROOMS = "mario_toan6_closed_rooms_v1";
     const LS_ACTIVE_SESSION = "mario_toan6_active_session_v1";
+    const LS_TEACHER_RECENT_ROOMS = "mario_toan6_gv_recent_rooms_v1";
     let clientPublicIP = "unknown";
 
     async function fetchClientIP() {
@@ -718,6 +755,13 @@
       localStorage.removeItem(LS_ACTIVE_SESSION);
     }
 
+    function unmarkRoomClosedLocally(roomCode) {
+      if (!roomCode) return;
+      const records = getClosedRoomRecords();
+      delete records[roomCode.toUpperCase()];
+      localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(records));
+    }
+
     function isRoomBlockedLocally(roomCode, ipAddr) {
       const records = getClosedRoomRecords();
       const rec = records[(roomCode || "").toUpperCase()];
@@ -754,104 +798,52 @@
     };
 
     /* ---------- 5. CHUYỂN ĐỔI GIỮA CHẾ ĐỘ HỌC SINH & GIÁO VIÊN ---------- */
-    const LS_GV_RECENT_ROOMS = "mario_gv_recent_rooms_v1";
-
-    function saveTeacherRecentRoom(roomCode, className) {
+    function saveRecentTeacherRoom(roomCode, className) {
       if (!roomCode) return;
       try {
-        const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || "[]");
+        const list = JSON.parse(localStorage.getItem(LS_TEACHER_RECENT_ROOMS) || "[]");
         const filtered = list.filter((item) => item.code !== roomCode);
-        filtered.unshift({ code: roomCode, className: className || "Lớp học", time: Date.now() });
-        localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered.slice(0, 6)));
+        filtered.unshift({
+          code: roomCode,
+          className: className || "Lớp 6",
+          time: Date.now()
+        });
+        localStorage.setItem(LS_TEACHER_RECENT_ROOMS, JSON.stringify(filtered.slice(0, 6)));
       } catch {}
+      renderRecentTeacherRooms();
     }
 
-    function renderTeacherRecentRooms(extraRooms = []) {
-      const container = document.getElementById("gv-recent-rooms-list");
-      if (!container) return;
-      let localList = [];
+    function renderRecentTeacherRooms() {
+      const wrap = document.getElementById("gv-recent-rooms-wrap");
+      const listEl = document.getElementById("gv-recent-rooms-list");
+      if (!wrap || !listEl) return;
+
+      let list = [];
       try {
-        localList = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || "[]");
+        list = JSON.parse(localStorage.getItem(LS_TEACHER_RECENT_ROOMS) || "[]");
       } catch {}
 
-      const mergedMap = new Map();
-      localList.forEach((r) => mergedMap.set(r.code, r));
-      extraRooms.forEach((r) => {
-        if (!mergedMap.has(r.code)) mergedMap.set(r.code, r);
-      });
-
-      const finalRooms = Array.from(mergedMap.values()).slice(0, 6);
-      if (finalRooms.length === 0) {
-        container.innerHTML = `<span class="text-[11px] text-slate-500 italic">Chưa có lịch sử phòng trên máy này.</span>`;
+      if (list.length === 0) {
+        wrap.classList.add("hidden");
         return;
       }
 
-      container.innerHTML = finalRooms.map((r) => {
-        const isCurrent = r.code === appState.teacherRoomCode;
-        return `
-          <button
-            onclick="teacherRejoinOldRoom('${escapeHtml(r.code)}')"
-            class="px-2.5 py-1 rounded-md text-[11px] font-black border cursor-pointer ${
-              isCurrent
-                ? "bg-amber-400 text-slate-950 border-amber-300"
-                : "bg-slate-800 hover:bg-slate-700 text-sky-300 border-slate-600"
-            }"
-            title="Bấm để mở lại phòng ${escapeHtml(r.code)}"
-          >
-            ${escapeHtml(r.code)} (${escapeHtml(r.className || "")})
-          </button>
-        `;
-      }).join("");
+      wrap.classList.remove("hidden");
+      listEl.innerHTML = list.map((item) => `
+        <button
+          type="button"
+          onclick="quickSelectOldRoom('${escapeHtml(item.code)}')"
+          class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-sky-500/20 border border-slate-600 hover:border-sky-400 text-xs font-extrabold text-sky-300 cursor-pointer transition"
+          title="Nhấn để vào lại phòng ${escapeHtml(item.code)}"
+        >
+          ${escapeHtml(item.code)} <span class="text-slate-400 font-normal">(${escapeHtml(item.className)})</span>
+        </button>
+      `).join("");
     }
 
-    async function refreshTeacherRoomHistory() {
-      const toast = document.getElementById("gv-toast");
-      try {
-        const allRooms = await window.FirebaseBridge.listOpenRooms();
-        renderTeacherRecentRooms(allRooms);
-        if (toast) {
-          toast.style.color = "#38bdf8";
-          toast.textContent = `🔄 Tìm thấy ${allRooms.length} phòng đang mở trên hệ thống.`;
-        }
-      } catch (err) {
-        renderTeacherRecentRooms();
-      }
-    }
-
-    async function teacherRejoinOldRoom(directCode) {
-      const toast = document.getElementById("gv-toast");
-      const tokenInput = document.getElementById("inp-teacher-token").value.trim();
-      const rawCode = (directCode || document.getElementById("inp-rejoin-room-code").value || "").trim().toUpperCase();
-
-      if (!rawCode) {
-        toast.style.color = "#fda4af";
-        toast.textContent = "⚠️ Hãy nhập mã phòng cũ cần vào lại!";
-        return;
-      }
-
-      try {
-        if (!window.FirebaseBridge.isTeacher && tokenInput) {
-          await window.FirebaseBridge.setTeacherToken(tokenInput);
-        }
-        const meta = await window.FirebaseBridge.loadRoomMeta(rawCode);
-        if (!meta) {
-          toast.style.color = "#fda4af";
-          toast.textContent = `❌ Không tìm thấy phòng ${rawCode} trên Firebase!`;
-          return;
-        }
-
-        localStorage.setItem("mario_gv_active_room", rawCode);
-        sessionStorage.setItem("mario_gv_active_room", rawCode);
-        saveTeacherRecentRoom(rawCode, meta.class_name);
-        bindTeacherDashboard(rawCode);
-        document.getElementById("inp-rejoin-room-code").value = "";
-
-        toast.style.color = "#86efac";
-        toast.textContent = `✔ Đã kết nối lại phòng ${rawCode} (${meta.class_name || ""})!`;
-      } catch (err) {
-        toast.style.color = "#fda4af";
-        toast.textContent = "Lỗi vào lại phòng: " + err.message;
-      }
+    function quickSelectOldRoom(code) {
+      document.getElementById("inp-rejoin-room-code").value = code;
+      teacherRejoinOldRoom();
     }
 
     function switchToTeacherGate() {
@@ -859,19 +851,13 @@
       document.getElementById("screen-lobby").classList.add("hidden");
       document.getElementById("screen-game").classList.add("hidden");
       document.getElementById("screen-teacher").classList.remove("hidden");
+      renderRecentTeacherRooms();
 
-      renderTeacherRecentRooms();
-      refreshTeacherRoomHistory();
-
-      const savedRoom = localStorage.getItem("mario_gv_active_room") || sessionStorage.getItem("mario_gv_active_room");
-      if (savedRoom && window.FirebaseBridge) {
-        const tokenInput = document.getElementById("inp-teacher-token").value.trim();
-        if (window.FirebaseBridge.isTeacher) {
+      const savedRoom = sessionStorage.getItem("mario_gv_active_room") || localStorage.getItem("mario_gv_last_room");
+      if (savedRoom) {
+        document.getElementById("inp-rejoin-room-code").value = savedRoom;
+        if (window.FirebaseBridge && window.FirebaseBridge.isTeacher) {
           bindTeacherDashboard(savedRoom);
-        } else if (tokenInput) {
-          window.FirebaseBridge.setTeacherToken(tokenInput)
-            .then(() => bindTeacherDashboard(savedRoom))
-            .catch(() => {});
         }
       }
     }
@@ -928,9 +914,10 @@
           status: "RACING",
           questions: QUESTIONS
         });
-        localStorage.setItem("mario_gv_active_room", roomCode);
+
         sessionStorage.setItem("mario_gv_active_room", roomCode);
-        saveTeacherRecentRoom(roomCode, className);
+        localStorage.setItem("mario_gv_last_room", roomCode);
+        saveRecentTeacherRoom(roomCode, className);
         bindTeacherDashboard(roomCode);
         toast.style.color = "#86efac";
         toast.textContent = `✔ Đã tạo phòng ${roomCode} (Tối đa 10 HS)!`;
@@ -940,14 +927,73 @@
       }
     }
 
+    async function teacherRejoinOldRoom() {
+      const toast = document.getElementById("gv-toast");
+      const tokenInput = document.getElementById("inp-teacher-token").value.trim();
+      const oldCode = document.getElementById("inp-rejoin-room-code").value.trim().toUpperCase();
+
+      if (!oldCode) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "⚠️ Vui lòng nhập mã phòng cũ cần vào lại!";
+        return;
+      }
+
+      try {
+        if (!window.FirebaseBridge.isTeacher && tokenInput) {
+          await window.FirebaseBridge.setTeacherToken(tokenInput);
+        }
+
+        toast.style.color = "#38bdf8";
+        toast.textContent = `⏳ Đang kết nối lại phòng ${oldCode}...`;
+
+        const meta = await window.FirebaseBridge.loadRoomMeta(oldCode);
+        if (!meta) {
+          toast.style.color = "#fda4af";
+          toast.textContent = `❌ Không tìm thấy phòng cũ có mã "${oldCode}" trên hệ thống!`;
+          return;
+        }
+
+        if (meta.class_name) {
+          document.getElementById("inp-class-name").value = meta.class_name;
+        }
+
+        sessionStorage.setItem("mario_gv_active_room", oldCode);
+        localStorage.setItem("mario_gv_last_room", oldCode);
+        saveRecentTeacherRoom(oldCode, meta.class_name || "Phòng cũ");
+        bindTeacherDashboard(oldCode);
+
+        toast.style.color = "#86efac";
+        toast.textContent = meta.status === "ENDED"
+          ? `✔ Đã vào lại phòng cũ ${oldCode} (Phòng đang đóng - bấm "🔓 Mở lại" nếu muốn cho HS chơi tiếp).`
+          : `✔ Đã vào lại phòng cũ ${oldCode} thành công! Dữ liệu học sinh đã được đồng bộ.`;
+      } catch (err) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Lỗi khi vào lại phòng cũ: " + err.message;
+      }
+    }
+
+    async function teacherReopenRoom() {
+      if (!appState.teacherRoomCode) return;
+      const toast = document.getElementById("gv-toast");
+      try {
+        await window.FirebaseBridge.updateRoomStatus(appState.teacherRoomCode, "RACING");
+        unmarkRoomClosedLocally(appState.teacherRoomCode);
+        toast.style.color = "#86efac";
+        toast.textContent = `🔓 Đã mở lại phòng ${appState.teacherRoomCode}! Học sinh có thể tiếp tục tham gia.`;
+      } catch (err) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "Lỗi mở lại phòng: " + err.message;
+      }
+    }
+
     function bindTeacherDashboard(roomCode) {
       appState.teacherRoomCode = roomCode;
       document.getElementById("gv-room-code-display").textContent = roomCode;
+      document.getElementById("inp-rejoin-room-code").value = roomCode;
 
       const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
       document.getElementById("gv-share-url-text").textContent = shareUrl;
       document.getElementById("btn-close-room").disabled = false;
-      renderTeacherRecentRooms();
 
       window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {
         renderTeacherDashboard(meta, students, answers);
@@ -957,15 +1003,18 @@
     function renderTeacherDashboard(meta, studentsMap, answersList) {
       const statusPill = document.getElementById("gv-room-status-pill");
       const closeBtn = document.getElementById("btn-close-room");
+      const reopenBtn = document.getElementById("btn-reopen-room");
 
       if (meta && meta.status === "ENDED") {
         statusPill.textContent = "ĐÃ ĐÓNG PHÒNG";
         statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white";
         closeBtn.disabled = true;
+        if (reopenBtn) reopenBtn.classList.remove("hidden");
       } else {
         statusPill.textContent = "ĐANG MỞ (RACING)";
         statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-slate-950";
         closeBtn.disabled = false;
+        if (reopenBtn) reopenBtn.classList.add("hidden");
       }
 
       const studentArr = Object.values(studentsMap || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -1134,7 +1183,7 @@
         const existingStudents = await window.FirebaseBridge.loadRoomStudents(rawCode);
         const studentList = Object.values(existingStudents || {});
 
-        // Kiểm tra xem IP này có từng nằm trong một phòng đã đóng khác không -> luôn cấp student_id mới cho mỗi phòng
+        // Luôn cấp student_id mới cho mỗi phòng
         const uid = await window.FirebaseBridge.ensureAuth();
         const sessionNonce = Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
         const newStudentId = `${uid}_${sessionNonce}`;
@@ -2259,25 +2308,6 @@
         await this.ensureAuth();
         const snap = await get(ref(db, `rooms/${roomCode}/students`));
         return snap.exists() ? snap.val() : {};
-      },
-
-      async listOpenRooms() {
-        await this.ensureAuth();
-        const snap = await get(ref(db, "rooms"));
-        if (!snap.exists()) return [];
-        const all = snap.val() || {};
-        const openList = [];
-        Object.entries(all).forEach(([code, roomObj]) => {
-          const meta = roomObj?.meta;
-          if (meta && meta.status !== "ENDED") {
-            openList.push({
-              code,
-              className: meta.class_name || "Lớp học",
-              createdAt: meta.created_at || 0
-            });
-          }
-        });
-        return openList.sort((a, b) => b.createdAt - a.createdAt);
       },
 
       async saveStudentProgress(roomCode, studentObj) {

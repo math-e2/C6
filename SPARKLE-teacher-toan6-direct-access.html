@@ -91,8 +91,8 @@
     body {
       font-family: 'Be Vietnam Pro', Verdana, 'Inter', sans-serif;
       color: var(--spark-white);
-      background-color: #08140C;
-      background-image: var(--fern-bg-img);
+      background-color: #EAF1E6;
+      background-image: linear-gradient(rgba(239, 246, 234, 0.82), rgba(239, 246, 234, 0.82)), var(--fern-bg-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -139,6 +139,15 @@
       background-color: transparent !important;
       border-color: rgba(255, 255, 255, 0.14) !important;
     }
+
+    /* Bright outer canvas for the lesson workspace; embedded lesson content remains untouched. */
+    #lesson-detail-view {
+      background: #EAF1E6 !important;
+      color: #173326;
+      border-color: rgba(42, 83, 54, 0.16) !important;
+    }
+    #lesson-content-area { min-width: 0; }
+
     #main-header {
       background: rgba(10, 22, 13, 0.68) !important;
       backdrop-filter: blur(18px) saturate(130%);
@@ -911,6 +920,1358 @@
       box-shadow: 2px 2px 0 var(--c-ink) !important;
     }
 
+
+
+    /* =====================================================================
+       SPARKLE BRAND THEME — ORANGE / RED / WHITE
+       Visual-only overrides. No HTML data attributes, JS logic, SQL, or
+       Supabase schema are modified by this theme layer.
+       ===================================================================== */
+    :root {
+      --spark-bg: #FFF8F4 !important;
+      --spark-bg-dark: #7F1D1D !important;
+      --spark-card-dark: #FFFFFF !important;
+      --spark-navy-light: #FFF0E8 !important;
+      --spark-blue: #F97316 !important;
+      --spark-blue-hover: #EA580C !important;
+      --spark-orange: #F97316 !important;
+      --spark-orange-hover: #EA580C !important;
+      --spark-white: #FFFFFF !important;
+      --spark-light-blue: #FFF1E8 !important;
+      --spark-text-light: #FFFFFF !important;
+      --spark-text-dark: #451A12 !important;
+      --spark-text-muted: #8B5E54 !important;
+      --spark-border: rgba(220, 38, 38, .18) !important;
+      --spark-border-strong: rgba(220, 38, 38, .38) !important;
+      --spark-danger: #DC2626 !important;
+      --spark-danger-hover: #B91C1C !important;
+      --spark-disabled: #F3E5E1 !important;
+      --spark-success: #EA580C !important;
+      --spark-glass-bg: linear-gradient(145deg, #FFFFFF 0%, #FFF8F4 100%) !important;
+      --spark-glass-dark: linear-gradient(155deg, #8F1D18 0%, #651610 100%) !important;
+      --spark-olive-btn: linear-gradient(100deg, #F97316 0%, #EA580C 55%, #DC2626 100%) !important;
+      --spark-olive-btn-hover: linear-gradient(100deg, #FB923C 0%, #F97316 55%, #EF4444 100%) !important;
+      --c-ink: #7F1D1D !important;
+      --c-cream: #FFFFFF !important;
+      --c-navy: #B91C1C !important;
+      --c-navy-light: #DC2626 !important;
+      --c-blue: #F97316 !important;
+      --c-sky: #FFF1E8 !important;
+      --c-yellow: #FFE0CC !important;
+      --c-orange: #F97316 !important;
+      --c-text-dark: #451A12 !important;
+      --c-text-muted: #8B5E54 !important;
+    }
+
+    html, body {
+      background-color: #FFF8F4 !important;
+      color: #451A12 !important;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse at 8% 0%, rgba(249,115,22,.13), transparent 34%),
+        radial-gradient(ellipse at 92% 12%, rgba(220,38,38,.09), transparent 30%),
+        linear-gradient(180deg, #FFFCFA 0%, #FFF3EC 100%) !important;
+      background-attachment: fixed !important;
+    }
+    #home-view, #topics-section, #lessons-section, #lesson-detail-view,
+    #practice-room-view, #student-room-view, main {
+      background-color: transparent !important;
+      color: #451A12 !important;
+    }
+
+    /* Header, navigation and footer */
+    #main-header, #mobile-menu, footer,
+    #teacher-role-banner {
+      background: linear-gradient(100deg, #991B1B 0%, #C62828 55%, #EA580C 100%) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(127,29,29,.28) !important;
+    }
+    #main-header *, #mobile-menu *, footer *, #teacher-role-banner * {
+      --tw-text-opacity: 1;
+    }
+    .nav-link, .nav-link:hover, .nav-link.active { color: #FFFFFF !important; }
+    .nav-link::after { background: #FFD6C2 !important; }
+
+    /* Main wrappers, cards, panels and lesson catalog */
+    .glass-wrapper, .glass-panel-dark, .glass-subcard,
+    .topic-card, .lesson-card, .v2-hero-banner, .v2-catalog-sidebar,
+    .v5-title-glass-wrapper, .cal-slot-white, .cal-slot-navy,
+    .topic-lesson-row, #hero-schedule-card,
+    #live-rooms-section > div > div,
+    #lessons-section .bg-\\[\\#0A2635\\], #practice-room-header,
+    #lesson-catalog-sidebar.v2-catalog-sidebar,
+    #sparkle-bandwidth-mini {
+      background: #FFFFFF !important;
+      color: #451A12 !important;
+      border-color: rgba(185,28,28,.28) !important;
+      box-shadow: 0 8px 24px rgba(127,29,29,.09) !important;
+    }
+    .glass-panel-dark, .v5-login-glass-card,
+    #hero-schedule-card > div > div:first-child,
+    .cal-slot-navy {
+      background: linear-gradient(145deg, #B91C1C 0%, #8F1D18 100%) !important;
+      color: #FFFFFF !important;
+      border-color: #7F1D1D !important;
+    }
+    .glass-panel-dark *, .cal-slot-navy *,
+    #hero-schedule-card > div > div:first-child * {
+      color: #FFFFFF !important;
+    }
+    .topic-card h1, .topic-card h2, .topic-card h3,
+    .lesson-card h1, .lesson-card h2, .lesson-card h3,
+    .glass-wrapper h1, .glass-wrapper h2, .glass-wrapper h3,
+    #hero-schedule-card h1, #hero-schedule-card h2, #hero-schedule-card h3,
+    #practice-room-header h1, #practice-room-header h2 {
+      color: #7F1D1D !important;
+    }
+    .topic-card p, .lesson-card p, .glass-wrapper p,
+    .topic-card .text-white, .lesson-card .text-white,
+    .glass-wrapper .text-white, .topic-lesson-row .text-white {
+      color: #6B3027 !important;
+    }
+    .topic-lesson-row, .v2-catalog-group, .v2-catalog-item,
+    .cal-slot-white, #cal-exams-list .bg-\\[\\#0B2938\\],
+    #schedule-slots-container .bg-\\[\\#0B2938\\] {
+      background: #FFF5EF !important;
+      color: #651610 !important;
+      border-color: rgba(185,28,28,.25) !important;
+    }
+    .topic-lesson-row:hover, .v2-catalog-group > button:hover,
+    .v2-catalog-item:hover, .cal-slot-white:hover {
+      background: #FFE0CC !important;
+      color: #7F1D1D !important;
+    }
+    .topic-lesson-row .topic-lesson-num,
+    #lesson-catalog-sidebar .text-\\[\\#E3DE62\\],
+    #hero-schedule-card .text-\\[\\#FFB34F\\],
+    .topic-card .text-\\[\\#E3DE62\\],
+    .lesson-card .text-\\[\\#E3DE62\\] {
+      color: #DC2626 !important;
+    }
+
+    /* Buttons: orange primary, red emphasis, white secondary */
+    .btn-gradient, .btn-spark-primary, .weekly-lesson-btn,
+    .v5-login-submit, .bg-spark-gradient {
+      background: linear-gradient(100deg, #F97316 0%, #EA580C 58%, #DC2626 100%) !important;
+      color: #FFFFFF !important;
+      border-color: #9A3412 !important;
+      box-shadow: 0 4px 0 rgba(127,29,29,.22) !important;
+    }
+    .btn-gradient:hover, .btn-spark-primary:hover,
+    .weekly-lesson-btn:hover, .v5-login-submit:hover {
+      background: linear-gradient(100deg, #FB923C 0%, #F97316 58%, #EF4444 100%) !important;
+      color: #FFFFFF !important;
+    }
+    .btn-spark-secondary, .btn-spark-outline {
+      background: #FFFFFF !important;
+      color: #B91C1C !important;
+      border: 1.5px solid #F97316 !important;
+    }
+    .btn-spark-secondary:hover, .btn-spark-outline:hover {
+      background: #FFF1E8 !important;
+      color: #991B1B !important;
+    }
+    .btn-spark-danger { background: #DC2626 !important; color: #FFFFFF !important; }
+    button:disabled { background: #F3E5E1 !important; color: #A78B84 !important; }
+
+    /* Common Tailwind hard-coded blue/green utility surfaces, limited to app UI */
+    [class*="bg-[#0A2635]"], [class*="bg-[#0B2938]"],
+    [class*="bg-[#103B4B]"], [class*="bg-[#15485B]"],
+    [class*="bg-[#13293D]"], [class*="bg-[#1E3F5E]"],
+    [class*="bg-[#1877B5]"], [class*="bg-[#469CC8]"] {
+      background-color: #B91C1C !important;
+    }
+    [class*="hover:bg-[#469CC8]"]:hover,
+    [class*="hover:bg-[#15485B]"]:hover,
+    [class*="hover:bg-[#3287B4]"]:hover {
+      background-color: #EA580C !important;
+    }
+    [class*="border-[#28566A]"], [class*="border-[#469CC8]"],
+    [class*="border-[#15485B]"] { border-color: rgba(185,28,28,.3) !important; }
+    [class*="text-[#D9EFF9]"], [class*="text-[#B9D1DC]"],
+    [class*="text-[#469CC8]"], [class*="text-[#6F8E3B]"] {
+      color: #B91C1C !important;
+    }
+    [class*="bg-[#FFB34F]"], [class*="bg-[#F39B32]"],
+    [class*="bg-[#E3DE62]"], [class*="bg-[#FFD43B]"] {
+      background-color: #F97316 !important;
+      color: #FFFFFF !important;
+    }
+    [class*="text-[#102D3B]"], [class*="text-[#142618]"],
+    [class*="text-[#13293D]"] { color: #651610 !important; }
+
+    /* Search, inputs, dropdowns and modal surfaces */
+    input:not(.v5-login-input):not([type="checkbox"]):not([type="radio"]),
+    textarea, select:not(.v5-login-input) {
+      background-color: #FFFFFF;
+      color: #451A12 !important;
+      border-color: rgba(185,28,28,.3) !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #F97316 !important;
+      box-shadow: 0 0 0 3px rgba(249,115,22,.14) !important;
+      outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: #A77A70 !important; }
+    #home-banner-search-results, [role="dialog"], .modal-content,
+    .v2-catalog-submenu {
+      border-color: rgba(185,28,28,.25) !important;
+    }
+    .v5-login-glass-card {
+      background: linear-gradient(145deg, rgba(185,28,28,.96), rgba(127,29,29,.98)) !important;
+      border-color: rgba(255,255,255,.75) !important;
+    }
+    .v5-login-input {
+      background: rgba(255,255,255,.14) !important;
+      border-color: rgba(255,255,255,.65) !important;
+      color: #FFFFFF !important;
+    }
+    .v5-login-input::placeholder { color: rgba(255,255,255,.8) !important; }
+
+    /* Calendar highlights, status markers and scrollbars */
+    .v2-cal-today, .v2-cal-selected,
+    .v2-cal-today.v2-cal-selected {
+      background: #F97316 !important;
+      color: #FFFFFF !important;
+      border-color: #B91C1C !important;
+    }
+    .v2-cal-dot { background: #DC2626 !important; }
+    ::-webkit-scrollbar-track { background: #FFF1E8 !important; }
+    ::-webkit-scrollbar-thumb { background: #F97316 !important; }
+    ::-webkit-scrollbar-thumb:hover { background: #DC2626 !important; }
+
+    /* Ensure embedded lesson content remains untouched; theme applies to shell only. */
+    iframe { color-scheme: light; }
+
+
+    /* SPARKLE orange-forward lesson workspace: wider canvas, orange bars and wrappers */
+    #lesson-detail-view > div:first-child,
+    #practice-room-view > div:first-child { width: 100% !important; max-width: none !important; }
+    #lesson-detail-view .v2-catalog-sidebar,
+    #lesson-detail-view .glass-wrapper,
+    #lesson-detail-view .glass-panel-dark,
+    #lesson-detail-view .v5-title-glass-wrapper,
+    #practice-room-header {
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 62%, #DC2626 100%) !important;
+      color: #FFFFFF !important;
+      border: 2px solid #C2410C !important;
+      box-shadow: 0 10px 26px rgba(194,65,12,.18) !important;
+    }
+    #lesson-detail-view .glass-wrapper h1,
+    #lesson-detail-view .glass-wrapper h2,
+    #lesson-detail-view .glass-wrapper h3,
+    #lesson-detail-view .glass-panel-dark h1,
+    #lesson-detail-view .glass-panel-dark h2,
+    #lesson-detail-view .glass-panel-dark h3,
+    #lesson-detail-view .v2-catalog-sidebar,
+    #lesson-detail-view .v2-catalog-sidebar * { color: #FFFFFF !important; }
+    #lesson-detail-view .v2-catalog-item { color: #7F1D1D !important; background: #FFF7ED !important; }
+    #lesson-detail-view .v2-catalog-item.is-active { color: #FFFFFF !important; background: #B91C1C !important; }
+    #lesson-detail-view #lesson-role-pill {
+      background: #F97316 !important; color: #FFFFFF !important;
+      border: 1px solid #C2410C !important;
+    }
+    #lesson-detail-view #lesson-role-pill * { color: #FFFFFF !important; }
+    #lesson-detail-view button[onclick*="closeLessonDetail"],
+    #catalog-mobile-toggle { background: #F97316 !important; color: #FFFFFF !important; border-color: #C2410C !important; }
+    #main-header { background: linear-gradient(90deg, #F97316 0%, #EA580C 65%, #DC2626 100%) !important; }
+    #lesson-detail-view .v2-card-lift { border-color: #FDBA74 !important; }
+    @media (min-width: 1280px) {
+      #lesson-detail-view .v2-catalog-sidebar { width: 280px !important; }
+      #lesson-detail-view #lesson-content-area { width: calc(100% - 300px) !important; }
+    }
+
+  
+    /* SPARKLE refined palette — soft orange, terracotta red and warm white.
+       CSS-only refinement: preserves markup, data, JavaScript and Supabase logic. */
+    :root {
+      --spark-bg: #FBF7F2 !important;
+      --spark-bg-dark: #713B32 !important;
+      --spark-card-dark: #FFFFFF !important;
+      --spark-navy-light: #F7EDE5 !important;
+      --spark-blue: #D97836 !important;
+      --spark-blue-hover: #C5682D !important;
+      --spark-orange: #D97836 !important;
+      --spark-orange-hover: #C5682D !important;
+      --spark-text-dark: #49332D !important;
+      --spark-text-muted: #8B746B !important;
+      --spark-border: rgba(154, 83, 57, .18) !important;
+      --spark-border-strong: rgba(154, 83, 57, .32) !important;
+      --spark-glass-bg: linear-gradient(145deg, #FFFFFF 0%, #FCF7F2 100%) !important;
+      --spark-glass-dark: linear-gradient(155deg, #87483A 0%, #713B32 100%) !important;
+      --spark-olive-btn: linear-gradient(100deg, #E58A45 0%, #D97836 100%) !important;
+      --spark-olive-btn-hover: linear-gradient(100deg, #EC9A5B 0%, #D97836 100%) !important;
+      --c-ink: #713B32 !important;
+      --c-cream: #FBF7F2 !important;
+      --c-navy: #87483A !important;
+      --c-navy-light: #A75B46 !important;
+      --c-blue: #D97836 !important;
+      --c-sky: #F7EDE5 !important;
+      --c-yellow: #F4E1CF !important;
+      --c-orange: #D97836 !important;
+      --c-text-dark: #49332D !important;
+      --c-text-muted: #8B746B !important;
+    }
+
+    html, body {
+      background: #FBF7F2 !important;
+      color: #49332D !important;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse at 8% 0%, rgba(217,120,54,.07), transparent 36%),
+        linear-gradient(180deg, #FFFCF9 0%, #F8F1EA 100%) !important;
+    }
+
+    /* Calm, consistent top navigation */
+    #main-header, #mobile-menu, footer, #teacher-role-banner {
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      border-color: #C5682D !important;
+      box-shadow: 0 2px 10px rgba(113,59,50,.10) !important;
+    }
+    #main-header { background: #D97836 !important; }
+    .nav-link, .nav-link:hover, .nav-link.active { color: #FFFFFF !important; }
+    .nav-link::after { background: #F8D8BD !important; }
+
+    /* Neutral white cards; reserve orange for accents and actions */
+    .glass-wrapper, .topic-card, .lesson-card, .v2-hero-banner,
+    .v5-title-glass-wrapper, .cal-slot-white, .topic-lesson-row,
+    #hero-schedule-card, #live-rooms-section > div > div,
+    #practice-room-header, #lesson-catalog-sidebar.v2-catalog-sidebar,
+    #sparkle-bandwidth-mini {
+      background: #FFFFFF !important;
+      color: #49332D !important;
+      border-color: #E8D6C8 !important;
+      box-shadow: 0 6px 20px rgba(93,57,43,.07) !important;
+    }
+    .glass-panel-dark, .cal-slot-navy,
+    #hero-schedule-card > div > div:first-child {
+      background: #87483A !important;
+      color: #FFFFFF !important;
+      border-color: #713B32 !important;
+    }
+    .glass-panel-dark *, .cal-slot-navy *,
+    #hero-schedule-card > div > div:first-child * { color: #FFFFFF !important; }
+
+    /* Lesson workspace: light canvas instead of a full-screen saturated gradient */
+    #lesson-detail-view > div:first-child,
+    #practice-room-view > div:first-child {
+      width: 100% !important;
+      max-width: none !important;
+    }
+    #lesson-detail-view .glass-wrapper,
+    #lesson-detail-view .glass-panel-dark,
+    #lesson-detail-view .v5-title-glass-wrapper,
+    #practice-room-header {
+      background: #FFFFFF !important;
+      color: #49332D !important;
+      border: 1px solid #E8D6C8 !important;
+      box-shadow: 0 8px 24px rgba(93,57,43,.07) !important;
+    }
+    #lesson-detail-view .glass-wrapper h1,
+    #lesson-detail-view .glass-wrapper h2,
+    #lesson-detail-view .glass-wrapper h3,
+    #lesson-detail-view .glass-panel-dark h1,
+    #lesson-detail-view .glass-panel-dark h2,
+    #lesson-detail-view .glass-panel-dark h3 {
+      color: #713B32 !important;
+    }
+    #lesson-detail-view .v2-catalog-sidebar {
+      background: #F7EDE5 !important;
+      color: #713B32 !important;
+      border: 1px solid #E8D6C8 !important;
+      box-shadow: 0 6px 18px rgba(93,57,43,.06) !important;
+    }
+    #lesson-detail-view .v2-catalog-sidebar * { color: #713B32 !important; }
+    #lesson-detail-view .v2-catalog-item {
+      background: #FFFFFF !important;
+      color: #68483D !important;
+      border-color: #EAD9CC !important;
+    }
+    #lesson-detail-view .v2-catalog-item:hover {
+      background: #F8E9DC !important;
+      color: #713B32 !important;
+    }
+    #lesson-detail-view .v2-catalog-item.is-active {
+      background: #B94F3D !important;
+      color: #FFFFFF !important;
+      border-color: #A74435 !important;
+    }
+    #lesson-detail-view .v2-catalog-item.is-active * { color: #FFFFFF !important; }
+
+    /* Orange bars and primary controls are softer and less dominant */
+    #lesson-detail-view #lesson-role-pill,
+    #catalog-mobile-toggle,
+    #lesson-detail-view button[onclick*="closeLessonDetail"] {
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      border-color: #C5682D !important;
+    }
+    #lesson-detail-view #lesson-role-pill * { color: #FFFFFF !important; }
+    .btn-gradient, .btn-spark-primary, .weekly-lesson-btn,
+    .v5-login-submit, .bg-spark-gradient {
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      border-color: #C5682D !important;
+      box-shadow: 0 3px 8px rgba(160,88,49,.16) !important;
+    }
+    .btn-gradient:hover, .btn-spark-primary:hover,
+    .weekly-lesson-btn:hover, .v5-login-submit:hover {
+      background: #C5682D !important;
+      color: #FFFFFF !important;
+    }
+    .btn-spark-secondary, .btn-spark-outline {
+      background: #FFFFFF !important;
+      color: #A74435 !important;
+      border: 1px solid #D9B8A7 !important;
+    }
+    .btn-spark-secondary:hover, .btn-spark-outline:hover {
+      background: #F8EDE5 !important;
+      color: #873D32 !important;
+    }
+    .btn-spark-danger { background: #B94F3D !important; color: #FFFFFF !important; }
+    button:disabled { background: #EEE5DE !important; color: #9C8980 !important; }
+
+    /* Inputs and selected states */
+    input:not(.v5-login-input):not([type="checkbox"]):not([type="radio"]),
+    textarea, select:not(.v5-login-input) {
+      background: #FFFFFF !important;
+      color: #49332D !important;
+      border-color: #E2CFC2 !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #D97836 !important;
+      box-shadow: 0 0 0 3px rgba(217,120,54,.12) !important;
+    }
+    .v2-cal-today, .v2-cal-selected, .v2-cal-today.v2-cal-selected {
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      border-color: #C5682D !important;
+    }
+    .v2-cal-dot { background: #B94F3D !important; }
+    ::-webkit-scrollbar-track { background: #F4ECE5 !important; }
+    ::-webkit-scrollbar-thumb { background: #D9A17B !important; }
+    ::-webkit-scrollbar-thumb:hover { background: #C5682D !important; }
+
+  
+    /* SPARKLE usability repair: restore contrast, soften calendar, expand fullscreen. */
+    .v2-hero-banner {
+      background: #FFFFFF !important;
+      color: #713B32 !important;
+      border: 1px solid #E8D6C8 !important;
+    }
+    .v2-hero-banner h1,
+    .v2-hero-banner h2,
+    .v2-hero-banner h3,
+    .v2-hero-banner .text-white,
+    .v2-hero-banner [class*="text-[#D9EFF9]"] {
+      color: #713B32 !important;
+      text-shadow: none !important;
+    }
+    .v2-hero-banner [class*="bg-[#0A2635]"],
+    .v2-hero-banner [class*="bg-[#0B2938]"] {
+      background: #F7EDE5 !important;
+      border-color: #E8D6C8 !important;
+    }
+    .v2-hero-banner button,
+    .v2-hero-banner button * {
+      color: #FFFFFF !important;
+    }
+    .v2-hero-banner input { color: #49332D !important; }
+
+    /* Calendar: warm white surface, fine orange-beige border, readable labels. */
+    #hero-schedule-card {
+      background: #FFFEFC !important;
+      color: #49332D !important;
+      border: 1.5px solid #E8CDBB !important;
+      box-shadow: 0 8px 26px rgba(113,59,50,.07) !important;
+    }
+    #hero-schedule-card > .grid > div:first-child {
+      background: #FFF9F4 !important;
+      color: #49332D !important;
+      border: 1px solid #EBD6C8 !important;
+    }
+    #hero-schedule-card > .grid > div:last-child {
+      background: #FFFFFF !important;
+      color: #49332D !important;
+    }
+    #hero-schedule-card h2,
+    #hero-schedule-card h3,
+    #hero-schedule-card #schedule-heading,
+    #hero-schedule-card #cal-month-year {
+      color: #713B32 !important;
+    }
+    #hero-schedule-card #schedule-live-clock,
+    #hero-schedule-card #schedule-date-label {
+      color: #C5682D !important;
+    }
+    #hero-schedule-card .v2-cal-cell {
+      color: #68483D !important;
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+    #hero-schedule-card .v2-cal-cell.v2-cal-outside {
+      color: #C7B5AA !important;
+    }
+    #hero-schedule-card .v2-cal-cell:hover:not(.v2-cal-outside) {
+      background: #F8E9DC !important;
+      border-color: #E8CDBB !important;
+      color: #713B32 !important;
+    }
+    #hero-schedule-card .v2-cal-cell.v2-cal-today,
+    #hero-schedule-card .v2-cal-cell.v2-cal-selected,
+    #hero-schedule-card .v2-cal-cell.v2-cal-today.v2-cal-selected {
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      border-color: #C5682D !important;
+    }
+    #hero-schedule-card .grid.grid-cols-7 > div {
+      color: #A75B46 !important;
+    }
+    #hero-schedule-card .mt-4.pt-3 {
+      border-color: #EBD6C8 !important;
+      color: #80675D !important;
+    }
+    #hero-schedule-card #cal-exams-list > div,
+    #hero-schedule-card #schedule-slots-container > div,
+    #hero-schedule-card .cal-slot-white,
+    #hero-schedule-card .cal-slot-navy {
+      background: #FFFAF6 !important;
+      color: #49332D !important;
+      border: 1px solid #EAD7CA !important;
+      box-shadow: 0 2px 8px rgba(113,59,50,.045) !important;
+    }
+    #hero-schedule-card #cal-exams-list > div *,
+    #hero-schedule-card #schedule-slots-container > div * {
+      color: #68483D !important;
+    }
+    #hero-schedule-card #cal-exams-list .text-xs,
+    #hero-schedule-card #schedule-slots-container .text-xs,
+    #hero-schedule-card #schedule-slots-container .text-sm,
+    #hero-schedule-card #schedule-slots-container .text-\[11px\] {
+      color: #68483D !important;
+    }
+    #hero-schedule-card #schedule-slots-container .w-1\.5 {
+      background: #D97836 !important;
+    }
+    #hero-schedule-card #schedule-slots-container .w-9 {
+      background: #F7EDE5 !important;
+      color: #A74435 !important;
+    }
+    #hero-schedule-card #schedule-slots-container .w-9 svg {
+      color: #A74435 !important;
+      stroke: currentColor !important;
+    }
+    #hero-schedule-card #schedule-heading + #schedule-date-label,
+    #hero-schedule-card .uppercase.tracking-wider {
+      color: #A74435 !important;
+    }
+    #hero-schedule-card button {
+      background: #D97836 !important;
+      border-color: #C5682D !important;
+      color: #FFFFFF !important;
+    }
+    #hero-schedule-card button * { color: #FFFFFF !important; }
+    #hero-schedule-card .status,
+    #hero-schedule-card [class*="bg-emerald"],
+    #hero-schedule-card [class*="text-emerald"] {
+      /* Preserve semantic status colors supplied by the schedule renderer. */
+      color: inherit;
+    }
+
+    /* Use the available desktop width instead of stopping at max-w-7xl. */
+    @media (min-width: 1440px) {
+      #home-banner-section > div,
+      #hero-section > div,
+      #lessons-section > div {
+        width: 100% !important;
+        max-width: none !important;
+        padding-left: clamp(24px, 2.4vw, 56px) !important;
+        padding-right: clamp(24px, 2.4vw, 56px) !important;
+      }
+      #hero-schedule-card {
+        width: 100% !important;
+      }
+      #hero-schedule-card > .grid {
+        grid-template-columns: minmax(360px, 0.78fr) minmax(0, 1.22fr) !important;
+      }
+      #hero-schedule-card #schedule-slots-container {
+        max-height: min(48vh, 560px) !important;
+      }
+    }
+
+    /* Fullscreen lesson viewer: iframe expands to the entire available screen. */
+    #v2-inline-viewer-wrap:fullscreen,
+    #v3-lesson-title-stage:fullscreen,
+    #student-embedded-game-frame:fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: #FBF7F2 !important;
+      overflow: hidden !important;
+    }
+    #v2-inline-viewer-wrap:fullscreen {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #v2-inline-viewer-wrap:fullscreen > div:first-child {
+      flex: 0 0 auto !important;
+    }
+    #v2-inline-viewer-wrap:fullscreen iframe {
+      display: block !important;
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: calc(100vh - 58px) !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: #FFFFFF !important;
+    }
+    #v3-lesson-title-stage:fullscreen {
+      min-height: 100vh !important;
+      padding: clamp(24px, 4vw, 72px) !important;
+    }
+    #v3-lesson-title-stage:fullscreen .v5-title-glass-wrapper {
+      width: min(96vw, 1800px) !important;
+      max-width: none !important;
+    }
+    #student-embedded-game-frame:fullscreen {
+      display: block !important;
+    }
+    :fullscreen {
+      scrollbar-width: none;
+    }
+
+  
+    /* Final visibility and direct-link fixes */
+    #v3-lesson-title-stage,
+    #v3-lesson-title-stage .v5-title-glass-wrapper {
+      background: #FFFFFF !important;
+      color: #713B32 !important;
+    }
+    #v3-lesson-title-stage .v5-title-glass-wrapper {
+      border: 1.5px solid #E8D6C8 !important;
+      box-shadow: 0 10px 28px rgba(113,59,50,.08) !important;
+    }
+    #v3-lesson-title-stage #v3-stage-running-title,
+    #v3-lesson-title-stage #v3-stage-running-title *,
+    #v3-lesson-title-stage .v3-stage-title {
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      text-shadow: none !important;
+      opacity: 1 !important;
+    }
+    #v2-inline-viewer-wrap {
+      background: #FBF7F2 !important;
+      border-color: #E8D6C8 !important;
+    }
+    #v2-inline-viewer-wrap > div:first-child {
+      background: #D97836 !important;
+      border-color: #C5682D !important;
+    }
+    #v2-inline-viewer-wrap iframe {
+      display: block !important;
+      width: 100% !important;
+      background: #FFFFFF !important;
+      border: 0 !important;
+    }
+
+  
+    /* FINAL contrast pass: lesson title, topic heading and calendar text */
+    #v3-lesson-title-stage .v5-title-glass-wrapper {
+      background: #FFF9F4 !important;
+      border: 2px solid #D97836 !important;
+      border-radius: 24px !important;
+      box-shadow: 0 7px 0 rgba(185,79,61,.18), 0 12px 28px rgba(113,59,50,.07) !important;
+      color: #A8322B !important;
+    }
+    #v3-lesson-title-stage .v5-title-glass-wrapper *,
+    #v3-lesson-title-stage .v3-stage-title,
+    #v3-lesson-title-stage .v3-stage-title * {
+      color: #A8322B !important;
+      -webkit-text-fill-color: #A8322B !important;
+      text-shadow: none !important;
+      opacity: 1 !important;
+    }
+    #v3-lesson-title-stage .v5-title-glass-wrapper .text-white,
+    #v3-lesson-title-stage .v5-title-glass-wrapper [class*="text-white"] {
+      color: #A8322B !important;
+      -webkit-text-fill-color: #A8322B !important;
+    }
+
+    /* Topics section heading: remove white-on-cream low contrast. */
+    #topics-section h2,
+    #topics-section h2 span,
+    #topics-section h2 .text-white,
+    #topics-section h2 [class*="text-white"] {
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+    #topics-section h2 span {
+      color: #D97836 !important;
+      -webkit-text-fill-color: #D97836 !important;
+    }
+    #topics-section p,
+    #topics-section .text-\[\#B9D1DC\],
+    #topics-section .text-slate-300 {
+      color: #76584C !important;
+      -webkit-text-fill-color: #76584C !important;
+      opacity: 1 !important;
+    }
+    #topics-section .bg-\[\#103B4B\],
+    #topics-section {
+      background: #FBF7F2 !important;
+    }
+
+    /* Calendar text: force readable warm-dark labels on pale surfaces. */
+    #hero-schedule-card,
+    #hero-schedule-card * {
+      text-shadow: none !important;
+    }
+    #hero-schedule-card .text-white,
+    #hero-schedule-card [class*="text-white"],
+    #hero-schedule-card [class*="text-[#B9D1DC]"],
+    #hero-schedule-card [class*="text-[#D9EFF9]"] {
+      color: #68483D !important;
+      -webkit-text-fill-color: #68483D !important;
+      opacity: 1 !important;
+    }
+    #hero-schedule-card .grid.grid-cols-7 > *,
+    #hero-schedule-card [class*="cal-day"],
+    #hero-schedule-card [class*="weekday"] {
+      color: #A65D42 !important;
+      -webkit-text-fill-color: #A65D42 !important;
+      opacity: 1 !important;
+    }
+    #hero-schedule-card #cal-month-year,
+    #hero-schedule-card #schedule-heading,
+    #hero-schedule-card #schedule-date-label,
+    #hero-schedule-card h2,
+    #hero-schedule-card h3 {
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      opacity: 1 !important;
+    }
+    #hero-schedule-card .v2-cal-cell,
+    #hero-schedule-card button:not(.v2-cal-today):not(.v2-cal-selected) {
+      color: #68483D !important;
+      -webkit-text-fill-color: #68483D !important;
+    }
+    #hero-schedule-card .v2-cal-cell.v2-cal-today,
+    #hero-schedule-card .v2-cal-cell.v2-cal-selected {
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+    }
+    #hero-schedule-card #schedule-slots-container *,
+    #hero-schedule-card #cal-exams-list * {
+      opacity: 1 !important;
+    }
+    #hero-schedule-card #schedule-slots-container .text-white,
+    #hero-schedule-card #cal-exams-list .text-white {
+      color: #68483D !important;
+      -webkit-text-fill-color: #68483D !important;
+    }
+
+  
+    /* SPARKLE lesson title board: framed warm-cream classroom board. */
+    #v3-lesson-title-stage {
+      background: #FBF7F2 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      color: #A8322B !important;
+      cursor: default !important;
+    }
+    #v3-lesson-title-stage .v5-title-glass-wrapper {
+      width: min(100%, 1500px) !important;
+      max-width: 1500px !important;
+      min-height: clamp(300px, 48vw, 560px) !important;
+      padding: clamp(64px, 9vw, 130px) clamp(54px, 10vw, 150px) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #FFF9E9 !important;
+      border: 12px solid #C96F4B !important;
+      outline: 5px solid #51372F !important;
+      outline-offset: -22px !important;
+      border-radius: 42px !important;
+      box-shadow: 0 10px 0 rgba(113,59,50,.20), 0 18px 32px rgba(113,59,50,.10) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #A8322B !important;
+    }
+    #v3-lesson-title-stage .v5-title-glass-wrapper *,
+    #v3-lesson-title-stage #v3-stage-running-title,
+    #v3-lesson-title-stage .v3-stage-title {
+      color: #A8322B !important;
+      -webkit-text-fill-color: #A8322B !important;
+      text-shadow: none !important;
+      opacity: 1 !important;
+    }
+    #v3-lesson-title-stage .v5-title-glass-wrapper [class*="text-white"] {
+      color: #A8322B !important;
+      -webkit-text-fill-color: #A8322B !important;
+    }
+
+    /* Lesson viewer shell and visible side gutters use warm white, not black. */
+    #v2-inline-viewer-wrap {
+      background: #FFFFFF !important;
+      border: 1px solid #E8D6C8 !important;
+      box-shadow: 0 10px 28px rgba(113,59,50,.08) !important;
+    }
+    #v2-inline-viewer-wrap > div:first-child {
+      background: #D97836 !important;
+      border-color: #C5682D !important;
+      color: #FFFFFF !important;
+    }
+    #v2-inline-viewer-wrap > div:first-child * { color: #FFFFFF !important; }
+    #v2-inline-viewer-wrap iframe {
+      display: block !important;
+      width: 100% !important;
+      background: #FFFFFF !important;
+      border: 0 !important;
+    }
+    #v2-inline-viewer-wrap:fullscreen,
+    #v2-inline-viewer-wrap:fullscreen iframe {
+      background: #FFFFFF !important;
+    }
+    #lesson-detail-view { background: #FFFFFF !important; }
+
+    /* Calendar: larger date cells, equal spacing and a calmer cream-white panel. */
+    #hero-schedule-card {
+      background: #FFFEFC !important;
+      color: #68483D !important;
+      border: 1.5px solid #E8CDBB !important;
+    }
+    #hero-schedule-card > .grid > div:first-child {
+      background: #FFF9F4 !important;
+      border: 1px solid #EBD6C8 !important;
+      border-radius: 22px !important;
+      padding: clamp(16px, 1.6vw, 26px) !important;
+    }
+    #cal-days-grid {
+      display: grid !important;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+      gap: clamp(6px, .65vw, 11px) !important;
+      align-items: stretch !important;
+    }
+    #cal-days-grid .v2-cal-cell {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: clamp(48px, 4.2vw, 66px) !important;
+      min-height: 48px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      border-radius: 13px !important;
+      font-size: clamp(16px, 1.12vw, 20px) !important;
+      line-height: 1 !important;
+      font-weight: 800 !important;
+      color: #68483D !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+    }
+    #cal-days-grid .v2-cal-cell > span:first-child {
+      font-size: inherit !important;
+      line-height: 1 !important;
+    }
+    #cal-days-grid .v2-cal-cell .v2-cal-dot {
+      width: 6px !important;
+      height: 6px !important;
+      min-width: 6px !important;
+      border-radius: 50% !important;
+    }
+    #cal-days-grid .v2-cal-cell:hover:not(.v2-cal-outside) {
+      background: #F8E9DC !important;
+      border-color: #E8CDBB !important;
+    }
+    #cal-days-grid .v2-cal-cell.v2-cal-outside {
+      color: #C7B5AA !important;
+      font-size: clamp(14px, 1vw, 17px) !important;
+      font-weight: 600 !important;
+    }
+    #cal-days-grid .v2-cal-cell.v2-cal-today,
+    #cal-days-grid .v2-cal-cell.v2-cal-selected {
+      background: #D97836 !important;
+      border: 1px solid #C5682D !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 3px 0 rgba(113,59,50,.18) !important;
+    }
+    #hero-schedule-card .grid.grid-cols-7 > div {
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      color: #A65D42 !important;
+      text-align: center !important;
+      padding: 8px 2px !important;
+    }
+    @media (max-width: 640px) {
+      #cal-days-grid { gap: 3px !important; }
+      #cal-days-grid .v2-cal-cell {
+        height: 44px !important;
+        min-height: 44px !important;
+        font-size: 14px !important;
+        border-radius: 9px !important;
+      }
+      #cal-days-grid .v2-cal-cell .v2-cal-dot {
+        width: 4px !important;
+        height: 4px !important;
+        min-width: 4px !important;
+      }
+      #v3-lesson-title-stage .v5-title-glass-wrapper {
+        min-height: 260px !important;
+        padding: 54px 42px !important;
+        border-width: 8px !important;
+        border-radius: 28px !important;
+        outline-offset: -16px !important;
+      }
+    }
+
+  
+    /* FIX: Open-in-new-tab action must remain readable on the orange toolbar. */
+    #v2-inline-viewer-wrap a.btn-spark-secondary {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 116px !important;
+      min-height: 38px !important;
+      padding: 9px 16px !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      border: 1.5px solid #E8D6C8 !important;
+      border-radius: 999px !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+    #v2-inline-viewer-wrap a.btn-spark-secondary:hover {
+      background: #FFF2E8 !important;
+      color: #A8322B !important;
+      -webkit-text-fill-color: #A8322B !important;
+    }
+
+    /* Calendar layout: today's classes on the left, monthly calendar on the right. */
+    #hero-schedule-card > .grid > div:first-child {
+      order: 2 !important;
+      grid-column: span 5 / span 5 !important;
+    }
+    #hero-schedule-card > .grid > div:nth-child(2) {
+      order: 1 !important;
+      grid-column: span 7 / span 7 !important;
+    }
+    @media (max-width: 1023px) {
+      #hero-schedule-card > .grid > div:first-child,
+      #hero-schedule-card > .grid > div:nth-child(2) {
+        grid-column: 1 / -1 !important;
+      }
+      #hero-schedule-card > .grid > div:nth-child(2) { order: 1 !important; }
+      #hero-schedule-card > .grid > div:first-child { order: 2 !important; }
+    }
+
+    /* Realtime data widget: white card, dark legible labels and value. */
+    #sparkle-bandwidth-mini {
+      width: 184px !important;
+      min-height: 104px !important;
+      padding: 13px 14px !important;
+      background: #FFFFFF !important;
+      color: #4B342F !important;
+      border: 2px solid #E8D6C8 !important;
+      border-radius: 14px !important;
+      box-shadow: 0 5px 18px rgba(113,59,50,.12) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      opacity: 1 !important;
+    }
+    #sparkle-bandwidth-mini #sparkle-bw-status {
+      color: #238B70 !important;
+      -webkit-text-fill-color: #238B70 !important;
+      opacity: 1 !important;
+      font-size: 10px !important;
+      line-height: 1.35 !important;
+      max-width: 90px !important;
+      white-space: normal !important;
+      text-align: right !important;
+    }
+    #sparkle-bandwidth-mini #sparkle-bw-used {
+      color: #4B342F !important;
+      -webkit-text-fill-color: #4B342F !important;
+      font-size: 23px !important;
+      line-height: 1.2 !important;
+      opacity: 1 !important;
+    }
+    #sparkle-bandwidth-mini span,
+    #sparkle-bandwidth-mini strong {
+      text-shadow: none !important;
+    }
+    #sparkle-bandwidth-mini > div:first-child > span:first-child,
+    #sparkle-bandwidth-mini .text-white\/70,
+    #sparkle-bandwidth-mini .text-white\/65 {
+      color: #8A6C60 !important;
+      -webkit-text-fill-color: #8A6C60 !important;
+      opacity: 1 !important;
+    }
+
+    /* Bottom-right previous/next lesson-section navigator. */
+    .sparkle-lesson-step-dock {
+      position: fixed !important;
+      right: 18px !important;
+      bottom: 18px !important;
+      z-index: 88 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      max-width: calc(100vw - 28px) !important;
+      padding: 8px !important;
+      background: rgba(255,255,255,.97) !important;
+      border: 1.5px solid #E8CDBB !important;
+      border-radius: 16px !important;
+      box-shadow: 0 8px 24px rgba(113,59,50,.16) !important;
+      color: #713B32 !important;
+    }
+    .sparkle-lesson-step-dock button {
+      min-height: 40px !important;
+      min-width: 76px !important;
+      padding: 9px 13px !important;
+      border: 1px solid #C5682D !important;
+      border-radius: 12px !important;
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      white-space: nowrap !important;
+      cursor: pointer !important;
+    }
+    .sparkle-lesson-step-dock button:disabled {
+      opacity: .35 !important;
+      cursor: not-allowed !important;
+    }
+    .sparkle-lesson-step-dock .sparkle-step-current {
+      max-width: 190px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      color: #713B32 !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      padding: 0 4px !important;
+    }
+    @media (max-width: 640px) {
+      .sparkle-lesson-step-dock {
+        right: 8px !important;
+        bottom: 8px !important;
+        gap: 5px !important;
+        padding: 6px !important;
+      }
+      .sparkle-lesson-step-dock button {
+        min-width: 58px !important;
+        min-height: 36px !important;
+        padding: 7px 9px !important;
+      }
+      .sparkle-lesson-step-dock .sparkle-step-current {
+        max-width: 112px !important;
+        font-size: 10px !important;
+      }
+      #sparkle-bandwidth-mini {
+        right: 8px !important;
+        bottom: 64px !important;
+        width: 154px !important;
+        min-height: 88px !important;
+      }
+    }
+
+  
+    /* FINAL FIX 1: keep the calendar and today's schedule side-by-side.
+       Today's schedule is on the left; monthly calendar is on the right. */
+    #hero-schedule-card > div.grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr) !important;
+      grid-auto-flow: row !important;
+      align-items: stretch !important;
+      gap: clamp(16px, 1.5vw, 28px) !important;
+    }
+    #hero-schedule-card > div.grid > div:first-child {
+      order: 2 !important;
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      min-width: 0 !important;
+    }
+    #hero-schedule-card > div.grid > div:nth-child(2) {
+      order: 1 !important;
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      min-width: 0 !important;
+    }
+    @media (max-width: 900px) {
+      #hero-schedule-card > div.grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      #hero-schedule-card > div.grid > div:first-child,
+      #hero-schedule-card > div.grid > div:nth-child(2) {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+      }
+      #hero-schedule-card > div.grid > div:nth-child(2) { order: 1 !important; }
+      #hero-schedule-card > div.grid > div:first-child { order: 2 !important; }
+    }
+
+    /* FINAL FIX 2: make Practice Room tabs and status-card labels readable. */
+    #practice-room-view #room-tab-dashboard,
+    #practice-room-view #room-tab-exercises,
+    #practice-room-view #room-tab-scoreboard {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 42px !important;
+      padding: 10px 16px !important;
+      border: 1.5px solid #8F4638 !important;
+      border-radius: 15px !important;
+      background: #FFFFFF !important;
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      line-height: 1.25 !important;
+      opacity: 1 !important;
+      white-space: normal !important;
+      text-shadow: none !important;
+    }
+    #practice-room-view #room-tab-dashboard {
+      background: #B91C1C !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+    }
+    #practice-room-view #practice-room-header .grid.grid-cols-3 > div {
+      background: #B91C1C !important;
+      border: 1px solid #9F1717 !important;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+    }
+    #practice-room-view #practice-room-header .grid.grid-cols-3 > div > div:first-child {
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      font-size: 26px !important;
+      line-height: 1.15 !important;
+      font-weight: 900 !important;
+    }
+    #practice-room-view #practice-room-header .grid.grid-cols-3 > div > div:last-child {
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      font-size: 11px !important;
+      line-height: 1.35 !important;
+      font-weight: 800 !important;
+      opacity: 1 !important;
+    }
+    #practice-room-view #practice-room-header h1,
+    #practice-room-view #practice-room-header label,
+    #practice-room-view #practice-room-header label span,
+    #practice-room-view #practice-room-header .text-white,
+    #practice-room-view #practice-room-header [class*="text-[#B9D1DC]"] {
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+
+    /* FINAL FIX 3: keep the floating navigation and data widget from colliding. */
+    #sparkle-bandwidth-mini {
+      bottom: 88px !important;
+      z-index: 82 !important;
+    }
+    .sparkle-lesson-step-dock {
+      right: 16px !important;
+      bottom: 16px !important;
+      z-index: 90 !important;
+    }
+    @media (max-width: 640px) {
+      #sparkle-bandwidth-mini {
+        right: 8px !important;
+        bottom: 86px !important;
+        width: 154px !important;
+      }
+      .sparkle-lesson-step-dock {
+        right: 8px !important;
+        bottom: 8px !important;
+      }
+    }
+
+  
+    /* FINAL FIX V3: readable text across the light lesson catalog.
+       Earlier dark-theme utility classes left white text on cream cards. */
+    #lessons-section {
+      color: #68483D !important;
+    }
+    #lessons-section h1,
+    #lessons-section h2,
+    #lessons-section h3,
+    #lessons-section h4,
+    #lessons-section p,
+    #lessons-section label,
+    #lessons-section .text-white,
+    #lessons-section [class*="text-[#B9D1DC]"],
+    #lessons-section [class*="text-[#D5E2CF]"],
+    #lessons-section [class*="text-[#D9EFF9]"] {
+      color: #68483D !important;
+      -webkit-text-fill-color: #68483D !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+    #lessons-section h2 span,
+    #lessons-section .text-\[\#FFB34F\],
+    #lessons-section .text-\[\#E3DE62\] {
+      color: #D97836 !important;
+      -webkit-text-fill-color: #D97836 !important;
+    }
+    #lessons-section #lesson-count-badge {
+      background: #FFFFFF !important;
+      color: #68483D !important;
+      -webkit-text-fill-color: #68483D !important;
+      border: 2px solid #E8CDBB !important;
+      box-shadow: 3px 3px 0 #713B32 !important;
+    }
+    #lessons-section #active-filter-bar,
+    #lessons-section #active-filter-text,
+    #lessons-section #active-filter-text strong {
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      opacity: 1 !important;
+    }
+    #lessons-section .topic-card,
+    #lessons-section .topic-card *,
+    #lessons-section .lesson-card,
+    #lessons-section .lesson-card *,
+    #lessons-section .topic-lesson-row,
+    #lessons-section .topic-lesson-row * {
+      text-shadow: none !important;
+    }
+    #lessons-section .topic-card,
+    #lessons-section .lesson-card {
+      color: #68483D !important;
+    }
+    #lessons-section .topic-card .text-white,
+    #lessons-section .lesson-card .text-white,
+    #lessons-section .topic-lesson-row .text-white {
+      color: #68483D !important;
+      -webkit-text-fill-color: #68483D !important;
+      opacity: 1 !important;
+    }
+    #lessons-section .topic-lesson-row {
+      background: #FFFEFC !important;
+      color: #68483D !important;
+      border: 1.5px solid #E8CDBB !important;
+      box-shadow: 0 3px 0 rgba(113,59,50,.12) !important;
+    }
+    #lessons-section .topic-lesson-row .topic-lesson-num {
+      color: #C45B24 !important;
+      -webkit-text-fill-color: #C45B24 !important;
+    }
+    #lessons-section .topic-lesson-row .topic-lesson-sep {
+      color: #A78B7E !important;
+      -webkit-text-fill-color: #A78B7E !important;
+    }
+    #lessons-section button,
+    #lessons-section button span,
+    #lessons-section .btn-spark-primary,
+    #lessons-section .btn-spark-primary span {
+      text-shadow: none !important;
+    }
+    #lessons-section .btn-spark-primary,
+    #lessons-section .btn-spark-primary *,
+    #lessons-section button.bg-\[\#D97836\],
+    #lessons-section button.bg-\[\#D97836\] * {
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+      opacity: 1 !important;
+    }
+    #lessons-section input,
+    #lessons-section select {
+      color: #4B342F !important;
+      -webkit-text-fill-color: #4B342F !important;
+      background: #FFFFFF !important;
+      opacity: 1 !important;
+    }
+
+    /* The floating lesson navigator belongs only to an open lesson detail. */
+    /* Visibility is controlled by syncLessonStepDock() from the lesson view state.
+       Do not gate it on a body class that the app does not use. */
+    #sparkle-lesson-step-dock[hidden] {
+      display: none !important;
+    }
+
+  
+    /* V4: search suggestion title and topic were inheriting white text on cream. */
+    #home-banner-search-results {
+      background: #FFFEFC !important;
+      color: #713B32 !important;
+      border: 2px solid #E9C9B9 !important;
+      box-shadow: 5px 5px 0 #713B32 !important;
+    }
+    #home-banner-search-results > button {
+      background: #FFFEFC !important;
+      color: #713B32 !important;
+      border-bottom: 1px solid #F0DED2 !important;
+      opacity: 1 !important;
+    }
+    #home-banner-search-results > button:hover {
+      background: #FFF1E7 !important;
+    }
+    #home-banner-search-results > button .text-sm,
+    #home-banner-search-results > button .text-spark-navy,
+    #home-banner-search-results > button div.font-bold {
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+    #home-banner-search-results > button .text-spark-text,
+    #home-banner-search-results > button .text-\[\#8A6C60\] {
+      color: #8A6C60 !important;
+      -webkit-text-fill-color: #8A6C60 !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+    #home-banner-search-results > button .bg-spark-gradient {
+      background: #D97836 !important;
+      color: #FFFFFF !important;
+      -webkit-text-fill-color: #FFFFFF !important;
+    }
+    #home-banner-search-results > button .text-spark-orange {
+      color: #C45B24 !important;
+      -webkit-text-fill-color: #C45B24 !important;
+    }
+    #home-banner-search-results > div {
+      color: #713B32 !important;
+      background: #FFFEFC !important;
+    }
+    #home-banner-search-results > div * {
+      color: #713B32 !important;
+      -webkit-text-fill-color: #713B32 !important;
+      opacity: 1 !important;
+    }
+
+    /* V4: keep section navigation visible while lesson detail is active. */
+    #lesson-detail-view:not(.hidden) ~ #sparkle-lesson-step-dock,
+    #sparkle-lesson-step-dock {
+      visibility: visible;
+    }
+    #sparkle-lesson-step-dock {
+      z-index: 120 !important;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-spark-pinkPastel selection:text-spark-pink">
@@ -1410,7 +2771,7 @@
   <!-- MAIN VIEW 2: LESSON DETAIL VIEW (6 KHU VỰC)                           -->
   <!-- ===================================================================== -->
   <section id="lesson-detail-view" class="hidden min-h-[calc(100vh-80px)] bg-[#103B4B] pb-20 animate-fade-in">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7">
+    <div class="w-full max-w-none mx-auto px-2 sm:px-3 xl:px-5 pt-3 sm:pt-4">
       <!-- Top Action Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-2.5">
@@ -1431,15 +2792,14 @@
       </div>
 
       <!-- Two-Column Workspace: Sticky Left Catalog Sidebar + Right Content Area -->
-      <div class="flex flex-col lg:flex-row items-start gap-6">
+      <div class="flex flex-col lg:flex-row items-start gap-3 xl:gap-4">
         <!-- LEFT COLUMN: PERSISTENT STICKY SIDEBAR (#0A2635) -->
-        <aside id="lesson-catalog-sidebar" class="v2-catalog-sidebar hidden lg:block w-full lg:w-[296px] shrink-0 rounded-[24px] shadow-soft p-4 space-y-2">
+        <aside id="lesson-catalog-sidebar" class="v2-catalog-sidebar hidden lg:block w-full lg:w-[260px] xl:w-[280px] shrink-0 rounded-[22px] shadow-soft p-3 space-y-2">
           <!-- Populated once per lesson by LessonDetailV2.renderSidebar() -->
         </aside>
 
         <!-- RIGHT COLUMN: LESSON BANNER + DYNAMIC CONTENT AREA -->
-        <div id="lesson-content-area" class="flex-1 min-w-0 w-full space-y-6">
-          <div id="lesson-detail-header" class="rounded-[28px] shadow-soft-lg relative overflow-hidden"></div>
+        <div id="lesson-content-area" class="flex-1 min-w-0 w-full">
           <div id="lesson-six-sections" class="min-h-[420px]"></div>
         </div>
       </div>
@@ -4674,6 +6034,7 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
         const fmt = getFormatMeta(mat.format);
         const isAdmin = AppState.isAdmin();
         const sourceMeta = mat.sourceType === 'file' ? `Tệp tải lên${mat.size ? ` • ${formatBytes(mat.size)}` : ''}` : escapeHtml(mat.url || '');
+        const openAction = isAdmin ? `LessonDetailV2.openInlineViewer('${mat.id}', 'material')` : `ModalManager.openMaterialInNewTab('${mat.id}', 'material')`;
 
         return `
           <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm flex flex-col justify-between gap-3">
@@ -7134,13 +8495,33 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
       }
 
       async function openMaterialInNewTab(id, scope = 'material') {
-        const { item, href } = await resolveItemUrl(id, scope);
-        if (!href) { Toast.show('Không thể mở tài liệu này.', 'error'); return; }
-        if (item.sourceType === 'file' && !['html', 'pdf', 'image', 'video'].includes(item.format)) {
-          const a = document.createElement('a');
-          a.href = href; a.download = item.title; document.body.appendChild(a); a.click(); a.remove();
-        } else {
-          window.open(href, '_blank');
+        // Open a tab synchronously during the click gesture; browsers otherwise
+        // block window.open when it is called after awaiting URL resolution.
+        const pendingTab = window.open('about:blank', '_blank');
+        if (pendingTab) {
+          try { pendingTab.document.title = 'Đang mở học liệu…'; } catch (_) {}
+        }
+        try {
+          const { item, href } = await resolveItemUrl(id, scope);
+          if (!href) {
+            if (pendingTab) pendingTab.close();
+            Toast.show('Không thể mở tài liệu này: chưa có đường dẫn hợp lệ.', 'error');
+            return;
+          }
+          if (item.sourceType === 'file' && !['html', 'pdf', 'image', 'video'].includes(item.format)) {
+            if (pendingTab) pendingTab.close();
+            const a = document.createElement('a');
+            a.href = href; a.download = item.title || 'hoc-lieu'; document.body.appendChild(a); a.click(); a.remove();
+          } else if (pendingTab) {
+            pendingTab.location.replace(href);
+          } else {
+            // Popup blocked by browser settings: navigate current tab rather than silently doing nothing.
+            window.location.assign(href);
+          }
+        } catch (err) {
+          if (pendingTab) pendingTab.close();
+          console.error('openMaterialInNewTab:', err);
+          Toast.show('Không mở được học liệu. Vui lòng kiểm tra link được Admin gắn.', 'error');
         }
       }
 
@@ -8140,14 +9521,17 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
                       ${g.items.filter((item) => isCatalogItemAvailable(lesson, item)).map((item) => {
                         const isActive = activeItemKey === item.key;
                         return `
-                          <button type="button" data-catalog-item="${item.key}" onclick="LessonDetailV2.selectItem('${g.key}', '${item.key}')" class="v2-catalog-item w-full px-3 py-2.5 rounded-[12px] text-left text-xs flex items-center justify-between gap-2 ${isActive ? 'is-active' : 'text-[#D9EFF9]'}">
-                            <span class="flex items-center gap-2 truncate">
-                              <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#FFB34F]' : 'bg-[#469CC8]'}"></span>
-                              <span class="truncate">${item.label}</span>
-                            </span>
-                            ${item.kind === 'practice_room' ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md ${isActive ? 'bg-[#0A2635] text-[#FFB34F]' : 'bg-[#0A2635] text-[#469CC8]'}">ROOM</span>` : ''}
-                            ${(item.kind === 'game_slot' || item.kind === 'bonus') ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#FFB34F] text-[#102D3B]">GAME</span>` : ''}
-                          </button>`;
+                          <div class="flex items-center gap-1.5">
+                            <button type="button" data-catalog-item="${item.key}" onclick="LessonDetailV2.selectItem('${g.key}', '${item.key}')" class="v2-catalog-item flex-1 min-w-0 px-3 py-2.5 rounded-[12px] text-left text-xs flex items-center justify-between gap-2 ${isActive ? 'is-active' : 'text-[#7F1D1D]'}">
+                              <span class="flex items-center gap-2 truncate">
+                                <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#DC2626]' : 'bg-[#F97316]'}"></span>
+                                <span class="truncate">${item.label}</span>
+                              </span>
+                              ${item.kind === 'practice_room' ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-white text-[#C2410C]">ROOM</span>` : ''}
+                              ${(item.kind === 'game_slot' || item.kind === 'bonus') ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#DC2626] text-white">GAME</span>` : ''}
+                            </button>
+                            ${AppState.isAdmin() && (item.kind === 'materials' || item.kind === 'game_slot') ? `<button type="button" title="Thêm hoặc quản lý link" aria-label="Thêm hoặc quản lý link ${escapeHtml(item.label)}" onclick="event.stopPropagation(); LessonDetailV2.openCatalogItemEditor('${g.key}', '${item.key}')" class="w-9 h-9 shrink-0 rounded-[10px] bg-white text-[#C2410C] border border-orange-200 hover:bg-[#DC2626] hover:text-white flex items-center justify-center shadow-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4Z"/></svg></button>` : ''}
+                          </div>`;
                       }).join('')}
                     </div>
                   </div>
@@ -8186,6 +9570,7 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
       function selectItem(groupKey, itemKey) {
         openGroupKey = groupKey;
         activeItemKey = itemKey;
+        syncLessonStepDock();
         inlineViewerItem = null;
         const lesson = CurriculumData.getLessonById(AppState.state.activeLessonId);
         const def = findItemDef(itemKey).item;
@@ -8199,7 +9584,13 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
         }
         if (lesson && (def.kind === 'materials' || def.kind === 'game_slot')) {
           const resources = getMaterialsForSection(lesson.id, itemKey);
-          if (resources.length === 1) {
+          if (!AppState.isAdmin() && resources.length === 1) {
+            if (window.innerWidth < 1024) document.getElementById('lesson-catalog-sidebar')?.classList.add('hidden');
+            // Giáo viên mở thẳng URL/tệp đã được Admin gắn, không qua màn hình xem trước trung gian.
+            ModalManager.openMaterialInNewTab(resources[0].id, 'material');
+            return;
+          }
+          if (AppState.isAdmin() && resources.length === 1) {
             if (window.innerWidth < 1024) document.getElementById('lesson-catalog-sidebar')?.classList.add('hidden');
             openInlineViewer(resources[0].id, 'material');
             return;
@@ -8207,6 +9598,18 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
         }
         renderContent();
         if (window.innerWidth < 1024) document.getElementById('lesson-catalog-sidebar')?.classList.add('hidden');
+      }
+
+      function openCatalogItemEditor(groupKey, itemKey) {
+        if (!AppState.isAdmin()) return;
+        const lesson = CurriculumData.getLessonById(AppState.state.activeLessonId);
+        const { item } = findItemDef(itemKey);
+        if (!lesson || !item || !['materials', 'game_slot'].includes(item.kind)) return;
+        ModalManager.openUploadModal({
+          scope: 'material', lessonId: lesson.id, materialType: 'lecture',
+          sectionKey: item.key, sectionLabel: `${findItemDef(itemKey).group.label} – ${item.label}`,
+          defaultTab: 'link'
+        });
       }
 
       function buildRunningTitleHtml(lesson) {
@@ -8345,11 +9748,12 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
       function renderMaterialCardV2(mat, lessonId, sectionKey, sectionLabel, extraBtnHtml = '') {
         const fmt = getFormatMeta(mat.format);
         const isAdmin = AppState.isAdmin();
+        const openAction = `ModalManager.openMaterialInNewTab('${mat.id}', 'material')`;
         const sourceMeta = mat.sourceType === 'file' ? `Tệp tải lên${mat.size ? ` • ${formatBytes(mat.size)}` : ''}` : escapeHtml(mat.url || '');
 
         return `
           <div class="v2-card-lift bg-white rounded-[20px] p-4 border border-[#D9EFF9] shadow-sm flex flex-col justify-between gap-3 text-[#102D3B]">
-            <div onclick="LessonDetailV2.openInlineViewer('${mat.id}', 'material')" class="cursor-pointer group">
+            <div onclick="${openAction}" class="cursor-pointer group">
               <div class="flex items-start gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-[14px] bg-[#D9EFF9] text-[#102D3B] font-extrabold text-[11px] flex items-center justify-center shrink-0">${fmt.iconText}</div>
                 <div class="min-w-0 flex-1">
@@ -8361,7 +9765,7 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[#E5F1F7]">
-              <button type="button" onclick="LessonDetailV2.openInlineViewer('${mat.id}', 'material')" class="btn-spark-primary px-3.5 py-1.5 text-[11px]">MỞ NỘI DUNG</button>
+              <button type="button" onclick="${openAction}" class="btn-spark-primary px-3.5 py-1.5 text-[11px]">${'MỞ LINK'}</button>
               ${extraBtnHtml}
               ${
                 isAdmin
@@ -8774,11 +10178,80 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
           </div>`;
       }
 
+      function renderLessonStepDock() {
+        const steps = CATALOG_GROUPS.flatMap((g) => g.items.map((item) => ({
+          groupKey: g.key, groupLabel: g.label, key: item.key, label: item.label
+        })));
+        const current = Math.max(0, steps.findIndex((step) => step.key === activeItemKey));
+        const prev = steps[Math.max(0, current - 1)];
+        const next = steps[Math.min(steps.length - 1, current + 1)];
+        return `
+          <nav id="sparkle-lesson-step-dock" class="sparkle-lesson-step-dock" aria-label="Chuyển mục bài học">
+            <button type="button" ${current === 0 ? 'disabled' : ''}
+              onclick="LessonDetailV2.stepCatalogItem(-1)" aria-label="Mục trước"
+              title="${escapeHtml(prev.groupLabel + ' • ' + prev.label)}">← <span>Trước</span></button>
+            <span class="sparkle-step-current">${escapeHtml(steps[current].groupLabel)} · ${escapeHtml(steps[current].label)}</span>
+            <button type="button" ${current >= steps.length - 1 ? 'disabled' : ''}
+              onclick="LessonDetailV2.stepCatalogItem(1)" aria-label="Mục tiếp theo"
+              title="${escapeHtml(next.groupLabel + ' • ' + next.label)}"><span>Tiếp</span> →</button>
+          </nav>`;
+      }
+
+      function isLessonDetailActive() {
+        const detail = document.getElementById('lesson-detail-view');
+        const room = document.getElementById('practice-room-view');
+        return Boolean(
+          detail &&
+          !detail.classList.contains('hidden') &&
+          (!room || room.classList.contains('hidden'))
+        );
+      }
+
+      function syncLessonStepDock() {
+        document.getElementById('sparkle-lesson-step-dock')?.remove();
+        if (!isLessonDetailActive()) return;
+        document.body.insertAdjacentHTML('beforeend', renderLessonStepDock());
+      }
+
+      // Remove the floating previous/next buttons immediately when leaving
+      // the lesson detail view (home, lesson catalog, or Practice Room).
+      function installLessonDockVisibilityObserver() {
+        const detail = document.getElementById('lesson-detail-view');
+        const room = document.getElementById('practice-room-view');
+        if (!detail || detail.dataset.dockObserverReady === '1') return;
+        detail.dataset.dockObserverReady = '1';
+        const observer = new MutationObserver(() => {
+          if (!isLessonDetailActive()) {
+            document.getElementById('sparkle-lesson-step-dock')?.remove();
+          }
+        });
+        observer.observe(detail, { attributes: true, attributeFilter: ['class'] });
+        if (room) observer.observe(room, { attributes: true, attributeFilter: ['class'] });
+      }
+      installLessonDockVisibilityObserver();
+
+      function stepCatalogItem(direction) {
+        const steps = CATALOG_GROUPS.flatMap((g) => g.items.map((item) => ({
+          groupKey: g.key, key: item.key
+        })));
+        const current = Math.max(0, steps.findIndex((step) => step.key === activeItemKey));
+        const target = Math.max(0, Math.min(steps.length - 1, current + Number(direction || 0)));
+        if (target === current) return;
+
+        // Practice Room is a separate full-page view. Close it before switching
+        // to the next catalog item, otherwise the lesson view remains hidden.
+        if (typeof PracticeRoomManager !== 'undefined' && PracticeRoomManager.isOpen()) {
+          PracticeRoomManager.closeRoomView();
+        }
+        selectItem(steps[target].groupKey, steps[target].key);
+      }
+
       function renderContent() {
         const container = document.getElementById('lesson-six-sections');
         const headerEl = document.getElementById('lesson-detail-header');
         const lessonId = AppState.state.activeLessonId;
         if (!container || !lessonId) return;
+        syncLessonStepDock();
         const lesson = CurriculumData.getLessonById(lessonId);
         if (!lesson) return;
 
@@ -8814,12 +10287,14 @@ ALTER TABLE public.practice_rooms ADD CONSTRAINT practice_rooms_room_number_chec
         renderContent,
         toggleGroup,
         selectItem,
+        stepCatalogItem,
         toggleMobileSidebar,
         triggerTitleStageReveal,
         toggleTitleStageFullscreen,
         openInlineViewer,
         closeInlineViewer,
         toggleInlineFullscreen,
+        openCatalogItemEditor,
         saveBonusQuickForm,
       };
     })();

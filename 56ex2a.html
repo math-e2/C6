@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pac-Man So Sánh Phân Số - Toán 6 (Firebase Live)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Nunito', Verdana, sans-serif;
+      background-color: #020617;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .pac-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 3px solid #38bdf8;
+      border-radius: 22px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+
+    .pac-btn {
+      border: 2px solid #020617;
+      border-radius: 14px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #020617;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .pac-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #020617;
+    }
+
+    .pac-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dpad-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2.5px solid #38bdf8;
+      color: #fde047;
+      font-size: 1.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      box-shadow: 0 3px 0 #020617;
+    }
+
+    .dpad-btn.pressed {
+      background: #fde047;
+      color: #0f172a;
+      transform: translateY(2px);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+
+  <!-- CANVAS GAME PAC-MAN -->
+  <canvas id="game-canvas" class="fixed inset-0 w-full h-full block"></canvas>
+
+  <!-- THANH TRẠNG THÁI FIREBASE & ÂM THANH -->
+  <div class="fixed top-2 right-2 z-50 flex items-center gap-1.5">
+    <div class="flex items-center gap-1.5 bg-slate-900/95 px-2.5 py-1 rounded-full border border-slate-700 text-[11px] font-extrabold shadow">
+      <span id="fb-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="fb-status-badge" class="hidden sm:inline" style="color: #fde047;">Đang kết nối Firebase...</span>
+      <span id="fb-status-short" class="sm:hidden" style="color: #fde047;">FB</span>
+    </div>
+    <button id="btn-sfx-toggle" onclick="toggleSfx()" class="px-2 py-1 rounded-full bg-slate-900/95 border border-slate-700 text-xs font-black cursor-pointer" title="Âm thanh">🔊</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 1: CỔNG VÀO GAME                                             -->
+  <!-- ===================================================================== -->
+  <div id="screen-lobby" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 overflow-y-auto">
+    <div class="pac-card w-full max-w-lg p-5 sm:p-7 animate-pop my-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black">
+          🟡 PAC-MAN • TOÁN 6 PHÂN SỐ
+        </span>
+        <button onclick="switchToTeacherGate()" class="px-3 py-1 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">
+          👩‍🏫 Giáo viên
+        </button>
+      </div>
+
+      <div class="text-center mb-4">
+        <h1 class="text-2xl sm:text-3xl font-black text-amber-300 tracking-tight">
+          PAC-MAN SO SÁNH PHÂN SỐ
+        </h1>
+        <p class="text-xs sm:text-sm font-bold text-slate-300 mt-1">
+          Ăn 6 viên ngọc <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">?</span> trả lời lý thuyết Quy đồng • BCNN • Số trung gian
+        </p>
+      </div>
+
+      <div id="lobby-alert" class="hidden mb-3 p-3 rounded-xl border-2 font-extrabold text-xs sm:text-sm leading-snug"></div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-black text-sky-300 uppercase mb-1">1. Mã phòng học (GV cung cấp)</label>
+          <input
+            type="text"
+            id="inp-room-code"
+            maxlength="8"
+            placeholder="Ví dụ: PM4821"
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-400 bg-slate-950 text-base sm:text-lg font-black uppercase tracking-widest text-center text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-sky-300 uppercase mb-1">2. Họ và tên học sinh</label>
+          <input
+            type="text"
+            id="inp-student-name"
+            maxlength="32"
+            placeholder="Nhập họ tên của em..."
+            onkeydown="if(event.key==='Enter') handleStudentJoin()"
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-600 bg-slate-950 text-sm sm:text-base font-extrabold text-white focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <button id="btn-join-room" onclick="handleStudentJoin()" class="pac-btn w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-base sm:text-lg tracking-wide">
+          🚀 VÀO PHÒNG CHƠI NGAY
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="startDemoMode()" class="pac-btn py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm">
+            🎮 Chơi thử (6 câu)
+          </button>
+          <button onclick="document.getElementById('modal-howto').classList.remove('hidden')" class="pac-btn py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm">
+            📖 Cách chơi
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-400">
+        <span>🛡️ Chống trùng IP mỗi phòng</span>
+        <span id="lobby-ip-badge">🌐 Đang kiểm tra...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 2: DASHBOARD GIÁO VIÊN                                       -->
+  <!-- ===================================================================== -->
+  <div id="screen-teacher" class="hidden fixed inset-0 z-30 bg-slate-950 text-slate-100 overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-7xl mx-auto space-y-4 pt-10 pb-10">
+
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl font-black">👩‍🏫</div>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-black text-amber-300">DASHBOARD GIÁO VIÊN • PAC-MAN TOÁN 6</h2>
+            <p class="text-xs text-slate-300 font-bold">Xem HS chọn đáp án A/B/C/D • Chấm điểm thang 10 • Hồi sinh 3 mạng • Xuất CSV</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="password" id="inp-teacher-token" value="GV6A1" placeholder="Token (GV6A1)" class="px-3 py-2 rounded-xl bg-slate-950 border-2 border-amber-400 text-amber-300 font-black text-sm w-36 focus:outline-none" />
+          <button onclick="verifyTeacherTokenUI()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">🔑 Xác thực</button>
+          <button onclick="backToStudentLobby()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm cursor-pointer">← Cổng HS</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-black text-emerald-400 uppercase">1. Tạo Phòng Mới (Mã riêng)</h3>
+            <input type="text" id="inp-class-name" value="Lớp 6A1" placeholder="Tên lớp..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-sm" />
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-sky-300 font-bold">
+              Chủ đề: Lý thuyết Quy đồng mẫu • BCNN • Số trung gian (6 câu trắc nghiệm)
+            </div>
+            <div class="flex gap-2">
+              <button onclick="teacherCreateNewRoom()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">➕ Tạo phòng mới</button>
+              <button id="btn-close-room" onclick="teacherCloseRoom()" disabled class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm cursor-pointer">🔒 Đóng</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800">
+            <label class="block text-xs font-black text-sky-300 uppercase mb-1.5">🔄 Vào lại phòng cũ</label>
+            <div class="flex gap-2">
+              <input type="text" id="inp-rejoin-room-code" maxlength="8" placeholder="Mã phòng cũ..." onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-sky-500/60 text-sky-200 font-black uppercase text-sm" />
+              <button onclick="teacherRejoinOldRoom()" class="py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm cursor-pointer">Vào lại</button>
+            </div>
+            <div id="gv-recent-rooms-wrap" class="hidden mt-2">
+              <div id="gv-recent-rooms-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-400/60 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-400">MÃ PHÒNG:</span>
+              <div class="flex items-center gap-1.5">
+                <span id="gv-room-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-700 text-slate-300">CHƯA TẠO</span>
+                <button id="btn-reopen-room" onclick="teacherReopenRoom()" class="hidden px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500 text-slate-950 cursor-pointer">🔓 Mở lại</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="gv-room-code-display" class="text-2xl sm:text-3xl font-black tracking-widest text-amber-300">------</span>
+              <button onclick="copyRoomShareLink()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">📋 Copy Link HS</button>
+            </div>
+            <div id="gv-share-url-text" class="text-[11px] text-slate-400 break-all font-mono bg-slate-900 p-2 rounded-lg">Tạo phòng mới để lấy link...</div>
+            <div id="gv-toast" class="text-xs font-extrabold text-emerald-400 min-h-[18px]"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-black text-sky-400 uppercase">2. Danh sách Học sinh (<span id="gv-student-count" class="text-amber-300">0</span>)</h3>
+            <div class="flex gap-2">
+              <button id="btn-export-csv" onclick="exportRoomCsv()" disabled class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-black text-xs cursor-pointer">📥 Xuất CSV</button>
+              <button id="btn-clear-students" onclick="teacherClearStudents()" disabled class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-rose-600 disabled:opacity-40 text-white font-black text-xs cursor-pointer">🗑 Xóa HS</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="border-b border-slate-700 text-[11px] font-black text-slate-400 uppercase">
+                  <th class="py-2 px-2">Học sinh (IP)</th>
+                  <th class="py-2 px-2 text-center">Mạng</th>
+                  <th class="py-2 px-2 text-center">Tiến độ</th>
+                  <th class="py-2 px-2 text-center">Điểm (/10)</th>
+                  <th class="py-2 px-2 text-center">Trạng thái</th>
+                  <th class="py-2 px-2 text-right">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="gv-students-tbody" class="divide-y divide-slate-800 text-xs sm:text-sm font-bold">
+                <tr><td colspan="6" class="py-8 text-center text-slate-400">Chưa có học sinh nào tham gia.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5">
+        <h3 class="text-sm font-black text-amber-300 uppercase mb-3">3. Nhật ký chọn đáp án trắc nghiệm của Học sinh (Thời gian thực)</h3>
+        <div class="overflow-x-auto max-h-72 overflow-y-auto">
+          <table class="w-full text-left border-collapse min-w-[560px]">
+            <thead class="sticky top-0 bg-slate-950">
+              <tr class="border-b border-slate-700 text-[11px] font-black text-slate-400 uppercase">
+                <th class="py-2 px-2">Giờ</th>
+                <th class="py-2 px-2">Học sinh</th>
+                <th class="py-2 px-2">Câu</th>
+                <th class="py-2 px-2">HS đã chọn</th>
+                <th class="py-2 px-2">Đáp án đúng</th>
+                <th class="py-2 px-2 text-center">Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="gv-answers-tbody" class="divide-y divide-slate-800 text-xs sm:text-sm font-bold">
+              <tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có lượt trả lời nào.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH 3: HUD TRONG GAME PAC-MAN                                    -->
+  <!-- ===================================================================== -->
+  <div id="game-hud" class="hidden fixed top-0 left-0 right-0 z-20 px-2.5 sm:px-4 py-1.5 bg-slate-950/95 text-white border-b border-slate-800 flex flex-wrap items-center justify-between gap-1.5 pr-28 sm:pr-52">
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-hud-exit" onclick="exitGameToLobby()" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 text-[11px] font-black border border-slate-600 cursor-pointer">← Thoát</button>
+      <span id="hud-room-badge" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs">PHÒNG</span>
+      <span id="hud-player-name" class="hidden sm:inline font-extrabold text-xs text-sky-300 truncate max-w-[130px]">Học sinh</span>
+      <button onclick="toggleTouchPadManual()" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-200 font-black text-[11px] border border-slate-700 cursor-pointer" title="Hiện/Ẩn D-Pad">🎮</button>
+      <span id="hud-hunt-badge" class="hidden px-2 py-0.5 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] animate-pulse">👻 SĂN MA <span id="hud-hunt-sec">5</span>s</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-3 text-[11px] sm:text-sm font-black">
+      <div class="bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-700"><span id="hud-lives">❤️❤️❤️</span></div>
+      <div class="bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-700 text-emerald-300">📝 <span id="hud-math-score">0</span>/10</div>
+      <div class="bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-700 text-amber-300">❓ <span id="hud-solved">0</span>/6</div>
+      <div class="hidden sm:block bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-700 text-sky-300">🟡 <span id="hud-arcade-score">0</span></div>
+    </div>
+  </div>
+
+  <!-- CỤM PHÍM D-PAD CẢM ỨNG 4 HƯỚNG (TỰ HIỆN TRÊN ĐIỆN THOẠI & IPAD) -->
+  <div id="touch-controls" class="hidden fixed bottom-3 left-0 right-0 z-20 flex justify-center pointer-events-none">
+    <div class="grid grid-cols-3 gap-1.5 pointer-events-auto bg-slate-950/55 p-2 rounded-2xl border border-slate-700/70">
+      <div></div>
+      <button id="dpad-up" class="dpad-btn" aria-label="Lên">⬆️</button>
+      <div></div>
+      <button id="dpad-left" class="dpad-btn" aria-label="Trái">⬅️</button>
+      <button id="dpad-down" class="dpad-btn" aria-label="Xuống">⬇️</button>
+      <button id="dpad-right" class="dpad-btn" aria-label="Phải">➡️</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÂU HỎI TRẮC NGHIỆM 4 ĐÁP ÁN -->
+  <div id="modal-question" class="hidden fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="pac-card w-full max-w-xl p-4 sm:p-6 animate-pop my-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="q-modal-badge" class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">
+          CÂU HỎI 1 / 6
+        </span>
+        <span id="q-modal-lives" class="text-sm font-black">❤️❤️❤️</span>
+      </div>
+
+      <p id="q-modal-text" class="text-sm sm:text-lg font-black text-white mb-4 leading-snug"></p>
+
+      <div id="q-options-box" class="space-y-2.5 mb-3"></div>
+
+      <div id="q-modal-feedback" class="text-center text-xs sm:text-sm font-black min-h-[24px] mb-2"></div>
+
+      <div class="flex justify-end">
+        <button id="btn-q-later" onclick="closeQuestionModal()" class="pac-btn px-4 py-2 bg-slate-700 text-white text-xs sm:text-sm">
+          Để sau
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HẾT 3 MẠNG -->
+  <div id="modal-gameover" class="hidden fixed inset-0 z-40 bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="pac-card w-full max-w-md p-5 sm:p-6 text-center animate-pop !border-rose-500">
+      <div class="text-4xl sm:text-5xl mb-2">👻💔</div>
+      <h2 class="text-xl sm:text-2xl font-black text-rose-400 mb-2">HẾT 3 MẠNG SỐNG!</h2>
+      <div id="gameover-room-box">
+        <p class="text-xs sm:text-sm font-bold text-slate-300 mb-4 leading-relaxed">
+          Pac-Man đã hết 3 trái tim. Em hãy giơ tay báo Giáo viên bấm <span class="px-2 py-0.5 bg-pink-500 text-white rounded font-black">💖 Hồi sinh</span> trên Dashboard để chơi tiếp!
+        </p>
+        <div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/50 text-xs font-extrabold text-amber-300">
+          ⏳ Đang lắng nghe tín hiệu hồi sinh từ Giáo viên...
+        </div>
+      </div>
+      <div id="gameover-demo-box" class="hidden space-y-2.5">
+        <button onclick="demoSelfRevive()" class="pac-btn w-full py-2.5 bg-pink-500 text-white text-sm sm:text-base">💖 Tự hồi sinh (Chơi thử)</button>
+        <button onclick="exitGameToLobby()" class="pac-btn w-full py-2 bg-slate-700 text-white text-xs sm:text-sm">← Về cổng chính</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHIẾN THẮNG (HOÀN THÀNH 6 CÂU) -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="pac-card w-full max-w-md p-5 sm:p-6 text-center animate-pop !border-emerald-400">
+      <div class="text-4xl sm:text-5xl mb-2">🏆🟡🎉</div>
+      <h2 class="text-2xl font-black text-emerald-400 mb-1">CHIẾN THẮNG!</h2>
+      <p id="vic-subtitle" class="text-xs sm:text-sm font-bold text-slate-300 mb-4"></p>
+      <div class="p-4 rounded-2xl bg-slate-950 border border-slate-700 mb-4 space-y-1.5 text-sm font-black">
+        <div class="flex justify-between"><span>Số câu đúng:</span><span class="text-sky-300"><span id="vic-solved">6</span> / 6 câu</span></div>
+        <div class="flex justify-between"><span>Điểm Toán 6:</span><span class="text-emerald-400"><span id="vic-math-score">10</span> / 10 điểm</span></div>
+        <div class="flex justify-between"><span>Điểm Pac-Man:</span><span class="text-amber-300" id="vic-arcade-score">0</span></div>
+      </div>
+      <div class="space-y-2">
+        <button onclick="document.getElementById('modal-victory').classList.add('hidden'); gameState.paused = false;" class="pac-btn w-full py-2.5 bg-sky-500 text-slate-950 text-sm sm:text-base">Tiếp tục ăn hạt trong mê cung</button>
+        <button id="btn-vic-replay-demo" onclick="startDemoMode()" class="hidden pac-btn w-full py-2 bg-amber-400 text-slate-950 text-xs sm:text-sm">🔄 Chơi lại (Chơi thử)</button>
+        <button id="btn-vic-exit-demo" onclick="exitGameToLobby()" class="hidden pac-btn w-full py-2 bg-slate-700 text-white text-xs sm:text-sm">← Về cổng chính</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHÒNG ĐÃ ĐÓNG -->
+  <div id="modal-room-closed" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="pac-card w-full max-w-md p-6 text-center animate-pop">
+      <div class="text-5xl mb-3">🔒</div>
+      <h2 class="text-xl sm:text-2xl font-black text-amber-300 mb-2">PHÒNG HỌC ĐÃ ĐÓNG</h2>
+      <p class="text-xs sm:text-sm font-bold text-slate-300 mb-4">Giáo viên đã kết thúc phòng học này. Vui lòng nhập mã phòng mới!</p>
+      <button onclick="forceResetToNewRoom()" class="pac-btn w-full py-2.5 bg-amber-400 text-slate-950 text-sm sm:text-base">Nhập mã phòng mới</button>
+    </div>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN -->
+  <div id="modal-howto" class="hidden fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="pac-card w-full max-w-md p-5 sm:p-6 animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg sm:text-xl font-black text-amber-300">📖 HƯỚNG DẪN CHƠI PAC-MAN</h3>
+        <button onclick="document.getElementById('modal-howto').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-700 font-black text-xs cursor-pointer">✕</button>
+      </div>
+      <ul class="space-y-2 text-xs sm:text-sm font-bold text-slate-300 mb-4 leading-relaxed">
+        <li>🟡 <strong>Di chuyển:</strong> Dùng phím mũi tên / WASD, vuốt trực tiếp trên màn hình hoặc bấm cụm nút 4 hướng.</li>
+        <li>❓ <strong>Ăn 6 viên ngọc [?]:</strong> Trả lời đúng 6 câu trắc nghiệm lý thuyết so sánh phân số để đạt <strong>10/10 điểm</strong>.</li>
+        <li>👻 <strong>Săn Ma:</strong> Trả lời đúng giúp Pac-Man kích hoạt <strong>5 giây Săn Ma</strong> (chạm ma xanh để ăn +100đ).</li>
+        <li>🛡️ <strong>Chống trùng IP:</strong> Mỗi thiết bị/IP chỉ vào được 1 lần trên mỗi mã phòng.</li>
+      </ul>
+      <button onclick="document.getElementById('modal-howto').classList.add('hidden')" class="pac-btn w-full py-2.5 bg-emerald-500 text-slate-950 text-sm sm:text-base">Đã hiểu!</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIC GAME PAC-MAN 60FPS + BỘ 6 CÂU LÝ THUYẾT + CHỐNG TRÙNG IP        -->
+  <!-- ===================================================================== -->
+  <script>
+    /* ---------- 1. BỘ 6 CÂU HỎI TRẮC NGHIỆM LÝ THUYẾT TOÁN 6 ---------- */
+    const QUESTIONS = [
+      {
+        id: 1,
+        prompt: "Khi so sánh hai phân số có cùng mẫu dương (ví dụ -5/7 và -3/7), ta nên dùng cách nào là nhanh nhất?",
+        options: [
+          { key: "A", text: "Quy đồng mẫu theo BCNN rồi mới so sánh" },
+          { key: "B", text: "So sánh trực tiếp hai tử số (tử nào lớn hơn thì phân số đó lớn hơn)" },
+          { key: "C", text: "Dùng số trung gian là 1" },
+          { key: "D", text: "Đổi cả hai phân số sang hỗn số" }
+        ],
+        correctKey: "B",
+        explain: "Hai phân số cùng mẫu dương chỉ cần so sánh trực tiếp tử số với nhau."
+      },
+      {
+        id: 2,
+        prompt: "Khi cần so sánh hai phân số khác mẫu (ví dụ -5/12 và -7/18) mà chưa thấy số trung gian đặc biệt, ta dùng phương pháp nào?",
+        options: [
+          { key: "A", text: "Quy đồng về cùng mẫu dương bằng BCNN rồi so sánh hai tử số" },
+          { key: "B", text: "Dùng số trung gian là 0" },
+          { key: "C", text: "Lấy tử cộng tử, mẫu cộng mẫu" },
+          { key: "D", text: "So sánh trực tiếp hai mẫu số" }
+        ],
+        correctKey: "A",
+        explain: "Hai phân số khác mẫu không có số trung gian rõ ràng thì quy đồng về cùng mẫu dương."
+      },
+      {
+        id: 3,
+        prompt: "Khi quy đồng mẫu để so sánh hai phân số (ví dụ mẫu 12 và 18), vì sao nên chọn mẫu chung là BCNN(12, 18) = 36 thay vì tích 12 × 18 = 216?",
+        options: [
+          { key: "A", text: "Vì BCNN luôn bằng 1" },
+          { key: "B", text: "Vì chỉ dùng BCNN mới so sánh được phân số âm" },
+          { key: "C", text: "Vì giúp phân số sau quy đồng có tử và mẫu nhỏ gọn, dễ tính và ít sai sót" },
+          { key: "D", text: "Vì tích hai mẫu không chia hết cho từng mẫu" }
+        ],
+        correctKey: "C",
+        explain: "BCNN là mẫu chung dương nhỏ nhất, giúp phép nhân tìm thừa số phụ gọn nhẹ nhất."
+      },
+      {
+        id: 4,
+        prompt: "Để so sánh một phân số âm và một phân số dương (ví dụ -17/2025 và 1/999), cách nào nhanh nhất mà không cần quy đồng?",
+        options: [
+          { key: "A", text: "Tìm BCNN(2025, 999) để quy đồng mẫu" },
+          { key: "B", text: "Dùng số trung gian là 1" },
+          { key: "C", text: "Rút gọn cả hai phân số" },
+          { key: "D", text: "Dùng số trung gian là 0 (phân số âm < 0 < phân số dương)" }
+        ],
+        correctKey: "D",
+        explain: "Mọi phân số âm đều nhỏ hơn 0 và mọi phân số dương đều lớn hơn 0."
+      },
+      {
+        id: 5,
+        prompt: "Khi so sánh hai phân số có tử và mẫu lớn như 19/20 và 23/22 (một phân số < 1 và một phân số > 1), ta nên dùng phương pháp nào?",
+        options: [
+          { key: "A", text: "Dùng số trung gian là 1 (19/20 < 1 < 23/22)" },
+          { key: "B", text: "Tìm BCNN(20, 22) rồi quy đồng" },
+          { key: "C", text: "Dùng số trung gian là 0" },
+          { key: "D", text: "So sánh trực tiếp 19 với 23" }
+        ],
+        correctKey: "A",
+        explain: "Khi một phân số nhỏ hơn 1 (tử < mẫu dương) và một phân số lớn hơn 1 (tử > mẫu dương), dùng số trung gian 1 rất nhanh."
+      },
+      {
+        id: 6,
+        prompt: "Để so sánh 15/29 và 17/27 mà không quy đồng mẫu lớn, ta viết 15/29 < 15/27 < 17/27. Cách làm này thuộc phương pháp nào?",
+        options: [
+          { key: "A", text: "Quy đồng mẫu dùng BCNN(29, 27)" },
+          { key: "B", text: "Dùng phân số trung gian (ghép tử phân số này với mẫu phân số kia)" },
+          { key: "C", text: "Dùng số trung gian là 0" },
+          { key: "D", text: "So sánh hai mẫu số trực tiếp" }
+        ],
+        correctKey: "B",
+        explain: "Phân số trung gian 15/27 giúp bắc cầu so sánh 15/29 < 15/27 < 17/27 cực nhanh."
+      }
+    ];
+
+    /* ---------- 2. ÂM THANH 8-BIT NHẸ ---------- */
+    let sfxEnabled = true, audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+    function playTone(freq, type, dur, delay = 0, vol = 0.08) {
+      if (!sfxEnabled || !freq) return;
+      initAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + dur);
+    }
+    const SFX = {
+      dot() { playTone(580, "sine", 0.04, 0, 0.04); },
+      gem() { playTone(880, "square", 0.08, 0, 0.07); playTone(1174, "square", 0.12, 0.06, 0.07); },
+      eatGhost() { playTone(320, "sawtooth", 0.08, 0, 0.09); playTone(640, "sawtooth", 0.14, 0.06, 0.09); },
+      correct() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, "triangle", 0.13, i * 0.08, 0.11)); },
+      wrong() { playTone(220, "sawtooth", 0.16, 0, 0.1); playTone(150, "sawtooth", 0.24, 0.14, 0.1); },
+      revive() { [440, 554, 659, 880].forEach((f, i) => playTone(f, "sine", 0.12, i * 0.08, 0.11)); },
+      win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => playTone(f, "square", 0.15, i * 0.1, 0.08)); }
+    };
+    function toggleSfx() { sfxEnabled = !sfxEnabled; document.getElementById("btn-sfx-toggle").textContent = sfxEnabled ? "🔊" : "🔇"; }
+
+    /* ---------- 3. QUẢN LÝ IP & PHÒNG ---------- */
+    const LS_CLOSED_ROOMS = "pacman_c6_closed_rooms_v1";
+    const LS_JOINED_ROOMS_IP = "pacman_c6_joined_rooms_ip_v1";
+    const LS_TEACHER_RECENT_ROOMS = "pacman_c6_gv_recent_rooms_v1";
+    let clientPublicIP = "";
+
+    function getDeviceFallbackFingerprint() {
+      let fp = localStorage.getItem("pacman_c6_device_fp");
+      if (!fp) { fp = "dev-" + Math.random().toString(36).slice(2, 10); localStorage.setItem("pacman_c6_device_fp", fp); }
+      return fp;
+    }
+
+    async function fetchClientIP() {
+      const badge = document.getElementById("lobby-ip-badge");
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 2800);
+        const res = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.ip) {
+            clientPublicIP = String(data.ip).trim();
+            if (badge) badge.textContent = `🌐 IP: ${clientPublicIP}`;
+            return clientPublicIP;
+          }
+        }
+      } catch {}
+      clientPublicIP = getDeviceFallbackFingerprint();
+      if (badge) badge.textContent = `🌐 Thiết bị: ${clientPublicIP}`;
+      return clientPublicIP;
+    }
+
+    function markRoomClosedLocally(code) { try { const r = JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || "{}"); r[code.toUpperCase()] = Date.now(); localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(r)); } catch {} }
+    function unmarkRoomClosedLocally(code) { try { const r = JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || "{}"); delete r[code.toUpperCase()]; localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(r)); } catch {} }
+    function isRoomClosedLocally(code) { try { return Boolean(JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || "{}")[(code || "").toUpperCase()]); } catch { return false; } }
+    function recordJoinedRoomIP(code, ip, studentId) { try { const m = JSON.parse(localStorage.getItem(LS_JOINED_ROOMS_IP) || "{}"); m[code.toUpperCase()] = { ip, studentId, joinedAt: Date.now() }; localStorage.setItem(LS_JOINED_ROOMS_IP, JSON.stringify(m)); } catch {} }
+    function getJoinedRoomIP(code) { try { return JSON.parse(localStorage.getItem(LS_JOINED_ROOMS_IP) || "{}")[(code || "").toUpperCase()] || null; } catch { return null; } }
+
+    function showLobbyAlert(msg, isError = true) {
+      const box = document.getElementById("lobby-alert");
+      box.textContent = msg;
+      box.classList.remove("hidden", "bg-rose-950/90", "border-rose-500", "text-rose-200", "bg-emerald-950/90", "border-emerald-500", "text-emerald-200");
+      box.classList.add(...(isError ? ["bg-rose-950/90", "border-rose-500", "text-rose-200"] : ["bg-emerald-950/90", "border-emerald-500", "text-emerald-200"]));
+    }
+
+    /* ---------- 4. TRẠNG THÁI CHUNG ---------- */
+    let lastRoomSnapshot = { meta: null, students: {}, answers: [] };
+    const isTouchCapable = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+    let touchPadVisible = isTouchCapable;
+
+    const gameState = {
+      screen: "LOBBY", paused: false, isDemo: false,
+      roomCode: "", studentId: "", playerName: "Học sinh",
+      lives: 3, mathScore: 0, arcadeScore: 0,
+      solvedIds: [], reviveCount: 0, huntTimer: 0,
+      activeQIndex: null, teacherRoomCode: ""
+    };
+
+    function calcMathScore(solvedCount) {
+      return Math.round((solvedCount / 6) * 10 * 10) / 10;
+    }
+
+    function updateTouchControlsVisibility() {
+      const el = document.getElementById("touch-controls");
+      if (gameState.screen === "PLAYING" && touchPadVisible) el.classList.remove("hidden");
+      else el.classList.add("hidden");
+    }
+
+    function toggleTouchPadManual() {
+      touchPadVisible = !touchPadVisible;
+      computeBoardMetrics();
+      updateTouchControlsVisibility();
+    }
+
+    /* ---------- 5. DASHBOARD GIÁO VIÊN ---------- */
+    function saveRecentTeacherRoom(roomCode, className) {
+      if (!roomCode) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(LS_TEACHER_RECENT_ROOMS) || "[]").filter((i) => i.code !== roomCode);
+        list.unshift({ code: roomCode, className: className || "Lớp 6", time: Date.now() });
+        localStorage.setItem(LS_TEACHER_RECENT_ROOMS, JSON.stringify(list.slice(0, 6)));
+      } catch {}
+      renderRecentTeacherRooms();
+    }
+
+    function renderRecentTeacherRooms() {
+      const wrap = document.getElementById("gv-recent-rooms-wrap");
+      const listEl = document.getElementById("gv-recent-rooms-list");
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(LS_TEACHER_RECENT_ROOMS) || "[]"); } catch {}
+      if (list.length === 0) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      listEl.innerHTML = list.map((item) => `
+        <button type="button" onclick="document.getElementById('inp-rejoin-room-code').value='${escapeHtml(item.code)}'; teacherRejoinOldRoom();"
+          class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-extrabold text-sky-300 cursor-pointer">
+          ${escapeHtml(item.code)} <span class="text-slate-400 font-normal">(${escapeHtml(item.className)})</span>
+        </button>
+      `).join("");
+    }
+
+    function switchToTeacherGate() {
+      gameState.screen = "TEACHER";
+      document.getElementById("screen-lobby").classList.add("hidden");
+      document.getElementById("game-hud").classList.add("hidden");
+      updateTouchControlsVisibility();
+      document.getElementById("screen-teacher").classList.remove("hidden");
+      renderRecentTeacherRooms();
+      const saved = sessionStorage.getItem("pacman_gv_active_room") || localStorage.getItem("pacman_gv_last_room");
+      if (saved) {
+        document.getElementById("inp-rejoin-room-code").value = saved;
+        if (window.FirebaseBridge?.isTeacher) bindTeacherDashboard(saved);
+      }
+    }
+
+    function backToStudentLobby() {
+      gameState.screen = "LOBBY";
+      document.getElementById("screen-teacher").classList.add("hidden");
+      document.getElementById("screen-lobby").classList.remove("hidden");
+    }
+
+    async function verifyTeacherTokenUI() {
+      const token = document.getElementById("inp-teacher-token").value.trim();
+      const toast = document.getElementById("gv-toast");
+      if (!token) { toast.style.color = "#fda4af"; toast.textContent = "Nhập Teacher Token (GV6A1)!"; return; }
+      try {
+        await window.FirebaseBridge.setTeacherToken(token);
+        toast.style.color = "#86efac"; toast.textContent = "✔ Xác thực thành công!";
+      } catch (err) { toast.style.color = "#fda4af"; toast.textContent = "Lỗi: " + err.message; }
+    }
+
+    async function generateUniqueRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      for (let a = 0; a < 10; a++) {
+        let code = "PM";
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        if (!(await window.FirebaseBridge.loadRoomMeta(code))) return code;
+      }
+      return "PM" + Date.now().toString(36).slice(-4).toUpperCase();
+    }
+
+    async function teacherCreateNewRoom() {
+      const toast = document.getElementById("gv-toast");
+      const tokenInput = document.getElementById("inp-teacher-token").value.trim();
+      const className = document.getElementById("inp-class-name").value.trim() || "Lớp 6A1";
+      try {
+        if (!window.FirebaseBridge.isTeacher && tokenInput) await window.FirebaseBridge.setTeacherToken(tokenInput);
+        const roomCode = await generateUniqueRoomCode();
+        await window.FirebaseBridge.createRoom({
+          room_id: roomCode,
+          class_name: className,
+          topic: "Lý thuyết So sánh phân số (Quy đồng, BCNN, Số trung gian)",
+          status: "RACING",
+          questions: QUESTIONS
+        });
+        sessionStorage.setItem("pacman_gv_active_room", roomCode);
+        localStorage.setItem("pacman_gv_last_room", roomCode);
+        saveRecentTeacherRoom(roomCode, className);
+        bindTeacherDashboard(roomCode);
+        toast.style.color = "#86efac"; toast.textContent = `✔ Đã tạo phòng ${roomCode}!`;
+      } catch (err) { toast.style.color = "#fda4af"; toast.textContent = "Lỗi: " + err.message; }
+    }
+
+    async function teacherRejoinOldRoom() {
+      const toast = document.getElementById("gv-toast");
+      const tokenInput = document.getElementById("inp-teacher-token").value.trim();
+      const oldCode = document.getElementById("inp-rejoin-room-code").value.trim().toUpperCase();
+      if (!oldCode) return;
+      try {
+        if (!window.FirebaseBridge.isTeacher && tokenInput) await window.FirebaseBridge.setTeacherToken(tokenInput);
+        const meta = await window.FirebaseBridge.loadRoomMeta(oldCode);
+        if (!meta) { toast.style.color = "#fda4af"; toast.textContent = `❌ Không thấy phòng "${oldCode}"!`; return; }
+        if (meta.class_name) document.getElementById("inp-class-name").value = meta.class_name;
+        sessionStorage.setItem("pacman_gv_active_room", oldCode);
+        localStorage.setItem("pacman_gv_last_room", oldCode);
+        saveRecentTeacherRoom(oldCode, meta.class_name || "Phòng cũ");
+        bindTeacherDashboard(oldCode);
+        toast.style.color = "#86efac"; toast.textContent = `✔ Đã kết nối phòng ${oldCode}!`;
+      } catch (err) { toast.style.color = "#fda4af"; toast.textContent = "Lỗi: " + err.message; }
+    }
+
+    function bindTeacherDashboard(roomCode) {
+      gameState.teacherRoomCode = roomCode;
+      document.getElementById("gv-room-code-display").textContent = roomCode;
+      document.getElementById("inp-rejoin-room-code").value = roomCode;
+      document.getElementById("gv-share-url-text").textContent = `${location.origin}${location.pathname}?room=${roomCode}`;
+      document.getElementById("btn-close-room").disabled = false;
+      document.getElementById("btn-export-csv").disabled = false;
+      document.getElementById("btn-clear-students").disabled = false;
+      window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {
+        lastRoomSnapshot = { meta, students, answers };
+        renderTeacherDashboard(meta, students, answers);
+      });
+    }
+
+    function renderTeacherDashboard(meta, studentsMap, answersList) {
+      const statusPill = document.getElementById("gv-room-status-pill");
+      const closeBtn = document.getElementById("btn-close-room");
+      const reopenBtn = document.getElementById("btn-reopen-room");
+      if (meta?.status === "ENDED") {
+        statusPill.textContent = "ĐÃ ĐÓNG";
+        statusPill.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white";
+        closeBtn.disabled = true; reopenBtn.classList.remove("hidden");
+      } else {
+        statusPill.textContent = "ĐANG MỞ";
+        statusPill.className = "px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500 text-slate-950";
+        closeBtn.disabled = false; reopenBtn.classList.add("hidden");
+      }
+
+      const arr = Object.values(studentsMap || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById("gv-student-count").textContent = arr.length;
+      const tbody = document.getElementById("gv-students-tbody");
+      tbody.innerHTML = arr.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">Chưa có học sinh nào tham gia.</td></tr>`
+        : arr.map((st) => {
+            const lives = Math.max(0, Math.min(3, Number(st.lives ?? 3)));
+            const isDead = lives <= 0;
+            const solved = Array.isArray(st.solved_ids) ? st.solved_ids.length : (st.solved_count || 0);
+            const badge = solved >= 6
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-400/20 text-amber-300">🏆 Xong</span>`
+              : isDead ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-rose-500/25 text-rose-300">💀 Hết mạng</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300">Đang chơi</span>`;
+            const btn = isDead
+              ? `<button onclick="teacherReviveStudent('${st.student_id}')" class="px-2.5 py-1 rounded-lg bg-pink-500 text-white font-black text-xs cursor-pointer">💖 Hồi sinh</button>`
+              : `<span class="text-slate-500">—</span>`;
+            return `<tr>
+              <td class="py-2.5 px-2"><div class="text-white">${escapeHtml(st.name || "HS")}</div><div class="text-[11px] text-slate-400 font-mono">${escapeHtml(st.ip || "")}</div></td>
+              <td class="py-2.5 px-2 text-center">${"❤️".repeat(lives) + "🖤".repeat(3 - lives)}</td>
+              <td class="py-2.5 px-2 text-center text-sky-300">${solved}/6 câu</td>
+              <td class="py-2.5 px-2 text-center text-emerald-300 font-black">${Number(st.score || 0)}/10</td>
+              <td class="py-2.5 px-2 text-center">${badge}</td>
+              <td class="py-2.5 px-2 text-right">${btn}</td>
+            </tr>`;
+          }).join("");
+
+      const ansTbody = document.getElementById("gv-answers-tbody");
+      const sorted = [...(answersList || [])].sort((a, b) => (b.answered_at || 0) - (a.answered_at || 0));
+      ansTbody.innerHTML = sorted.length === 0
+        ? `<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có lượt trả lời nào.</td></tr>`
+        : sorted.map((it) => {
+            const t = it.answered_at ? new Date(it.answered_at).toLocaleTimeString("vi-VN") : "";
+            const res = it.is_correct ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500 text-slate-950 font-black">✔ ĐÚNG</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-rose-600 text-white font-black">✘ SAI</span>`;
+            return `<tr>
+              <td class="py-2 px-2 text-[11px] text-slate-400 font-mono">${t}</td>
+              <td class="py-2 px-2 text-white">${escapeHtml(it.student_name || "")}</td>
+              <td class="py-2 px-2 text-sky-300">Câu ${it.question_id}</td>
+              <td class="py-2 px-2 ${it.is_correct ? "text-emerald-300" : "text-rose-300"}">${escapeHtml(it.submitted || "")}</td>
+              <td class="py-2 px-2 text-amber-300">${escapeHtml(it.expected || "")}</td>
+              <td class="py-2 px-2 text-center">${res}</td>
+            </tr>`;
+          }).join("");
+    }
+
+    async function teacherReviveStudent(id) { try { await window.FirebaseBridge.reviveStudent(gameState.teacherRoomCode, id); document.getElementById("gv-toast").textContent = "💖 Đã hồi sinh HS!"; } catch {} }
+    async function teacherCloseRoom() { try { await window.FirebaseBridge.closeRoom(gameState.teacherRoomCode); markRoomClosedLocally(gameState.teacherRoomCode); } catch {} }
+    async function teacherReopenRoom() { try { await window.FirebaseBridge.updateRoomStatus(gameState.teacherRoomCode, "RACING"); unmarkRoomClosedLocally(gameState.teacherRoomCode); } catch {} }
+    async function teacherClearStudents() { try { await window.FirebaseBridge.clearRoomStudents(gameState.teacherRoomCode); } catch {} }
+    function copyRoomShareLink() {
+      const url = document.getElementById("gv-share-url-text").textContent;
+      if (!url.startsWith("http")) return;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      document.getElementById("gv-toast").textContent = "📋 Đã copy link gửi HS!";
+    }
+    function exportRoomCsv() {
+      const students = Object.values(lastRoomSnapshot.students || {}), answers = lastRoomSnapshot.answers || [];
+      let csv = "\uFEFFHo ten,IP,Mang,So cau dung (/6),Diem (/10),Diem Pac-Man\n";
+      students.forEach((s) => { csv += `"${(s.name || "").replace(/"/g, '""')}","${s.ip || ""}",${s.lives ?? 0},${s.solved_count ?? 0},${s.score ?? 0},${s.arcade_score ?? 0}\n`; });
+      csv += "\nThoi gian,Hoc sinh,Cau,HS chon,Dap an dung,Ket qua\n";
+      answers.forEach((a) => { csv += `"${a.answered_at ? new Date(a.answered_at).toLocaleTimeString("vi-VN") : ""}","${(a.student_name || "").replace(/"/g, '""')}","Cau ${a.question_id}","${(a.submitted || "").replace(/"/g, '""')}","${(a.expected || "").replace(/"/g, '""')}","${a.is_correct ? "DUNG" : "SAI"}"\n`; });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), el = document.createElement("a");
+      el.href = url; el.download = `PacMan_BaoCao_${gameState.teacherRoomCode}.csv`; el.click(); URL.revokeObjectURL(url);
+    }
+
+    /* ---------- 6. HỌC SINH THAM GIA PHÒNG ---------- */
+    async function handleStudentJoin() {
+      initAudio();
+      const rawCode = document.getElementById("inp-room-code").value.trim().toUpperCase();
+      const studentName = document.getElementById("inp-student-name").value.trim();
+      const btn = document.getElementById("btn-join-room");
+      if (!rawCode) { showLobbyAlert("⚠️ Nhập Mã phòng!"); return; }
+      if (!studentName) { showLobbyAlert("⚠️ Nhập Họ và tên!"); return; }
+
+      btn.disabled = true; btn.textContent = "⏳ Đang vào phòng...";
+      try {
+        const ip = await fetchClientIP();
+        if (isRoomClosedLocally(rawCode)) { showLobbyAlert("🔒 Phòng đã đóng!"); return; }
+        const meta = await window.FirebaseBridge.loadRoomMeta(rawCode);
+        if (!meta) { showLobbyAlert("❌ Không tìm thấy mã phòng này!"); return; }
+        if (meta.status === "ENDED") { markRoomClosedLocally(rawCode); showLobbyAlert("🔒 Phòng đã đóng!"); return; }
+
+        const existing = Object.values((await window.FirebaseBridge.loadRoomStudents(rawCode)) || {});
+        const localJoined = getJoinedRoomIP(rawCode);
+        if (existing.some((s) => s.ip && s.ip === ip) || (localJoined && localJoined.ip === ip)) {
+          showLobbyAlert(`🚫 IP (${ip}) đã tham gia phòng ${rawCode}! Không được trùng IP trên cùng link.`);
+          return;
+        }
+
+        const uid = await window.FirebaseBridge.ensureAuth();
+        const sid = `${uid}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+        gameState.isDemo = false; gameState.roomCode = rawCode; gameState.studentId = sid;
+        gameState.playerName = studentName; gameState.lives = 3;
+        gameState.mathScore = 0; gameState.arcadeScore = 0;
+        gameState.solvedIds = []; gameState.reviveCount = 0; gameState.huntTimer = 0;
+
+        await window.FirebaseBridge.saveStudentProgress(rawCode, {
+          student_id: sid, name: studentName, ip, lives: 3, score: 0, arcade_score: 0, solved_ids: [], solved_count: 0, revive_count: 0
+        });
+        recordJoinedRoomIP(rawCode, ip, sid);
+
+        window.FirebaseBridge.watchRoom(rawCode, ({ meta: m, students }) => {
+          if (gameState.isDemo || gameState.roomCode !== rawCode) return;
+          if (m?.status === "ENDED") { markRoomClosedLocally(rawCode); gameState.paused = true; document.getElementById("modal-room-closed").classList.remove("hidden"); return; }
+          const my = students?.[sid];
+          if (my && Number(my.revive_count || 0) > gameState.reviveCount) {
+            gameState.reviveCount = Number(my.revive_count);
+            gameState.lives = Number(my.lives ?? 3);
+            gameState.paused = false; gameState.screen = "PLAYING";
+            document.getElementById("modal-gameover").classList.add("hidden");
+            resetPositionsAfterHit(); SFX.revive(); updateHUD();
+          }
+        });
+        startGameSession();
+      } catch (err) { showLobbyAlert("Lỗi kết nối: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "🚀 VÀO PHÒNG CHƠI NGAY"; }
+    }
+
+    function startDemoMode() {
+      initAudio();
+      const name = document.getElementById("inp-student-name").value.trim();
+      gameState.isDemo = true; gameState.roomCode = "CHƠI THỬ"; gameState.studentId = "demo";
+      gameState.playerName = name || "Khách chơi thử"; gameState.lives = 3;
+      gameState.mathScore = 0; gameState.arcadeScore = 0;
+      gameState.solvedIds = []; gameState.reviveCount = 0; gameState.huntTimer = 0;
+      startGameSession();
+    }
+
+    function demoSelfRevive() {
+      gameState.lives = 3; gameState.paused = false; gameState.screen = "PLAYING";
+      document.getElementById("modal-gameover").classList.add("hidden");
+      resetPositionsAfterHit(); SFX.revive(); updateHUD();
+    }
+
+    function exitGameToLobby() {
+      gameState.screen = "LOBBY"; gameState.paused = false;
+      document.getElementById("game-hud").classList.add("hidden");
+      updateTouchControlsVisibility();
+      ["modal-gameover", "modal-victory", "modal-question"].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("screen-lobby").classList.remove("hidden");
+    }
+
+    function forceResetToNewRoom() {
+      document.getElementById("modal-room-closed").classList.add("hidden");
+      exitGameToLobby(); document.getElementById("inp-room-code").value = "";
+      history.replaceState({}, "", location.pathname);
+      showLobbyAlert("🔒 Phòng cũ đã đóng. Vui lòng nhập mã mới!", true);
+    }
+
+    /* ---------- 7. ENGINE PAC-MAN LƯỚI 17x13 (60FPS, KHÔNG KẸT TƯỜNG) ---------- */
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    // 1 = Tường, 0 = Hạt nhỏ, 2 = Trống, 3 = Viên ngọc Câu hỏi (đúng 6 viên!)
+    const BASE_MAZE = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,3,0,0,0,0,0,0,1,0,0,0,0,0,0,3,1],
+      [1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0,1],
+      [1,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,1],
+      [1,0,1,1,0,1,0,1,1,1,0,1,0,1,1,0,1],
+      [1,0,0,0,0,1,0,0,2,0,0,1,0,0,0,0,1],
+      [0,0,1,1,0,1,2,2,2,2,2,1,0,1,1,0,0],
+      [1,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,1],
+      [1,0,1,1,0,1,0,0,3,0,0,1,0,1,1,0,1],
+      [1,0,0,1,0,1,1,0,1,0,1,1,0,1,0,0,1],
+      [1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,1],
+      [1,3,0,1,1,0,1,0,1,0,1,0,1,1,0,3,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const ROWS = BASE_MAZE.length;
+    const COLS = BASE_MAZE[0].length;
+    let maze = [];
+    let gemMap = {}; // "col,row" -> qIndex (0..5)
+
+    let tileSize = 32, boardX = 0, boardY = 0;
+
+    const pac = {
+      col: 8, row: 10,
+      dir: { x: 0, y: 0 },
+      nextDir: { x: 0, y: 0 },
+      progress: 0,
+      speed: 5.2, // ô/giây
+      mouthTick: 0,
+      facingAngle: 0
+    };
+
+    const GHOST_COLORS = ["#ef4444", "#ec4899", "#22d3ee", "#f97316"];
+    let ghosts = [];
+
+    function initMazeAndEntities() {
+      maze = BASE_MAZE.map((r) => [...r]);
+      gemMap = {};
+      let qIdx = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (maze[r][c] === 3) {
+            gemMap[`${c},${r}`] = qIdx++;
+          }
+        }
+      }
+      resetPositionsAfterHit();
+    }
+
+    function resetPositionsAfterHit() {
+      pac.col = 8; pac.row = 10;
+      pac.dir = { x: 0, y: 0 }; pac.nextDir = { x: 0, y: 0 };
+      pac.progress = 0; pac.facingAngle = 0;
+
+      const spawns = [
+        { col: 7, row: 6, dir: { x: 0, y: -1 } },
+        { col: 8, row: 6, dir: { x: 0, y: -1 } },
+        { col: 9, row: 6, dir: { x: -1, y: 0 } },
+        { col: 8, row: 5, dir: { x: 1, y: 0 } }
+      ];
+      ghosts = spawns.map((sp, i) => ({
+        id: i,
+        col: sp.col, row: sp.row,
+        dir: { ...sp.dir },
+        progress: 0,
+        speed: 3.5 + i * 0.2,
+        color: GHOST_COLORS[i]
+      }));
+    }
+
+    function computeBoardMetrics() {
+      const cssW = window.innerWidth, cssH = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+
+      const topPad = 48;
+      const bottomPad = (gameState.screen === "PLAYING" && touchPadVisible) ? 148 : 16;
+      const availW = cssW - 16;
+      const availH = Math.max(220, cssH - topPad - bottomPad);
+
+      tileSize = Math.floor(Math.min(availW / COLS, availH / ROWS));
+      boardX = Math.floor((cssW - tileSize * COLS) / 2);
+      boardY = Math.floor(topPad + (availH - tileSize * ROWS) / 2);
+    }
+
+    function startGameSession() {
+      gameState.screen = "PLAYING"; gameState.paused = false;
+      document.getElementById("screen-lobby").classList.add("hidden");
+      document.getElementById("screen-teacher").classList.add("hidden");
+      ["modal-gameover", "modal-victory", "modal-question"].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      document.getElementById("game-hud").classList.remove("hidden");
+
+      const exitBtn = document.getElementById("btn-hud-exit"), roomBadge = document.getElementById("hud-room-badge");
+      if (gameState.isDemo) {
+        exitBtn.classList.remove("hidden"); roomBadge.className = "px-2 py-0.5 rounded-lg bg-pink-500 text-white font-black text-[11px] sm:text-xs"; roomBadge.textContent = "🎮 THỬ";
+      } else {
+        exitBtn.classList.add("hidden"); roomBadge.className = "px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs"; roomBadge.textContent = gameState.roomCode;
+      }
+      document.getElementById("hud-player-name").textContent = gameState.playerName;
+
+      updateTouchControlsVisibility();
+      computeBoardMetrics();
+      initMazeAndEntities();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const l = Math.max(0, Math.min(3, gameState.lives));
+      document.getElementById("hud-lives").textContent = "❤️".repeat(l) + "🖤".repeat(3 - l);
+      document.getElementById("hud-math-score").textContent = gameState.mathScore;
+      document.getElementById("hud-solved").textContent = gameState.solvedIds.length;
+      document.getElementById("hud-arcade-score").textContent = gameState.arcadeScore;
+
+      const huntBadge = document.getElementById("hud-hunt-badge");
+      if (gameState.huntTimer > 0) {
+        huntBadge.classList.remove("hidden");
+        document.getElementById("hud-hunt-sec").textContent = Math.ceil(gameState.huntTimer);
+      } else {
+        huntBadge.classList.add("hidden");
+      }
+    }
+
+    function syncStudentFirebase() {
+      if (gameState.isDemo || !gameState.roomCode || !gameState.studentId) return;
+      window.FirebaseBridge.saveStudentProgress(gameState.roomCode, {
+        student_id: gameState.studentId, name: gameState.playerName, ip: clientPublicIP,
+        lives: gameState.lives, score: gameState.mathScore, arcade_score: gameState.arcadeScore,
+        solved_ids: gameState.solvedIds, solved_count: gameState.solvedIds.length, revive_count: gameState.reviveCount
+      }).catch(() => {});
+    }
+
+    function loseOneLife() {
+      if (gameState.lives <= 0) return;
+      gameState.lives = Math.max(0, gameState.lives - 1);
+      SFX.wrong();
+      updateHUD();
+      syncStudentFirebase();
+
+      if (gameState.lives <= 0) {
+        gameState.screen = "GAMEOVER"; gameState.paused = true;
+        document.getElementById("modal-question").classList.add("hidden");
+        document.getElementById("gameover-room-box").classList.toggle("hidden", gameState.isDemo);
+        document.getElementById("gameover-demo-box").classList.toggle("hidden", !gameState.isDemo);
+        document.getElementById("modal-gameover").classList.remove("hidden");
+      } else {
+        resetPositionsAfterHit();
+      }
+    }
+
+    /* ---------- 8. HỘP CÂU HỎI TRẮC NGHIỆM A/B/C/D ---------- */
+    function openQuestionModal(qIndex) {
+      if (gameState.lives <= 0 || gameState.paused) return;
+      const q = QUESTIONS[qIndex];
+      if (!q) return;
+
+      gameState.activeQIndex = qIndex;
+      gameState.paused = true;
+
+      document.getElementById("q-modal-badge").textContent = `CÂU HỎI ${q.id} / 6`;
+      document.getElementById("q-modal-lives").textContent = "❤️".repeat(gameState.lives) + "🖤".repeat(3 - gameState.lives);
+      document.getElementById("q-modal-text").textContent = q.prompt;
+      document.getElementById("q-modal-feedback").textContent = "";
+      document.getElementById("btn-q-later").disabled = false;
+
+      const box = document.getElementById("q-options-box");
+      box.innerHTML = q.options.map((opt) => `
+        <button type="button" onclick="submitMcqAnswer('${opt.key}')"
+          class="q-opt-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-sky-500/20 border-2 border-slate-600 hover:border-sky-400 text-xs sm:text-sm font-extrabold text-white flex items-start gap-2.5 cursor-pointer transition">
+          <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-black shrink-0">${opt.key}</span>
+          <span class="leading-snug">${escapeHtml(opt.text)}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("modal-question").classList.remove("hidden");
+    }
+
+    function closeQuestionModal() {
+      document.getElementById("modal-question").classList.add("hidden");
+      gameState.activeQIndex = null;
+      if (gameState.lives > 0 && gameState.screen === "PLAYING") gameState.paused = false;
+    }
+
+    function submitMcqAnswer(chosenKey) {
+      const idx = gameState.activeQIndex;
+      if (idx === null || gameState.lives <= 0) return;
+
+      // Khóa nút để tránh bấm đúp
+      document.querySelectorAll(".q-opt-btn").forEach((b) => (b.disabled = true));
+      document.getElementById("btn-q-later").disabled = true;
+
+      const q = QUESTIONS[idx];
+      const chosenOpt = q.options.find((o) => o.key === chosenKey);
+      const correctOpt = q.options.find((o) => o.key === q.correctKey);
+      const isCorrect = chosenKey === q.correctKey;
+
+      const fb = document.getElementById("q-modal-feedback");
+
+      // Gửi ngay đáp án HS chọn lên Firebase cho Giáo viên xem
+      if (!gameState.isDemo && gameState.roomCode && gameState.studentId) {
+        window.FirebaseBridge.appendAnswer(gameState.roomCode, gameState.studentId, {
+          student_id: gameState.studentId,
+          student_name: gameState.playerName,
+          question_id: q.id,
+          submitted: `${chosenKey}. ${chosenOpt ? chosenOpt.text : ""}`,
+          expected: `${q.correctKey}. ${correctOpt ? correctOpt.text : ""}`,
+          is_correct: isCorrect
+        }).catch(() => {});
+      }
+
+      if (isCorrect) {
+        SFX.correct();
+        if (!gameState.solvedIds.includes(q.id)) {
+          gameState.solvedIds.push(q.id);
+          gameState.mathScore = calcMathScore(gameState.solvedIds.length);
+          gameState.arcadeScore += 200;
+        }
+        // Xóa viên ngọc câu hỏi khỏi mê cung và bật Săn Ma 5 giây
+        for (const [key, qI] of Object.entries(gemMap)) {
+          if (qI === idx) {
+            const [gc, gr] = key.split(",").map(Number);
+            maze[gr][gc] = 2;
+          }
+        }
+        gameState.huntTimer = 5.0;
+        updateHUD();
+        syncStudentFirebase();
+
+        fb.style.color = "#4ade80";
+        fb.textContent = `🎉 Chính xác (${chosenKey})! Kích hoạt 5 giây Săn Ma 👻`;
+
+        setTimeout(() => {
+          closeQuestionModal();
+          if (gameState.solvedIds.length >= 6) showVictoryModal();
+        }, 850);
+      } else {
+        fb.style.color = "#fb7185";
+        fb.innerHTML = `❌ Chưa đúng (${chosenKey})! Em bị trừ 1❤️<br><span class="text-xs text-slate-300">💡 ${escapeHtml(q.explain)}</span>`;
+
+        setTimeout(() => {
+          closeQuestionModal();
+          loseOneLife();
+        }, 1450);
+      }
+    }
+
+    function showVictoryModal() {
+      SFX.win();
+      gameState.paused = true;
+      document.getElementById("vic-subtitle").textContent = `Chúc mừng ${gameState.playerName} đã giải xong cả 6 câu hỏi!`;
+      document.getElementById("vic-solved").textContent = gameState.solvedIds.length;
+      document.getElementById("vic-math-score").textContent = gameState.mathScore;
+      document.getElementById("vic-arcade-score").textContent = gameState.arcadeScore;
+      document.getElementById("btn-vic-replay-demo").classList.toggle("hidden", !gameState.isDemo);
+      document.getElementById("btn-vic-exit-demo").classList.toggle("hidden", !gameState.isDemo);
+      document.getElementById("modal-victory").classList.remove("hidden");
+    }
+
+    /* ---------- 9. DI CHUYỂN LƯỚI & AI MA ---------- */
+    function isWall(c, r) {
+      if (r < 0 || r >= ROWS) return true;
+      if (c < 0 || c >= COLS) return r !== 6; // Chỉ cho đi qua đường hầm ở hàng 6
+      return maze[r][c] === 1;
+    }
+
+    function wrapCol(c) {
+      if (c < 0) return COLS - 1;
+      if (c >= COLS) return 0;
+      return c;
+    }
+
+    function setPacDirection(dx, dy) {
+      if (gameState.screen !== "PLAYING" || gameState.paused) return;
+      pac.nextDir = { x: dx, y: dy };
+
+      // Nếu Pac-Man đang đứng yên tại tâm ô -> đi luôn nếu không vướng tường
+      if (pac.dir.x === 0 && pac.dir.y === 0) {
+        if (!isWall(pac.col + dx, pac.row + dy)) {
+          pac.dir = { x: dx, y: dy };
+          pac.facingAngle = Math.atan2(dy, dx);
+        }
+      } else if (dx === -pac.dir.x && dy === -pac.dir.y && pac.progress > 0) {
+        // Quay đầu 180 độ ngay lập tức
+        pac.col = wrapCol(pac.col + pac.dir.x);
+        pac.row += pac.dir.y;
+        pac.dir = { x: dx, y: dy };
+        pac.progress = 1 - pac.progress;
+        pac.facingAngle = Math.atan2(dy, dx);
+      }
+    }
+
+    function getEntityPixelPos(ent) {
+      const curX = ent.col + ent.dir.x * ent.progress;
+      const curY = ent.row + ent.dir.y * ent.progress;
+      return {
+        x: boardX + (curX + 0.5) * tileSize,
+        y: boardY + (curY + 0.5) * tileSize
+      };
+    }
+
+    let lastTime = performance.now(), huntHudTick = 0;
+
+    function updateGame(dtSec) {
+      if (gameState.screen !== "PLAYING" || gameState.paused || gameState.lives <= 0) return;
+
+      if (gameState.huntTimer > 0) {
+        gameState.huntTimer = Math.max(0, gameState.huntTimer - dtSec);
+        if ((huntHudTick += dtSec) >= 0.35) { huntHudTick = 0; updateHUD(); }
+      }
+
+      pac.mouthTick += dtSec * 12;
+
+      // 1. Cập nhật Pac-Man
+      if (pac.dir.x !== 0 || pac.dir.y !== 0) {
+        pac.progress += pac.speed * dtSec;
+        while (pac.progress >= 1) {
+          pac.progress -= 1;
+          pac.col = wrapCol(pac.col + pac.dir.x);
+          pac.row += pac.dir.y;
+
+          // Kiểm tra ăn hạt nhỏ hoặc Viên ngọc Câu hỏi
+          const cell = maze[pac.row]?.[pac.col];
+          if (cell === 0) {
+            maze[pac.row][pac.col] = 2;
+            gameState.arcadeScore += 10;
+            SFX.dot();
+            document.getElementById("hud-arcade-score").textContent = gameState.arcadeScore;
+          } else if (cell === 3) {
+            const qIdx = gemMap[`${pac.col},${pac.row}`];
+            if (qIdx !== undefined) {
+              SFX.gem();
+              pac.progress = 0;
+              openQuestionModal(qIdx);
+              return;
+            }
+          }
+
+          // Thử rẽ sang hướng đã bấm trước (Next-Turn Buffering)
+          if ((pac.nextDir.x !== 0 || pac.nextDir.y !== 0) && !isWall(pac.col + pac.nextDir.x, pac.row + pac.nextDir.y)) {
+            pac.dir = { ...pac.nextDir };
+            pac.facingAngle = Math.atan2(pac.dir.y, pac.dir.x);
+          } else if (isWall(pac.col + pac.dir.x, pac.row + pac.dir.y)) {
+            pac.dir = { x: 0, y: 0 };
+            pac.progress = 0;
+            break;
+          }
+        }
+      }
+
+      // 2. Cập nhật Ma (Ghosts)
+      const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+      const isHunting = gameState.huntTimer > 0;
+
+      for (const g of ghosts) {
+        const gSpeed = isHunting ? g.speed * 0.65 : g.speed;
+        g.progress += gSpeed * dtSec;
+
+        while (g.progress >= 1) {
+          g.progress -= 1;
+          g.col = wrapCol(g.col + g.dir.x);
+          g.row += g.dir.y;
+
+          // Tìm các hướng đi hợp lệ
+          let valid = dirs.filter((d) => !isWall(g.col + d.x, g.row + d.y));
+          if (valid.length > 1) {
+            valid = valid.filter((d) => !(d.x === -g.dir.x && d.y === -g.dir.y));
+          }
+          if (valid.length > 0) {
+            if (Math.random() < 0.65) {
+              valid.sort((a, b) => {
+                const da = Math.hypot((g.col + a.x) - pac.col, (g.row + a.y) - pac.row);
+                const db = Math.hypot((g.col + b.x) - pac.col, (g.row + b.y) - pac.row);
+                return isHunting ? db - da : da - db;
+              });
+              g.dir = { ...valid[0] };
+            } else {
+              g.dir = { ...valid[Math.floor(Math.random() * valid.length)] };
+            }
+          }
+        }
+      }
+
+      // 3. Kiểm tra va chạm Pac-Man & Ma
+      const pPos = getEntityPixelPos(pac);
+      const hitDist = tileSize * 0.62;
+      for (const g of ghosts) {
+        const gPos = getEntityPixelPos(g);
+        if (Math.hypot(pPos.x - gPos.x, pPos.y - gPos.y) < hitDist) {
+          if (isHunting) {
+            SFX.eatGhost();
+            gameState.arcadeScore += 100;
+            g.col = 8; g.row = 6; g.progress = 0;
+            updateHUD();
+          } else {
+            loseOneLife();
+            return;
+          }
+        }
+      }
+    }
+
+    function drawGame(now) {
+      const scale = canvas.width / window.innerWidth;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+      ctx.fillStyle = "#020617";
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+      if (gameState.screen === "LOBBY" || gameState.screen === "TEACHER") return;
+
+      // Vẽ Mê cung
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const x = boardX + c * tileSize;
+          const y = boardY + r * tileSize;
+          const val = maze[r][c];
+
+          if (val === 1) {
+            ctx.fillStyle = "#1e3a8a";
+            ctx.fillRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+          } else if (val === 0) {
+            ctx.fillStyle = "#fde68a";
+            ctx.beginPath();
+            ctx.arc(x + tileSize / 2, y + tileSize / 2, Math.max(2.2, tileSize * 0.1), 0, Math.PI * 2);
+            ctx.fill();
+          } else if (val === 3) {
+            const pulse = 1 + Math.sin(now * 0.008) * 0.15;
+            const rGem = tileSize * 0.34 * pulse;
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(x + tileSize / 2, y + tileSize / 2, rGem, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = `900 ${Math.max(11, Math.floor(tileSize * 0.44))}px Nunito, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("?", x + tileSize / 2, y + tileSize / 2 + 1);
+          }
+        }
+      }
+
+      // Vẽ Pac-Man
+      const pPos = getEntityPixelPos(pac);
+      const pacR = tileSize * 0.4;
+      const mouth = (pac.dir.x === 0 && pac.dir.y === 0) ? 0.2 : (0.12 + Math.abs(Math.sin(pac.mouthTick)) * 0.55);
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(pPos.x, pPos.y);
+      ctx.arc(pPos.x, pPos.y, pacR, pac.facingAngle + mouth, pac.facingAngle + Math.PI * 2 - mouth);
+      ctx.closePath();
+      ctx.fill();
+
+      // Vẽ Ma (Ghosts)
+      const isHunting = gameState.huntTimer > 0;
+      const gR = tileSize * 0.38;
+      for (const g of ghosts) {
+        const gPos = getEntityPixelPos(g);
+        ctx.fillStyle = isHunting ? (Math.floor(now / 150) % 2 === 0 ? "#2563eb" : "#f8fafc") : g.color;
+        ctx.beginPath();
+        ctx.arc(gPos.x, gPos.y - gR * 0.1, gR, Math.PI, 0);
+        ctx.lineTo(gPos.x + gR, gPos.y + gR * 0.85);
+        ctx.lineTo(gPos.x + gR * 0.35, gPos.y + gR * 0.55);
+        ctx.lineTo(gPos.x, gPos.y + gR * 0.85);
+        ctx.lineTo(gPos.x - gR * 0.35, gPos.y + gR * 0.55);
+        ctx.lineTo(gPos.x - gR, gPos.y + gR * 0.85);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mắt ma
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(gPos.x - gR * 0.35, gPos.y - gR * 0.15, gR * 0.26, 0, Math.PI * 2);
+        ctx.arc(gPos.x + gR * 0.35, gPos.y - gR * 0.15, gR * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(gPos.x - gR * 0.35 + g.dir.x * 2, gPos.y - gR * 0.15 + g.dir.y * 2, gR * 0.13, 0, Math.PI * 2);
+        ctx.arc(gPos.x + gR * 0.35 + g.dir.x * 2, gPos.y - gR * 0.15 + g.dir.y * 2, gR * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function loop(now) {
+      if (!document.hidden) {
+        const dtSec = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        updateGame(dtSec);
+        drawGame(now);
+      } else {
+        lastTime = now;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ---------- 10. ĐIỀU KHIỂN ĐA THIẾT BỊ (BÀN PHÍM, D-PAD, VUỐT) ---------- */
+    window.addEventListener("resize", computeBoardMetrics);
+    window.addEventListener("orientationchange", () => setTimeout(computeBoardMetrics, 120));
+    document.addEventListener("visibilitychange", () => { lastTime = performance.now(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (gameState.screen !== "PLAYING" || gameState.paused) return;
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowLeft" || k === "a") { e.preventDefault(); setPacDirection(-1, 0); }
+      else if (e.key === "ArrowRight" || k === "d") { e.preventDefault(); setPacDirection(1, 0); }
+      else if (e.key === "ArrowUp" || k === "w") { e.preventDefault(); setPacDirection(0, -1); }
+      else if (e.key === "ArrowDown" || k === "s") { e.preventDefault(); setPacDirection(0, 1); }
+    });
+
+    function bindDpad(id, dx, dy) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const onDown = (e) => { e.preventDefault(); initAudio(); setPacDirection(dx, dy); btn.classList.add("pressed"); };
+      const onUp = (e) => { e.preventDefault(); btn.classList.remove("pressed"); };
+      btn.addEventListener("pointerdown", onDown);
+      btn.addEventListener("pointerup", onUp);
+      btn.addEventListener("pointercancel", onUp);
+      btn.addEventListener("pointerleave", onUp);
+    }
+    bindDpad("dpad-up", 0, -1);
+    bindDpad("dpad-down", 0, 1);
+    bindDpad("dpad-left", -1, 0);
+    bindDpad("dpad-right", 1, 0);
+
+    // Hỗ trợ vuốt trực tiếp trên Canvas cho điện thoại/iPad
+    let swipeStartX = 0, swipeStartY = 0;
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) { swipeStartX = e.touches[0].clientX; swipeStartY = e.touches[0].clientY; }
+    }, { passive: true });
+    canvas.addEventListener("touchend", (e) => {
+      if (gameState.screen !== "PLAYING" || gameState.paused || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.hypot(dx, dy) < 22) return;
+      if (Math.abs(dx) > Math.abs(dy)) setPacDirection(dx > 0 ? 1 : -1, 0);
+      else setPacDirection(0, dy > 0 ? 1 : -1);
+    }, { passive: true });
+
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      computeBoardMetrics();
+      requestAnimationFrame(loop);
+      const ip = await fetchClientIP();
+      const params = new URLSearchParams(location.search);
+      const urlTeacher = params.get("teacher");
+      const urlRoom = (params.get("room") || "").trim().toUpperCase();
+      if (urlTeacher) { document.getElementById("inp-teacher-token").value = urlTeacher; switchToTeacherGate(); return; }
+      if (urlRoom) {
+        if (isRoomClosedLocally(urlRoom)) showLobbyAlert("🔒 Phòng trên đường dẫn này đã đóng!");
+        else {
+          const prev = getJoinedRoomIP(urlRoom);
+          if (prev && prev.ip === ip) showLobbyAlert(`🚫 IP (${ip}) đã tham gia phòng ${urlRoom} trước đó!`);
+          else document.getElementById("inp-room-code").value = urlRoom;
+        }
+      }
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE BRIDGE CHUẨN (gamec6-1ca83)                                  -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+      authDomain: "gamec6-1ca83.firebaseapp.com",
+      databaseURL: "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "gamec6-1ca83",
+      storageBucket: "gamec6-1ca83.firebasestorage.app",
+      messagingSenderId: "730994948854",
+      appId: "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+      measurementId: "G-1Y8TDV7R2L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null, stopWatch = null;
+    let teacherToken = new URLSearchParams(location.search).get("teacher") || sessionStorage.getItem("gamec6_teacher_token") || "";
+    let teacherSessionReady = false, authReadyResolve;
+    const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
+
+    function updateConnectionStatus(isOk, label) {
+      const badge = document.getElementById("fb-status-badge");
+      const shortBadge = document.getElementById("fb-status-short");
+      const dot = document.getElementById("fb-dot");
+      if (badge) { badge.textContent = label; badge.style.color = isOk ? "#86efac" : "#fca5a5"; }
+      if (shortBadge) { shortBadge.textContent = isOk ? "Live" : "Lỗi"; shortBadge.style.color = isOk ? "#86efac" : "#fca5a5"; }
+      if (dot) dot.className = isOk ? "w-2 h-2 rounded-full bg-emerald-400" : "w-2 h-2 rounded-full bg-rose-500";
+    }
+
+    const FirebaseBridge = {
+      get uid() { return currentUser?.uid || null; },
+      get isTeacher() { return Boolean(teacherToken); },
+
+      async ensureAuth() {
+        await authReady;
+        if (auth.currentUser) { currentUser = auth.currentUser; return currentUser.uid; }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        return currentUser.uid;
+      },
+
+      async setTeacherToken(token) {
+        teacherToken = (token || "").trim();
+        sessionStorage.setItem("gamec6_teacher_token", teacherToken);
+        teacherSessionReady = false;
+        const uid = await this.ensureAuth();
+        await set(ref(db, `teacherSessions/${uid}`), teacherToken);
+        teacherSessionReady = true;
+        updateConnectionStatus(true, "Firebase • Giáo viên");
+        return uid;
+      },
+
+      async ensureTeacherAuth() {
+        if (!teacherToken) throw new Error("Thiếu mã Teacher Token");
+        const uid = await this.ensureAuth();
+        if (!teacherSessionReady) { await set(ref(db, `teacherSessions/${uid}`), teacherToken); teacherSessionReady = true; }
+        return uid;
+      },
+
+      async createRoom(roomData) {
+        const uid = await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomData.room_id}/meta`), { ...roomData, created_by: uid, created_at: Date.now() });
+      },
+
+      async updateRoomStatus(roomCode, status) {
+        await this.ensureTeacherAuth();
+        await set(ref(db, `rooms/${roomCode}/meta/status`), status);
+      },
+
+      async closeRoom(roomCode) {
+        await this.ensureTeacherAuth();
+        await update(ref(db, `rooms/${roomCode}/meta`), { status: "ENDED", closed_at: Date.now() });
+      },
+
+      async reviveStudent(roomCode, studentId) {
+        await this.ensureTeacherAuth();
+        const stRef = ref(db, `rooms/${roomCode}/students/${studentId}`);
+        const snap = await get(stRef);
+        const cur = snap.exists() ? snap.val() : {};
+        await update(stRef, { lives: 3, revive_count: Number(cur.revive_count || 0) + 1, updated_at: Date.now() });
+      },
+
+      async loadRoomMeta(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/meta`));
+        return snap.exists() ? snap.val() : null;
+      },
+
+      async loadRoomStudents(roomCode) {
+        await this.ensureAuth();
+        const snap = await get(ref(db, `rooms/${roomCode}/students`));
+        return snap.exists() ? snap.val() : {};
+      },
+
+      async saveStudentProgress(roomCode, studentObj) {
+        await this.ensureAuth();
+        await set(ref(db, `rooms/${roomCode}/students/${studentObj.student_id}`), { ...studentObj, updated_at: Date.now() });
+      },
+
+      async appendAnswer(roomCode, studentId, answerObj) {
+        await this.ensureAuth();
+        const listRef = ref(db, `rooms/${roomCode}/answers/${studentId}`);
+        const snap = await get(listRef);
+        const list = Array.isArray(snap.val()) ? snap.val() : [];
+        list.push({ ...answerObj, answered_at: Date.now() });
+        await set(listRef, list);
+      },
+
+      async clearRoomStudents(roomCode) {
+        await this.ensureTeacherAuth();
+        await Promise.all([remove(ref(db, `rooms/${roomCode}/students`)), remove(ref(db, `rooms/${roomCode}/answers`))]);
+      },
+
+      watchRoom(roomCode, onUpdate) {
+        if (stopWatch) stopWatch();
+        stopWatch = onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          const students = {};
+          Object.values(val.students || {}).forEach((st) => { if (st?.student_id) students[st.student_id] = st; });
+          const answers = Object.values(val.answers || {}).flatMap((arr) => (Array.isArray(arr) ? arr : []));
+          onUpdate({ meta: val.meta || null, students, answers });
+        });
+        return stopWatch;
+      }
+    };
+
+    window.FirebaseBridge = FirebaseBridge;
+    onAuthStateChanged(auth, (user) => { currentUser = user; authReadyResolve(); });
+
+    FirebaseBridge.ensureAuth()
+      .then(async () => {
+        if (teacherToken) await FirebaseBridge.setTeacherToken(teacherToken);
+        else updateConnectionStatus(true, "Đã kết nối Firebase");
+      })
+      .catch(() => updateConnectionStatus(false, "Lỗi Firebase"));
+  </script>
+</body>
+</html>

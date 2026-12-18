@@ -15,6 +15,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    input, textarea, .allow-select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -229,7 +234,7 @@
               <span id="gv-room-code-display" class="text-2xl sm:text-3xl font-black tracking-widest text-amber-300">------</span>
               <button onclick="copyRoomShareLink()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">📋 Copy Link HS</button>
             </div>
-            <div id="gv-share-url-text" class="text-[11px] text-slate-400 break-all font-mono bg-slate-900 p-2 rounded-lg">Tạo phòng mới để lấy link...</div>
+            <div id="gv-share-url-text" class="allow-select text-[11px] text-slate-400 break-all font-mono bg-slate-900 p-2 rounded-lg">Tạo phòng mới để lấy link...</div>
             <div id="gv-toast" class="text-xs font-extrabold text-emerald-400 min-h-[18px]"></div>
           </div>
         </div>
@@ -678,7 +683,11 @@
       gameState.teacherRoomCode = roomCode;
       document.getElementById("gv-room-code-display").textContent = roomCode;
       document.getElementById("inp-rejoin-room-code").value = roomCode;
-      document.getElementById("gv-share-url-text").textContent = `${location.origin}${location.pathname}?room=${roomCode}`;
+      const shareUrl = new URL(location.href);
+      shareUrl.search = "";
+      shareUrl.hash = "";
+      shareUrl.searchParams.set("room", roomCode);
+      document.getElementById("gv-share-url-text").textContent = shareUrl.toString();
       document.getElementById("btn-close-room").disabled = false;
       document.getElementById("btn-export-csv").disabled = false;
       document.getElementById("btn-clear-students").disabled = false;
@@ -750,11 +759,64 @@
     async function teacherCloseRoom() { try { await window.FirebaseBridge.closeRoom(gameState.teacherRoomCode); markRoomClosedLocally(gameState.teacherRoomCode); } catch {} }
     async function teacherReopenRoom() { try { await window.FirebaseBridge.updateRoomStatus(gameState.teacherRoomCode, "RACING"); unmarkRoomClosedLocally(gameState.teacherRoomCode); } catch {} }
     async function teacherClearStudents() { try { await window.FirebaseBridge.clearRoomStudents(gameState.teacherRoomCode); } catch {} }
-    function copyRoomShareLink() {
-      const url = document.getElementById("gv-share-url-text").textContent;
-      if (!url.startsWith("http")) return;
-      navigator.clipboard?.writeText(url).catch(() => {});
-      document.getElementById("gv-toast").textContent = "📋 Đã copy link gửi HS!";
+    async function copyRoomShareLink() {
+      const urlEl = document.getElementById("gv-share-url-text");
+      const toast = document.getElementById("gv-toast");
+      const url = (urlEl?.textContent || "").trim();
+
+      if (!gameState.teacherRoomCode || !url || url.startsWith("Tạo phòng")) {
+        toast.style.color = "#fda4af";
+        toast.textContent = "⚠️ Hãy tạo phòng hoặc vào lại phòng trước khi copy link!";
+        return;
+      }
+
+      let copied = false;
+
+      // Cách 1: Clipboard API (HTTPS / localhost)
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        } catch {}
+      }
+
+      // Cách 2: Fallback textarea + execCommand (HTTP, file://, mobile/webview)
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, url.length);
+          copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch {}
+      }
+
+      if (copied) {
+        toast.style.color = "#86efac";
+        if (url.startsWith("file://")) {
+          toast.textContent = "⚠️ Đã copy đường dẫn máy cục bộ (hãy đăng file lên web HTTPS để gửi HS)!";
+        } else {
+          toast.textContent = "📋 Đã copy link gửi HS!";
+        }
+      } else {
+        // Cách 3: Bôi đen sẵn để người dùng tự nhấn Ctrl+C
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(urlEl);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch {}
+        toast.style.color = "#fda4af";
+        toast.textContent = "⚠️ Trình duyệt chặn copy tự động. Hãy nhấn Ctrl+C (hoặc giữ tay copy)!";
+      }
     }
     function exportRoomCsv() {
       const students = Object.values(lastRoomSnapshot.students || {}), answers = lastRoomSnapshot.answers || [];

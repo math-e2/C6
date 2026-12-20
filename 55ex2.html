@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luyện Tập So Sánh Phân Số </title>
+    <title>Luyện Tập So Sánh Phân Số - Toán 6 (Đưa về mẫu dương)</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -265,6 +264,19 @@
             color: #555;
         }
 
+        .gv-ip-pill {
+            display: inline-block;
+            margin-top: 4px;
+            background: #EFF6FF;
+            border: 2px solid #2563EB;
+            color: #1D4ED8;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 900;
+            font-family: monospace;
+        }
+
         .gv-token-bar {
             display: flex;
             flex-wrap: wrap;
@@ -359,29 +371,6 @@
             color: #4B5563;
             word-break: break-all;
             user-select: text;
-        }
-
-        .recent-rooms-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 6px;
-        }
-
-        .recent-room-chip {
-            background: #F3F4F6;
-            border: 2px solid #9CA3AF;
-            border-radius: 10px;
-            padding: 4px 10px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #1F2937;
-            cursor: pointer;
-        }
-
-        .recent-room-chip:hover {
-            border-color: var(--frac-blue);
-            background: #EFF6FF;
         }
 
         .filter-pills {
@@ -1171,7 +1160,8 @@
     <div class="gv-card gv-top-header">
         <div>
             <h2 class="gv-title">👩‍🏫 DASHBOARD GIÁO VIÊN • SO SÁNH PHÂN SỐ</h2>
-            <p class="gv-subtitle">Mỗi Giáo viên <strong>1 phòng duy nhất</strong> • Tối đa <strong>10 HS/phòng</strong> • Cập nhật lượt đúng & sai theo thời gian thực</p>
+            <p class="gv-subtitle">Mỗi Giáo viên có <strong>IP riêng & tạo phòng độc lập</strong> • Tối đa <strong>10 HS/phòng</strong> • Không lưu danh sách phòng cũ</p>
+            <span class="gv-ip-pill" id="gvTeacherIpBadge">🌐 IP Giáo viên: Đang cấp...</span>
         </div>
         <div class="gv-token-bar">
             <input type="password" id="inpTeacherToken" class="gv-small-input" style="width:140px;" value="GV6A1" placeholder="Token (GV6A1)">
@@ -1197,15 +1187,8 @@
                 <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #E5E7EB;">
                     <div class="gv-section-title" style="color:#1D4ED8; font-size:0.95rem;">🔄 Ô nhập vào lại phòng cũ</div>
                     <div style="display:flex; gap:8px;">
-                        <input type="text" id="inpRejoinRoomCode" class="gv-small-input" maxlength="8" style="flex:1; text-transform:uppercase; font-weight:900; color:#1D4ED8;" placeholder="Nhập mã cũ (VD: SS4821)" onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()">
+                        <input type="text" id="inpRejoinRoomCode" class="gv-small-input" maxlength="8" autocomplete="off" style="flex:1; text-transform:uppercase; font-weight:900; color:#1D4ED8;" placeholder="Tự nhập mã cũ (VD: SS4821)" onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()">
                         <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">🔄 Vào lại</button>
-                    </div>
-                    <div id="recentRoomsWrap" class="hidden" style="margin-top:8px;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                            <span style="font-size:0.78rem; font-weight:800; color:#6B7280;">Phòng đang lưu trên máy này:</span>
-                            <button type="button" onclick="clearAllRecentRoomsForGV()" style="background:none; border:none; color:#B71C1C; font-size:0.75rem; font-weight:900; cursor:pointer; text-decoration:underline;">🧹 Xóa danh sách cũ</button>
-                        </div>
-                        <div class="recent-rooms-list" id="recentRoomsList"></div>
                     </div>
                 </div>
             </div>
@@ -1332,7 +1315,7 @@
         </div>
     </div>
 
-    <!-- BƯỚC 1 MỚI: ĐỔI VỀ MẪU DƯƠNG -->
+    <!-- BƯỚC 1: ĐỔI VỀ MẪU DƯƠNG -->
     <div class="step-card">
         <div class="step-title">Bước 1. Đổi hai phân số về mẫu dương:</div>
         <div class="pos-den-workspace">
@@ -1520,10 +1503,15 @@
 
     let currentIdx = 0;
 
-    const LS_CLOSED_ROOMS = 'ssps_closed_rooms_v1';
+    // Dọn dẹp triệt để dữ liệu danh sách phòng cũ nếu tồn tại từ phiên bản trước
+    try {
+        localStorage.removeItem('ssps_gv_recent_rooms_v1');
+        localStorage.removeItem('ssps_gv_room_by_token_v1');
+        localStorage.removeItem('ssps_gv_last_room');
+    } catch {}
+
     const LS_USED_IPS = 'ssps_used_room_ips_v1';
     const LS_RETIRED_IPS = 'ssps_retired_ips_v1';
-    const LS_GV_RECENT_ROOMS = 'ssps_gv_recent_rooms_v1';
     let clientUniqueIP = 'unknown';
 
     function getRetiredIpsSet() {
@@ -1549,6 +1537,19 @@
         return Array.isArray(extraRetiredList) && extraRetiredList.includes(ipVal);
     }
 
+    function randomTokenHex(len = 6) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        if (window.crypto && window.crypto.getRandomValues) {
+            const buf = new Uint32Array(len);
+            window.crypto.getRandomValues(buf);
+            for (let i = 0; i < len; i++) out += chars[buf[i] % chars.length];
+        } else {
+            for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+    }
+
     async function generateFreshMachineIP(extraBlockedIps = []) {
         let baseIp = '';
         try {
@@ -1562,10 +1563,10 @@
             }
         } catch (e) {}
 
-        // Đảm bảo luôn sinh IP phiên mới, không trùng bất kỳ IP cũ đã đóng nào
+        // Đảm bảo mỗi lần mở link / mỗi giáo viên / mỗi học sinh đều có IP phiên riêng biệt
         let candidate = '';
-        for (let attempt = 0; attempt < 20; attempt++) {
-            const freshSalt = Math.random().toString(36).slice(2, 6).toUpperCase() + Date.now().toString(36).slice(-2).toUpperCase();
+        for (let attempt = 0; attempt < 25; attempt++) {
+            const freshSalt = randomTokenHex(5) + Date.now().toString(36).slice(-3).toUpperCase();
             candidate = baseIp
                 ? `${baseIp}#${freshSalt}`
                 : `IP-${Date.now().toString(36).slice(-4).toUpperCase()}-${freshSalt}`;
@@ -1575,8 +1576,10 @@
 
         const topIp = document.getElementById('topIpText');
         const lobbyIp = document.getElementById('lobbyIpBadge');
+        const gvIp = document.getElementById('gvTeacherIpBadge');
         if (topIp) topIp.textContent = `🌐 IP mới: ${clientUniqueIP}`;
-        if (lobbyIp) lobbyIp.textContent = `🌐 IP phiên mới: ${clientUniqueIP}`;
+        if (lobbyIp) lobbyIp.textContent = `🌐 IP phiên độc lập: ${clientUniqueIP}`;
+        if (gvIp) gvIp.textContent = `🌐 IP Giáo viên: ${clientUniqueIP}`;
         return clientUniqueIP;
     }
 
@@ -1590,24 +1593,6 @@
         if (!Array.isArray(map[key])) map[key] = [];
         if (!map[key].includes(ipVal)) map[key].push(ipVal);
         localStorage.setItem(LS_USED_IPS, JSON.stringify(map));
-    }
-    function getClosedRoomsMap() {
-        try { return JSON.parse(localStorage.getItem(LS_CLOSED_ROOMS) || '{}'); } catch { return {}; }
-    }
-    function markRoomClosed(roomCode, ipVal) {
-        if (!roomCode) return;
-        const map = getClosedRoomsMap();
-        map[roomCode.toUpperCase()] = { closedAt: Date.now(), ip: ipVal || clientUniqueIP };
-        localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(map));
-    }
-    function unmarkRoomClosed(roomCode) {
-        if (!roomCode) return;
-        const map = getClosedRoomsMap();
-        delete map[roomCode.toUpperCase()];
-        localStorage.setItem(LS_CLOSED_ROOMS, JSON.stringify(map));
-    }
-    function isRoomClosedLocally(roomCode) {
-        return Boolean(getClosedRoomsMap()[(roomCode || '').toUpperCase()]);
     }
 
     const sessionState = {
@@ -1631,60 +1616,6 @@
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function saveRecentRoomForGV(code, className) {
-        if (!code) return;
-        try {
-            // Chỉ lưu duy nhất 1 phòng gần nhất trên máy này (không tích tụ danh sách cũ)
-            const single = [{ code: String(code).toUpperCase(), className: className || 'Lớp 6', time: Date.now() }];
-            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(single));
-        } catch {}
-        renderRecentRoomsForGV();
-    }
-
-    function removeRecentRoomForGV(code) {
-        if (!code) return;
-        try {
-            const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]');
-            const filtered = list.filter(x => x.code !== String(code).toUpperCase());
-            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered));
-        } catch {}
-        renderRecentRoomsForGV();
-    }
-
-    function clearAllRecentRoomsForGV() {
-        localStorage.removeItem(LS_GV_RECENT_ROOMS);
-        renderRecentRoomsForGV();
-        const toast = document.getElementById('gvToast');
-        if (toast) {
-            toast.style.color = '#0B6E46';
-            toast.textContent = '🧹 Đã xóa toàn bộ danh sách phòng cũ trên máy này!';
-        }
-    }
-
-    function renderRecentRoomsForGV() {
-        const wrap = document.getElementById('recentRoomsWrap');
-        const listEl = document.getElementById('recentRoomsList');
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]'); } catch {}
-        // Tự động loại bỏ các phòng đã đóng và chỉ giữ tối đa 1 phòng gần nhất
-        const cleaned = list.filter(item => item && item.code && !isRoomClosedLocally(item.code)).slice(0, 1);
-        if (cleaned.length !== list.length) {
-            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(cleaned));
-        }
-        if (cleaned.length === 0) { wrap.classList.add('hidden'); return; }
-        wrap.classList.remove('hidden');
-        listEl.innerHTML = cleaned.map(item => `
-            <button type="button" class="recent-room-chip" onclick="quickRejoinRoom('${escapeHtml(item.code)}')">
-                ${escapeHtml(item.code)} (${escapeHtml(item.className)})
-            </button>
-        `).join('');
-    }
-
-    function quickRejoinRoom(code) {
-        document.getElementById('inpRejoinRoomCode').value = code;
-        teacherRejoinOldRoom();
-    }
-
     function setAnswerFilter(filterType) {
         sessionState.answerFilter = filterType;
         document.querySelectorAll('#answerFilterPills .filter-pill').forEach(btn => {
@@ -1694,16 +1625,53 @@
         renderTeacherTables(snap.meta, snap.students, snap.answers);
     }
 
-    function openTeacherDashboard() {
+    function resetTeacherRoomUI(statusText = 'CHƯA TẠO', shareHint = 'Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn gửi học sinh...') {
+        sessionState.teacherRoomCode = '';
+        sessionState.lastTeacherSnapshot = { meta: null, students: {}, answers: [] };
+        document.getElementById('gvRoomCodeDisplay').textContent = '------';
+        document.getElementById('gvShareUrlText').textContent = shareHint;
+        const pill = document.getElementById('gvRoomStatusPill');
+        pill.textContent = statusText;
+        pill.className = 'gv-status-badge gv-status-closed';
+        document.getElementById('btnCloseRoom').disabled = true;
+        document.getElementById('btnResetRoomData').disabled = true;
+        document.getElementById('btnReopenRoom').classList.add('hidden');
+        document.getElementById('gvStudentCount').textContent = '0';
+        document.getElementById('cntAll').textContent = '0';
+        document.getElementById('cntWrong').textContent = '0';
+        document.getElementById('cntCorrect').textContent = '0';
+        document.getElementById('gvStudentsTbody').innerHTML = `
+            <tr><td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
+        document.getElementById('gvAnswersTbody').innerHTML = `
+            <tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">Chưa có lượt nhấn "Kiểm tra & Chấm điểm" nào từ học sinh.</td></tr>`;
+    }
+
+    async function openTeacherDashboard() {
         document.getElementById('screenLobby').classList.add('hidden');
         document.getElementById('screenExercise').classList.add('hidden');
         document.getElementById('screenTeacher').classList.remove('hidden');
-        renderRecentRoomsForGV();
-        const lastRoom = sessionStorage.getItem('ssps_gv_active_room') || localStorage.getItem('ssps_gv_last_room');
-        if (lastRoom) {
-            document.getElementById('inpRejoinRoomCode').value = lastRoom;
-            if (window.FirebaseBridge && window.FirebaseBridge.isTeacher) bindTeacherRoomWatcher(lastRoom);
+
+        if (!clientUniqueIP || clientUniqueIP === 'unknown') {
+            await generateFreshMachineIP();
+        } else {
+            const gvIp = document.getElementById('gvTeacherIpBadge');
+            if (gvIp) gvIp.textContent = `🌐 IP Giáo viên: ${clientUniqueIP}`;
         }
+
+        // Không lưu danh sách phòng cũ; chỉ giữ phiên phòng ĐANG MỞ ở tab hiện tại (nếu chưa đóng)
+        const activeRoom = sessionStorage.getItem('ssps_gv_active_room');
+        if (activeRoom && window.FirebaseBridge) {
+            try {
+                const meta = await window.FirebaseBridge.loadRoomMeta(activeRoom);
+                if (meta && meta.status !== 'ENDED') {
+                    bindTeacherRoomWatcher(activeRoom);
+                    return;
+                }
+            } catch {}
+            sessionStorage.removeItem('ssps_gv_active_room');
+        }
+        document.getElementById('inpRejoinRoomCode').value = '';
+        resetTeacherRoomUI();
     }
 
     function backToLobby() {
@@ -1727,23 +1695,16 @@
     }
 
     function generateRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = 'SS';
-        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        return code;
+        return 'SS' + randomTokenHex(4);
     }
 
-    const LS_GV_ROOM_BY_TOKEN = 'ssps_gv_room_by_token_v1';
-
-    function getTeacherRoomMap() {
-        try { return JSON.parse(localStorage.getItem(LS_GV_ROOM_BY_TOKEN) || '{}'); } catch { return {}; }
-    }
-
-    function setTeacherRoomForToken(token, roomCode) {
-        if (!token) return;
-        const map = getTeacherRoomMap();
-        map[token.toUpperCase()] = roomCode;
-        localStorage.setItem(LS_GV_ROOM_BY_TOKEN, JSON.stringify(map));
+    async function generateUniqueRoomCode() {
+        for (let i = 0; i < 15; i++) {
+            const candidate = generateRoomCode();
+            const existing = await window.FirebaseBridge.loadRoomMeta(candidate);
+            if (!existing) return candidate;
+        }
+        return 'SS' + randomTokenHex(5);
     }
 
     async function teacherCreateNewRoom() {
@@ -1760,41 +1721,42 @@
                 await window.FirebaseBridge.setTeacherToken(token);
             }
 
-            // Đảm bảo mỗi giáo viên chỉ có 1 phòng đang mở tại một thời điểm
-            const prevCode = sessionState.teacherRoomCode || getTeacherRoomMap()[token.toUpperCase()];
+            // Nếu tab hiện tại đang mở 1 phòng chưa đóng, hỏi đóng trước khi tạo phòng mới
+            const prevCode = sessionState.teacherRoomCode;
             if (prevCode) {
                 const prevMeta = await window.FirebaseBridge.loadRoomMeta(prevCode);
                 if (prevMeta && prevMeta.status !== 'ENDED') {
-                    const ok = confirm(`Giáo viên (${token}) đang có phòng ${prevCode} đang mở.\nMỗi giáo viên chỉ duy trì 1 phòng (tối đa 10 HS).\nBấm OK để TỰ ĐỘNG ĐÓNG phòng ${prevCode} và tạo phòng mới.`);
-                    if (!ok) {
-                        bindTeacherRoomWatcher(prevCode);
-                        toast.style.color = '#1D4ED8';
-                        toast.textContent = `ℹ️ Tiếp tục sử dụng phòng đang mở ${prevCode} (tối đa 10 HS).`;
-                        return;
-                    }
-                    await window.FirebaseBridge.closeRoom(prevCode);
-                    markRoomClosed(prevCode, clientUniqueIP);
-                    removeRecentRoomForGV(prevCode);
+                    const ok = confirm(`Bạn đang mở phòng ${prevCode}.\nBấm OK để đóng phòng ${prevCode} và tạo phòng mới với mã khác.`);
+                    if (!ok) return;
+                    const existingStudents = await window.FirebaseBridge.loadRoomStudents(prevCode);
+                    const oldIps = Object.values(existingStudents || {}).map(s => s.ip).filter(Boolean);
+                    await window.FirebaseBridge.closeRoom(prevCode, oldIps);
+                    retireIps(oldIps);
                 }
             }
 
-            const code = generateRoomCode();
+            // Luôn đảm bảo giáo viên có IP riêng biệt và mã phòng không trùng với bất kỳ giáo viên nào khác
+            const teacherIP = (clientUniqueIP && clientUniqueIP !== 'unknown')
+                ? clientUniqueIP
+                : await generateFreshMachineIP();
+            const code = await generateUniqueRoomCode();
+
             await window.FirebaseBridge.createRoom({
                 room_id: code,
                 teacher_token: token.toUpperCase(),
+                creator_ip: teacherIP,
                 class_name: className,
                 topic: 'Luyện tập so sánh phân số - Đổi mẫu dương & MSC dương (Toán 6)',
                 max_students: 10,
                 status: 'RACING',
                 questions: questions
             });
-            setTeacherRoomForToken(token, code);
+
             sessionStorage.setItem('ssps_gv_active_room', code);
-            localStorage.setItem('ssps_gv_last_room', code);
-            saveRecentRoomForGV(code, className);
+            document.getElementById('inpRejoinRoomCode').value = '';
             bindTeacherRoomWatcher(code);
             toast.style.color = '#0B6E46';
-            toast.textContent = `✔ Đã tạo phòng duy nhất ${code} cho ${token} (Tối đa 10 HS)!`;
+            toast.textContent = `✔ Đã tạo phòng mới ${code} (IP GV: ${teacherIP})!`;
         } catch (err) {
             toast.style.color = '#B71C1C';
             toast.textContent = 'Lỗi tạo phòng: ' + err.message;
@@ -1808,7 +1770,6 @@
         if (!confirm(`Làm mới phòng ${roomCode}?\nToàn bộ danh sách học sinh cũ và lịch sử làm bài trong phòng này sẽ được xóa để đón lượt học sinh mới (tối đa 10 HS).`)) return;
         try {
             await window.FirebaseBridge.resetRoomData(roomCode);
-            unmarkRoomClosed(roomCode);
             toast.style.color = '#0B6E46';
             toast.textContent = `🧹 Đã làm mới phòng ${roomCode}. Sẵn sàng đón tối đa 10 HS mới!`;
         } catch (err) {
@@ -1827,16 +1788,21 @@
             toast.style.color = '#1D4ED8';
             toast.textContent = `⏳ Đang kết nối lại phòng ${oldCode}...`;
             const meta = await window.FirebaseBridge.loadRoomMeta(oldCode);
-            if (!meta) { toast.style.color = '#B71C1C'; toast.textContent = `❌ Không tìm thấy phòng cũ có mã "${oldCode}"!`; return; }
+            if (!meta) { toast.style.color = '#B71C1C'; toast.textContent = `❌ Không tìm thấy phòng có mã "${oldCode}"!`; return; }
             if (meta.class_name) document.getElementById('inpClassName').value = meta.class_name;
-            sessionStorage.setItem('ssps_gv_active_room', oldCode);
-            localStorage.setItem('ssps_gv_last_room', oldCode);
-            saveRecentRoomForGV(oldCode, meta.class_name || 'Phòng cũ');
+
+            // Chỉ lưu session nếu phòng đang mở, tuyệt đối không lưu danh sách mã phòng
+            if (meta.status === 'ENDED') {
+                sessionStorage.removeItem('ssps_gv_active_room');
+            } else {
+                sessionStorage.setItem('ssps_gv_active_room', oldCode);
+            }
+
             bindTeacherRoomWatcher(oldCode);
             toast.style.color = '#0B6E46';
             toast.textContent = meta.status === 'ENDED'
-                ? `✔ Đã vào lại phòng cũ ${oldCode} (Phòng đang đóng - bấm "🔓 Mở lại" nếu muốn tiếp tục).`
-                : `✔ Đã vào lại phòng cũ ${oldCode} thành công!`;
+                ? `✔ Đã mở xem phòng cũ ${oldCode} (Phòng đang đóng - bấm "🔓 Mở lại" nếu muốn tiếp tục).`
+                : `✔ Đã vào lại phòng ${oldCode} thành công!`;
         } catch (err) {
             toast.style.color = '#B71C1C';
             toast.textContent = 'Lỗi vào lại phòng cũ: ' + err.message;
@@ -1847,23 +1813,25 @@
         const roomCode = sessionState.teacherRoomCode;
         if (!roomCode) return;
         const toast = document.getElementById('gvToast');
-        if (!confirm(`Đóng phòng ${roomCode}?\nSau khi đóng, phòng sẽ khóa truy cập và toàn bộ IP cũ trong phòng sẽ bị hủy vĩnh viễn (không thể dùng lại IP cũ).`)) return;
+        if (!confirm(`Đóng phòng ${roomCode}?\nPhòng sẽ khóa truy cập, hủy toàn bộ IP cũ và KHÔNG lưu trong danh sách phòng.`)) return;
         try {
             const existingStudents = await window.FirebaseBridge.loadRoomStudents(roomCode);
             const oldIps = Object.values(existingStudents || {}).map(s => s.ip).filter(Boolean);
             if (clientUniqueIP && clientUniqueIP !== 'unknown') oldIps.push(clientUniqueIP);
 
             await window.FirebaseBridge.closeRoom(roomCode, oldIps);
-            markRoomClosed(roomCode, clientUniqueIP);
-            removeRecentRoomForGV(roomCode);
+            window.FirebaseBridge.unwatchRoom();
             retireIps(oldIps);
 
-            // Cấp lại IP phiên mới để không giữ IP cũ
+            sessionStorage.removeItem('ssps_gv_active_room');
+            document.getElementById('inpRejoinRoomCode').value = '';
+
+            // Xóa trạng thái phòng đã đóng khỏi giao diện và cấp IP mới cho GV
+            resetTeacherRoomUI('CHƯA TẠO', `Phòng ${roomCode} đã đóng và không lưu lại. Hãy tạo phòng mới hoặc tự nhập mã vào ô trên.`);
             await generateFreshMachineIP(oldIps);
 
-            sessionStorage.removeItem('ssps_gv_active_room');
             toast.style.color = '#B71C1C';
-            toast.textContent = `🔒 Đã đóng phòng ${roomCode} & hủy ${oldIps.length} IP cũ. Khi tạo phòng mới sẽ dùng mã và IP mới!`;
+            toast.textContent = `🔒 Đã đóng phòng ${roomCode} & cấp IP mới (${clientUniqueIP}).`;
         } catch (err) {
             toast.style.color = '#B71C1C';
             toast.textContent = 'Lỗi đóng phòng: ' + err.message;
@@ -1875,7 +1843,7 @@
         const toast = document.getElementById('gvToast');
         try {
             await window.FirebaseBridge.updateRoomStatus(sessionState.teacherRoomCode, 'RACING');
-            unmarkRoomClosed(sessionState.teacherRoomCode);
+            sessionStorage.setItem('ssps_gv_active_room', sessionState.teacherRoomCode);
             toast.style.color = '#0B6E46';
             toast.textContent = `🔓 Đã mở lại phòng ${sessionState.teacherRoomCode}!`;
         } catch (err) {
@@ -1901,7 +1869,6 @@
     function bindTeacherRoomWatcher(roomCode) {
         sessionState.teacherRoomCode = roomCode;
         document.getElementById('gvRoomCodeDisplay').textContent = roomCode;
-        document.getElementById('inpRejoinRoomCode').value = roomCode;
         document.getElementById('gvShareUrlText').textContent = `${location.origin}${location.pathname}?room=${roomCode}`;
         document.getElementById('btnCloseRoom').disabled = false;
         const rstBtn = document.getElementById('btnResetRoomData');
@@ -1995,35 +1962,42 @@
         if (!studentName) { showLobbyAlert('⚠️ Vui lòng nhập Họ và tên của em!'); return; }
         btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra phòng & cấp IP mới...';
         try {
-            const freshIP = await generateFreshMachineIP();
-            if (isRoomClosedLocally(rawCode)) { showLobbyAlert('🔒 Phòng học này đã đóng! Vui lòng nhập mã phòng mới.'); document.getElementById('inpRoomCode').value = ''; return; }
             const meta = await window.FirebaseBridge.loadRoomMeta(rawCode);
             if (!meta) { showLobbyAlert('❌ Không tìm thấy mã phòng này!'); return; }
-            if (meta.status === 'ENDED') { markRoomClosed(rawCode, freshIP); showLobbyAlert('🔒 Phòng học này đã kết thúc! Hãy nhập mã phòng mới.'); document.getElementById('inpRoomCode').value = ''; return; }
+            if (meta.status === 'ENDED') { showLobbyAlert('🔒 Phòng học này đã kết thúc! Hãy nhập mã phòng mới.'); document.getElementById('inpRoomCode').value = ''; return; }
+
+            const retiredList = Array.isArray(meta.retired_ips) ? meta.retired_ips : [];
+            const freshIP = await generateFreshMachineIP(retiredList);
+
             const existingStudents = await window.FirebaseBridge.loadRoomStudents(rawCode);
             const studentList = Object.values(existingStudents || {});
             const maxStudents = Math.min(10, Number(meta.max_students || 10));
             if (studentList.length >= maxStudents) { showLobbyAlert(`🚫 Phòng đã đủ tối đa ${maxStudents} học sinh!`); return; }
+
             const localUsed = getUsedIpsMap()[rawCode] || [];
             const remoteUsed = studentList.map(s => s.ip);
-            const retiredList = Array.isArray(meta.retired_ips) ? meta.retired_ips : [];
             const allBlockedIps = [...localUsed, ...remoteUsed, ...retiredList];
             let finalIP = freshIP;
             let guard = 0;
             while ((allBlockedIps.includes(finalIP) || isIpRetired(finalIP, retiredList)) && guard < 20) {
-                finalIP = `${freshIP}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+                finalIP = `${freshIP}-${randomTokenHex(3)}`;
                 guard++;
             }
             clientUniqueIP = finalIP; rememberUsedIP(rawCode, finalIP);
+
             const uid = await window.FirebaseBridge.ensureAuth();
-            const newStudentId = `${uid}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+            const newStudentId = `${uid}_${Date.now().toString(36)}_${randomTokenHex(4)}`;
             sessionState.isPractice = false; sessionState.roomCode = rawCode; sessionState.studentId = newStudentId; sessionState.studentName = studentName;
             resetAllQuestionsState();
-            await window.FirebaseBridge.saveStudentProgress(rawCode, { student_id: newStudentId, name: studentName, ip: finalIP, score: 0, solved_ids: [], solved_count: 0, wrong_count: 0, wrong_q_ids: [] });
+
+            await window.FirebaseBridge.saveStudentProgress(rawCode, {
+                student_id: newStudentId, name: studentName, ip: finalIP,
+                score: 0, solved_ids: [], solved_count: 0, wrong_count: 0, wrong_q_ids: []
+            });
+
             window.FirebaseBridge.watchRoom(rawCode, ({ meta }) => {
                 if (sessionState.isPractice || sessionState.roomCode !== rawCode) return;
                 if (meta && meta.status === 'ENDED') {
-                    markRoomClosed(rawCode, finalIP);
                     retireIps([finalIP, ...(Array.isArray(meta.retired_ips) ? meta.retired_ips : [])]);
                     document.getElementById('modalRoomClosed').classList.remove('hidden');
                 }
@@ -2043,6 +2017,7 @@
     }
     function exitPracticeToLobby() { sessionState.isPractice = false; backToLobby(); }
     function resetAfterRoomClosed() {
+        if (window.FirebaseBridge) window.FirebaseBridge.unwatchRoom();
         document.getElementById('modalRoomClosed').classList.add('hidden');
         document.getElementById('screenExercise').classList.add('hidden');
         document.getElementById('screenLobby').classList.remove('hidden');
@@ -2239,8 +2214,8 @@
 
         const absD1 = Math.abs(q.d1), absD2 = Math.abs(q.d2);
         const isMscValid = Number.isInteger(msc) && msc > 0 && (msc % absD1 === 0) && (msc % absD2 === 0);
-        const isFrac1Valid = (d1 === msc) && (n1 * q.d1 === q.n1 * d1);
-        const isFrac2Valid = (d2 === msc) && (n2 * q.d2 === q.n2 * d2);
+        const isFrac1Valid = Number.isInteger(n1) && Number.isInteger(d1) && (d1 === msc) && (n1 * q.d1 === q.n1 * d1);
+        const isFrac2Valid = Number.isInteger(n2) && Number.isInteger(d2) && (d2 === msc) && (n2 * q.d2 === q.n2 * d2);
         const isOpValid = (op === q.op);
         const isAllCorrect = isPos1Valid && isPos2Valid && isMscValid && isFrac1Valid && isFrac2Valid && isOpValid;
 
@@ -2319,8 +2294,7 @@
         const urlRoom = (params.get('room') || '').trim().toUpperCase();
         if (urlTeacher) { document.getElementById('inpTeacherToken').value = urlTeacher; openTeacherDashboard(); return; }
         if (urlRoom) {
-            if (isRoomClosedLocally(urlRoom)) showLobbyAlert('🔒 Phòng học trên đường dẫn này đã đóng! Hãy nhập mã phòng mới.');
-            else document.getElementById('inpRoomCode').value = urlRoom;
+            document.getElementById('inpRoomCode').value = urlRoom;
         }
     });
 </script>
@@ -2411,6 +2385,7 @@
             await update(ref(db, `rooms/${roomCode}/meta`), {
                 status: "RACING",
                 max_students: 10,
+                retired_ips: null,
                 reset_at: Date.now()
             });
         },
@@ -2447,6 +2422,12 @@
                 onUpdate({ meta: val.meta || null, students, answers });
             });
             return stopWatch;
+        },
+        unwatchRoom() {
+            if (stopWatch) {
+                stopWatch();
+                stopWatch = null;
+            }
         }
     };
 
@@ -2461,5 +2442,4 @@
 </script>
 </body>
 </html>
-55ex2-mau-duong-v6.html
-Đang hiển thị 55ex2-mau-duong-v6.html.
+```

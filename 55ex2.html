@@ -1201,7 +1201,10 @@
                         <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">🔄 Vào lại</button>
                     </div>
                     <div id="recentRoomsWrap" class="hidden" style="margin-top:8px;">
-                        <div style="font-size:0.78rem; font-weight:800; color:#6B7280;">Phòng gần đây trên máy này:</div>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                            <span style="font-size:0.78rem; font-weight:800; color:#6B7280;">Phòng đang lưu trên máy này:</span>
+                            <button type="button" onclick="clearAllRecentRoomsForGV()" style="background:none; border:none; color:#B71C1C; font-size:0.75rem; font-weight:900; cursor:pointer; text-decoration:underline;">🧹 Xóa danh sách cũ</button>
+                        </div>
                         <div class="recent-rooms-list" id="recentRoomsList"></div>
                     </div>
                 </div>
@@ -1631,12 +1634,31 @@
     function saveRecentRoomForGV(code, className) {
         if (!code) return;
         try {
-            const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]');
-            const filtered = list.filter(x => x.code !== code);
-            filtered.unshift({ code, className: className || 'Lớp 6', time: Date.now() });
-            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered.slice(0, 6)));
+            // Chỉ lưu duy nhất 1 phòng gần nhất trên máy này (không tích tụ danh sách cũ)
+            const single = [{ code: String(code).toUpperCase(), className: className || 'Lớp 6', time: Date.now() }];
+            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(single));
         } catch {}
         renderRecentRoomsForGV();
+    }
+
+    function removeRecentRoomForGV(code) {
+        if (!code) return;
+        try {
+            const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]');
+            const filtered = list.filter(x => x.code !== String(code).toUpperCase());
+            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered));
+        } catch {}
+        renderRecentRoomsForGV();
+    }
+
+    function clearAllRecentRoomsForGV() {
+        localStorage.removeItem(LS_GV_RECENT_ROOMS);
+        renderRecentRoomsForGV();
+        const toast = document.getElementById('gvToast');
+        if (toast) {
+            toast.style.color = '#0B6E46';
+            toast.textContent = '🧹 Đã xóa toàn bộ danh sách phòng cũ trên máy này!';
+        }
     }
 
     function renderRecentRoomsForGV() {
@@ -1644,9 +1666,14 @@
         const listEl = document.getElementById('recentRoomsList');
         let list = [];
         try { list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || '[]'); } catch {}
-        if (list.length === 0) { wrap.classList.add('hidden'); return; }
+        // Tự động loại bỏ các phòng đã đóng và chỉ giữ tối đa 1 phòng gần nhất
+        const cleaned = list.filter(item => item && item.code && !isRoomClosedLocally(item.code)).slice(0, 1);
+        if (cleaned.length !== list.length) {
+            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(cleaned));
+        }
+        if (cleaned.length === 0) { wrap.classList.add('hidden'); return; }
         wrap.classList.remove('hidden');
-        listEl.innerHTML = list.map(item => `
+        listEl.innerHTML = cleaned.map(item => `
             <button type="button" class="recent-room-chip" onclick="quickRejoinRoom('${escapeHtml(item.code)}')">
                 ${escapeHtml(item.code)} (${escapeHtml(item.className)})
             </button>
@@ -1747,6 +1774,7 @@
                     }
                     await window.FirebaseBridge.closeRoom(prevCode);
                     markRoomClosed(prevCode, clientUniqueIP);
+                    removeRecentRoomForGV(prevCode);
                 }
             }
 
@@ -1827,6 +1855,7 @@
 
             await window.FirebaseBridge.closeRoom(roomCode, oldIps);
             markRoomClosed(roomCode, clientUniqueIP);
+            removeRecentRoomForGV(roomCode);
             retireIps(oldIps);
 
             // Cấp lại IP phiên mới để không giữ IP cũ
@@ -2432,5 +2461,5 @@
 </script>
 </body>
 </html>
-55ex2-mau-duong-v5.html
-Đang hiển thị 55ex2-mau-duong-v5.html.
+55ex2-mau-duong-v6.html
+Đang hiển thị 55ex2-mau-duong-v6.html.

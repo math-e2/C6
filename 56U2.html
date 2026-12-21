@@ -16,6 +16,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    input, select, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -354,7 +359,7 @@
       border-color: transparent transparent transparent #fef08a;
     }
 
-    /* ==================== MỤC D (13 BƯỚC: 1->9 SƠ ĐỒ + 10->13 4 BƯỚC GÓC DƯỚI TRÁI) ==================== */
+    /* ==================== MỤC D ==================== */
     .d-header-bar {
       display: flex;
       align-items: center;
@@ -421,7 +426,6 @@
       border: 2px solid #cbd5e1;
     }
 
-    /* Sân khấu sơ đồ tham chiếu */
     .d-canvas-stage {
       position: relative;
       flex: 1;
@@ -434,7 +438,6 @@
       cursor: pointer;
     }
 
-    /* Lớp bọc sơ đồ chữ L: Ở bước 8 chạy animation thu gọn chéo về góc trên trái màn hình */
     #d-l-diagram-layer {
       position: absolute;
       inset: 0;
@@ -453,7 +456,6 @@
       box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
     }
 
-    /* Hộp tóm tắt 4 bước ở khoảng trống dưới góc trái (Bước 10 -> 13) */
     #d-bottom-left-steps {
       position: absolute;
       left: 14px;
@@ -504,7 +506,6 @@
       flex-shrink: 0;
     }
 
-    /* Sơ đồ ghép tạo trung gian bên phải xuất hiện từ bước 8 */
     #d-cross-bridge-panel {
       position: absolute;
       right: 16px;
@@ -579,7 +580,6 @@
       visibility: visible !important;
     }
 
-    /* 3 Khối phân số */
     .ref-frac-card {
       position: absolute;
       width: 215px;
@@ -672,7 +672,6 @@
       color: #15803d;
     }
 
-    /* Click 7: Làm nổi bật rực rỡ Trạm trung gian */
     #node-mid.hero-glow {
       transform: scale(1.2) !important;
       background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%) !important;
@@ -907,7 +906,7 @@
       }
     }
 
-    /* ==================== MỤC S (CHỈ GHI TITLE CÁC BƯỚC VÀ ĐỂ TRỐNG CHO HS TỰ LÀM BÀI) ==================== */
+    /* ==================== MỤC S (Ô PHÂN SỐ TRỐNG CHO HỌC SINH TỰ NHẬP) ==================== */
     .s-header-bar {
       display: flex;
       align-items: center;
@@ -916,14 +915,49 @@
       flex-shrink: 0;
     }
 
+    .s-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .s-note-pill {
       background: #f3e8ff;
       color: #6b21a8;
       border: 2px solid #c084fc;
       border-radius: 999px;
-      padding: 6px 16px;
-      font-size: 15.5px;
+      padding: 6px 14px;
+      font-size: 14.5px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .s-action-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: Tahoma, sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .s-action-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .s-action-btn.check {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(21, 128, 61, 0.28);
+    }
+
+    .s-action-btn.clear {
+      background: #ffffff;
+      color: #475569;
+      border: 2px solid #cbd5e1;
     }
 
     .s-steps-col {
@@ -939,14 +973,15 @@
       border: 2.5px solid #cbd5e1;
       border-left: 10px solid #7c3aed;
       border-radius: 16px;
-      padding: 12px 20px;
-      font-size: 20px;
+      padding: 10px 18px;
+      font-size: 19px;
       color: #1e293b;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
     }
 
     .s-step-card.b1 { border-left-color: #dc2626; }
@@ -954,24 +989,35 @@
     .s-step-card.b3 { border-left-color: #16a34a; }
     .s-step-card.b4 { border-left-color: #d97706; background: #fffbeb; border-color: #fcd34d; }
 
+    .s-step-card.is-correct {
+      border-color: #22c55e;
+      background-color: #f0fdf4;
+    }
+
+    .s-step-card.is-wrong {
+      border-color: #ef4444;
+      background-color: #fef2f2;
+    }
+
     .s-step-title-group {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      min-width: 350px;
+      min-width: 315px;
+      flex-shrink: 0;
     }
 
     .s-step-main-title {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       color: #0f172a;
     }
 
     .s-step-sub-hint {
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #64748b;
       padding-left: 2px;
@@ -980,36 +1026,145 @@
     .s-tag {
       background: #7c3aed;
       color: #ffffff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 9px;
       flex-shrink: 0;
     }
 
-    /* Ô trống viết bài cho học sinh tự làm */
     .student-work-blank {
       flex: 1;
-      min-height: 64px;
+      min-height: 84px;
       border-radius: 12px;
-      border: 2.5px dashed #94a3b8;
-      background: repeating-linear-gradient(
-        to bottom,
-        #f8fafc 0px,
-        #f8fafc 30px,
-        #e2e8f0 31px
-      );
+      border: 2px dashed #94a3b8;
+      background: #f8fafc;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      padding: 6px 16px;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      cursor: default;
+      flex-wrap: nowrap;
     }
 
-    .student-work-label {
-      font-size: 14px;
+    .s-step-card.is-correct .student-work-blank {
+      border-color: #22c55e;
+      background: #ffffff;
+    }
+
+    .s-step-card.is-wrong .student-work-blank {
+      border-color: #ef4444;
+      background: #ffffff;
+    }
+
+    /* Ô phân số tự nhập */
+    .frac-input-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+    }
+
+    .frac-num,
+    .frac-den {
+      width: 54px;
+      height: 32px;
+      text-align: center;
+      font-family: Tahoma, sans-serif;
+      font-size: 20px;
       font-weight: 700;
-      color: #94a3b8;
-      font-style: italic;
+      color: #0f172a;
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .frac-input-box.compact .frac-num,
+    .frac-input-box.compact .frac-den {
+      width: 46px;
+      height: 30px;
+      font-size: 18px;
+    }
+
+    .frac-num:focus,
+    .frac-den:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .frac-input-bar {
+      width: 58px;
+      height: 3px;
+      background: #1e293b;
+      border-radius: 2px;
+    }
+
+    .frac-input-box.compact .frac-input-bar {
+      width: 50px;
+    }
+
+    /* Ô chọn dấu so sánh */
+    .cmp-select {
+      width: 44px;
+      height: 38px;
+      text-align: center;
+      text-align-last: center;
+      font-family: Tahoma, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #b91c1c;
+      background: #fff7ed;
+      border: 2px solid #f59e0b;
+      border-radius: 9px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .cmp-select.compact {
+      width: 38px;
+      height: 34px;
+      font-size: 20px;
+    }
+
+    .cmp-select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .s-arrow-sym {
+      font-size: 24px;
+      font-weight: 700;
+      color: #334155;
+      margin: 0 2px;
+    }
+
+    .s-work-hint {
+      font-size: 15px;
+      font-weight: 700;
+      color: #64748b;
+      margin-right: 4px;
+    }
+
+    .s-status-badge {
+      font-size: 18px;
+      font-weight: 700;
+      margin-left: auto;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    #s-feedback-bar {
+      min-height: 28px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
     }
 
     /* ==================== MỤC C ==================== */
@@ -1232,10 +1387,9 @@
         </div>
       </div>
 
-      <!-- ==================== MỤC D (13 BƯỚC: 1->9 SƠ ĐỒ + 10->13 4 BƯỚC GÓC DƯỚI TRÁI) ==================== -->
+      <!-- ==================== MỤC D ==================== -->
       <div id="panel-D" class="mode-panel">
         <div class="paper-board">
-          <!-- Thanh tiêu đề & Điều khiển bước D -->
           <div class="d-header-bar">
             <div class="problem-row">
               <span>So sánh hai phân số</span>
@@ -1251,12 +1405,8 @@
             </div>
           </div>
 
-          <!-- Khung sân khấu tọa độ 2D -->
           <div class="d-canvas-stage">
-
-            <!-- Lớp bọc sơ đồ chữ L (Ở bước 8 thu nhỏ chạy chéo về góc trên trái màn hình) -->
             <div id="d-l-diagram-layer">
-              <!-- Lớp mũi tên & luồng sáng SVG -->
               <svg class="d-svg-layer" viewBox="0 0 1009 560" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
@@ -1282,7 +1432,6 @@
                 <polyline id="svg-l-glow" class="d-scene-el l-light-flow" points="252,94 853,94 853,348" />
               </svg>
 
-              <!-- Trên - Trái: XUẤT PHÁT 19/48 -->
               <div id="node-start" class="ref-frac-card">
                 <div class="ref-card-label">XUẤT PHÁT</div>
                 <span class="frac lg">
@@ -1292,7 +1441,6 @@
                 </span>
               </div>
 
-              <!-- Trên - Phải: TRẠM TRUNG GIAN -->
               <div id="node-mid" class="ref-frac-card d-scene-el">
                 <div class="hero-badge">⭐ TRẠM TRUNG GIAN</div>
                 <div class="ref-card-label">TRẠM TRUNG GIAN</div>
@@ -1310,7 +1458,6 @@
                 </span>
               </div>
 
-              <!-- Dưới - Phải: ĐÍCH ĐẾN 22/37 -->
               <div id="node-target" class="ref-frac-card">
                 <div class="ref-card-label">ĐÍCH ĐẾN</div>
                 <span class="frac lg">
@@ -1366,7 +1513,6 @@
               </div>
             </div>
 
-            <!-- Bước 10 -> 13: 4 Bước tóm tắt lần lượt xuất hiện ở khoảng trống dưới góc trái -->
             <div id="d-bottom-left-steps">
               <div id="d-mini-b1" class="d-mini-step-card b1">
                 <span class="d-mini-badge" style="background:#dc2626;">B1</span>
@@ -1386,7 +1532,6 @@
               </div>
             </div>
 
-            <!-- Bước 8 & 9: Sơ đồ ghép tạo trung gian bên phải -->
             <div id="d-cross-bridge-panel">
               <div class="d-cross-title">🌉 Sơ đồ ghép tạo phân số trung gian</div>
               <svg viewBox="0 0 420 330" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -1399,7 +1544,6 @@
                   </marker>
                 </defs>
 
-                <!-- NHỊP 2 (Bước 9): Tầng trên ghép chéo tạo trung gian -->
                 <g id="cross-step-top" class="cross-sub-step">
                   <rect x="44" y="16" width="88" height="92" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2.2" />
                   <text x="88" y="51" font-family="Tahoma, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="middle">19</text>
@@ -1422,7 +1566,6 @@
                   <line x1="210" y1="78" x2="210" y2="174" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5 4" />
                 </g>
 
-                <!-- NHỊP 1 (Bước 8): Chuỗi bất đẳng thức 19/48 < 22/48 < 22/37 -->
                 <g id="cross-step-bottom" class="cross-sub-step">
                   <rect x="36" y="186" width="90" height="96" rx="15" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" />
                   <text x="81" y="223" font-family="Tahoma, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">19</text>
@@ -1448,12 +1591,11 @@
                 </g>
               </svg>
             </div>
-
           </div>
         </div>
       </div>
 
-      <!-- ==================== MỤC S (CHỈ GHI TITLE CÁC BƯỚC VÀ ĐỂ TRỐNG CHO HS TỰ LÀM BÀI) ==================== -->
+      <!-- ==================== MỤC S (Ô PHÂN SỐ TRỐNG CHO HỌC SINH TỰ NHẬP) ==================== -->
       <div id="panel-S" class="mode-panel">
         <div class="paper-board">
           <div class="s-header-bar reveal-item" data-step="1">
@@ -1463,11 +1605,16 @@
               <span>và</span>
               <span class="frac md"><span>22</span><span class="frac-bar"></span><span>37</span></span>
             </div>
-            <div class="s-note-pill">✍️ Học sinh tự trình bày theo các bước</div>
+            <div class="s-actions" onclick="event.stopPropagation()">
+              <span class="s-note-pill">✍️ Tự điền phân số</span>
+              <button class="s-action-btn check" onclick="checkSAnswers(event)">✔ Kiểm tra</button>
+              <button class="s-action-btn clear" onclick="clearSInputs(event)">↺ Xóa bài</button>
+            </div>
           </div>
 
           <div class="s-steps-col">
-            <div class="s-step-card b1 reveal-item" data-step="2">
+            <!-- Bước 1: Ghép tạo phân số trung gian -->
+            <div id="s-card-b1" class="s-step-card b1 reveal-item" data-step="2">
               <div class="s-step-title-group">
                 <div class="s-step-main-title">
                   <span class="s-tag" style="background:#dc2626;">Bước 1</span>
@@ -1475,47 +1622,134 @@
                 </div>
                 <div class="s-step-sub-hint">(Tử lớn - mẫu lớn hoặc tử bé - mẫu bé)</div>
               </div>
-              <div class="student-work-blank">
-                <span class="student-work-label">Phần tự làm của học sinh...</span>
+              <div class="student-work-blank" onclick="event.stopPropagation()">
+                <span class="s-work-hint">Phân số trung gian:</span>
+                <div class="frac-input-box">
+                  <input id="s-b1-n" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số trung gian" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b1-d" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số trung gian" />
+                </div>
+                <span id="s-status-b1" class="s-status-badge"></span>
               </div>
             </div>
 
-            <div class="s-step-card b2 reveal-item" data-step="3">
+            <!-- Bước 2: So sánh cùng mẫu -->
+            <div id="s-card-b2" class="s-step-card b2 reveal-item" data-step="3">
               <div class="s-step-title-group">
                 <div class="s-step-main-title">
                   <span class="s-tag" style="background:#2563eb;">Bước 2</span>
                   <span>So sánh cùng mẫu</span>
                 </div>
               </div>
-              <div class="student-work-blank">
-                <span class="student-work-label">Phần tự làm của học sinh...</span>
+              <div class="student-work-blank" onclick="event.stopPropagation()">
+                <div class="frac-input-box">
+                  <input id="s-b2-n1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 1 bước 2" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b2-d1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 1 bước 2" />
+                </div>
+                <select id="s-b2-op" class="cmp-select" aria-label="Dấu so sánh bước 2">
+                  <option value=""></option>
+                  <option value="<">&lt;</option>
+                  <option value=">">&gt;</option>
+                  <option value="=">=</option>
+                </select>
+                <div class="frac-input-box">
+                  <input id="s-b2-n2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 2 bước 2" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b2-d2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 2 bước 2" />
+                </div>
+                <span id="s-status-b2" class="s-status-badge"></span>
               </div>
             </div>
 
-            <div class="s-step-card b3 reveal-item" data-step="4">
+            <!-- Bước 3: So sánh khác mẫu (cùng tử) -->
+            <div id="s-card-b3" class="s-step-card b3 reveal-item" data-step="4">
               <div class="s-step-title-group">
                 <div class="s-step-main-title">
                   <span class="s-tag" style="background:#16a34a;">Bước 3</span>
                   <span>So sánh khác mẫu (cùng tử)</span>
                 </div>
               </div>
-              <div class="student-work-blank">
-                <span class="student-work-label">Phần tự làm của học sinh...</span>
+              <div class="student-work-blank" onclick="event.stopPropagation()">
+                <div class="frac-input-box">
+                  <input id="s-b3-n1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 1 bước 3" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b3-d1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 1 bước 3" />
+                </div>
+                <select id="s-b3-op" class="cmp-select" aria-label="Dấu so sánh bước 3">
+                  <option value=""></option>
+                  <option value="<">&lt;</option>
+                  <option value=">">&gt;</option>
+                  <option value="=">=</option>
+                </select>
+                <div class="frac-input-box">
+                  <input id="s-b3-n2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 2 bước 3" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b3-d2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 2 bước 3" />
+                </div>
+                <span id="s-status-b3" class="s-status-badge"></span>
               </div>
             </div>
 
-            <div class="s-step-card b4 reveal-item" data-step="5">
+            <!-- Bước 4: So sánh bắc cầu & Kết luận -->
+            <div id="s-card-b4" class="s-step-card b4 reveal-item" data-step="5">
               <div class="s-step-title-group">
                 <div class="s-step-main-title">
                   <span class="s-tag" style="background:#d97706;">Bước 4</span>
                   <span>So sánh bắc cầu &amp; Kết luận</span>
                 </div>
               </div>
-              <div class="student-work-blank">
-                <span class="student-work-label">Phần tự làm của học sinh...</span>
+              <div class="student-work-blank" onclick="event.stopPropagation()">
+                <div class="frac-input-box compact">
+                  <input id="s-b4-n1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 1 bước 4" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b4-d1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 1 bước 4" />
+                </div>
+                <select id="s-b4-op1" class="cmp-select compact" aria-label="Dấu 1 bước 4">
+                  <option value=""></option>
+                  <option value="<">&lt;</option>
+                  <option value=">">&gt;</option>
+                  <option value="=">=</option>
+                </select>
+                <div class="frac-input-box compact">
+                  <input id="s-b4-n2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 2 bước 4" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b4-d2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 2 bước 4" />
+                </div>
+                <select id="s-b4-op2" class="cmp-select compact" aria-label="Dấu 2 bước 4">
+                  <option value=""></option>
+                  <option value="<">&lt;</option>
+                  <option value=">">&gt;</option>
+                  <option value="=">=</option>
+                </select>
+                <div class="frac-input-box compact">
+                  <input id="s-b4-n3" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 3 bước 4" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b4-d3" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 3 bước 4" />
+                </div>
+                <span class="s-arrow-sym">⇒</span>
+                <div class="frac-input-box compact">
+                  <input id="s-b4-cn1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số kết luận 1" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b4-cd1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số kết luận 1" />
+                </div>
+                <select id="s-b4-cop" class="cmp-select compact" aria-label="Dấu kết luận">
+                  <option value=""></option>
+                  <option value="<">&lt;</option>
+                  <option value=">">&gt;</option>
+                  <option value="=">=</option>
+                </select>
+                <div class="frac-input-box compact">
+                  <input id="s-b4-cn2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số kết luận 2" />
+                  <span class="frac-input-bar"></span>
+                  <input id="s-b4-cd2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số kết luận 2" />
+                </div>
+                <span id="s-status-b4" class="s-status-badge"></span>
               </div>
             </div>
           </div>
+
+          <div id="s-feedback-bar"></div>
         </div>
       </div>
 
@@ -1659,7 +1893,6 @@
       if (counterEl) counterEl.textContent = `Bước ${step}/13`;
       if (nextBtn) nextBtn.disabled = step >= 13;
 
-      // ① (Click 1): Đường chéo đỏ đứt nét + vòng tròn dấu X đỏ + hộp chú thích đỏ nổi bật
       const diagRed = document.getElementById("svg-diag-red");
       const xMarkS1 = document.getElementById("x-mark-s1");
       const calloutS1 = document.getElementById("callout-s1");
@@ -1669,7 +1902,6 @@
       xMarkS1.classList.toggle("active", step >= 1);
       calloutS1.classList.toggle("active", step >= 1);
 
-      // ② (Click 2): Highlight mẫu 48 + mũi tên xanh dương ngang + dòng "Bước 1: Giữ mẫu 48, tăng tử (19 → 22)" + ô trống ?/?
       const den48Start = document.getElementById("den-48-start");
       const horizBlue = document.getElementById("svg-horiz-blue");
       const nodeMid = document.getElementById("node-mid");
@@ -1680,14 +1912,11 @@
       nodeMid.classList.toggle("active", step >= 2);
       labelS2Top.classList.toggle("active", step >= 2);
 
-      // ③ (Click 3): Mở phân số 22/48 trong khung TRẠM TRUNG GIAN
       nodeMid.classList.toggle("revealed", step >= 3);
 
-      // ④ (Click 4): Hiện hộp xanh lá "Cùng mẫu => 19/48 < 22/48"
       const pillS2Bottom = document.getElementById("pill-s2-bottom");
       pillS2Bottom.classList.toggle("active", step >= 4);
 
-      // ⑤ (Click 5): Highlight tử 22 + mũi tên xanh lá thẳng đứng + dòng "Bước 2: Giữ tử 22, giảm mẫu (48 → 37)"
       const num22Mid = document.getElementById("num-22-mid");
       const vertGreen = document.getElementById("svg-vert-green");
       const labelS3Side = document.getElementById("label-s3-side");
@@ -1696,11 +1925,9 @@
       vertGreen.classList.toggle("active", step >= 5);
       labelS3Side.classList.toggle("active", step >= 5);
 
-      // ⑥ (Click 6): Hiện hộp xanh lá "Cùng tử => 22/48 < 22/37"
       const pillS3Side = document.getElementById("pill-s3-side");
       pillS3Side.classList.toggle("active", step >= 6);
 
-      // ⑦ (Click 7): Làm nổi bật rực rỡ Trạm trung gian + huy hiệu + luồng sáng + khung "Kết luận bắc cầu"
       const lGlow = document.getElementById("svg-l-glow");
       const conclusionBanner = document.getElementById("d-conclusion-banner");
 
@@ -1708,8 +1935,6 @@
       lGlow.classList.toggle("active", step >= 7);
       conclusionBanner.classList.toggle("active", step >= 7);
 
-      // ⑧ (Click 8): Thu nhỏ sơ đồ chữ L trượt chéo về góc trên trái + mở khung phải với 19/48 < 22/48 < 22/37
-      // ⑨ (Click 9): Hiện thêm hiệu ứng ghép tạo trung gian ở tầng trên của khung phải
       const lDiagramLayer = document.getElementById("d-l-diagram-layer");
       const crossBridgePanel = document.getElementById("d-cross-bridge-panel");
       const crossStepBottom = document.getElementById("cross-step-bottom");
@@ -1720,7 +1945,6 @@
       crossStepBottom.classList.toggle("shown", step >= 8);
       crossStepTop.classList.toggle("shown", step >= 9);
 
-      // ⑩ -> ⑬ (Click 10 -> 13): Hiện lần lượt 4 bước tóm tắt ở khoảng trống dưới góc trái
       document.getElementById("d-mini-b1").classList.toggle("shown", step >= 10);
       document.getElementById("d-mini-b2").classList.toggle("shown", step >= 11);
       document.getElementById("d-mini-b3").classList.toggle("shown", step >= 12);
@@ -1793,7 +2017,113 @@
       }
     }
 
-    // Hỗ trợ thao tác vuốt (Swipe trái/phải) trên màn hình cảm ứng, máy tính bảng và bảng tương tác
+    /* ==================== KIỂM TRA BÀI LÀM MỤC S ==================== */
+    function valOf(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function setCardState(stepKey, isCorrect) {
+      const card = document.getElementById("s-card-" + stepKey);
+      const badge = document.getElementById("s-status-" + stepKey);
+      card.classList.remove("is-correct", "is-wrong");
+      if (isCorrect) {
+        card.classList.add("is-correct");
+        badge.textContent = "✅";
+      } else {
+        card.classList.add("is-wrong");
+        badge.textContent = "❌";
+      }
+    }
+
+    function isPairMatch(n1, d1, op, n2, d2, targetA, targetB) {
+      const left = `${n1}/${d1}`;
+      const right = `${n2}/${d2}`;
+      const a = `${targetA[0]}/${targetA[1]}`;
+      const b = `${targetB[0]}/${targetB[1]}`;
+      return (left === a && right === b && op === "<") ||
+             (left === b && right === a && op === ">");
+    }
+
+    function checkSAnswers(e) {
+      if (e) e.stopPropagation();
+      stageState.steps.S = stageState.maxSteps.S;
+      renderSteps();
+
+      const midN = valOf("s-b1-n");
+      const midD = valOf("s-b1-d");
+      const midFrac = `${midN}/${midD}`;
+      const b1Ok = (midFrac === "22/48" || midFrac === "19/37");
+
+      let b2Ok = false;
+      let b3Ok = false;
+      let b4Ok = false;
+
+      const b2n1 = valOf("s-b2-n1"), b2d1 = valOf("s-b2-d1"), b2op = valOf("s-b2-op");
+      const b2n2 = valOf("s-b2-n2"), b2d2 = valOf("s-b2-d2");
+
+      const b3n1 = valOf("s-b3-n1"), b3d1 = valOf("s-b3-d1"), b3op = valOf("s-b3-op");
+      const b3n2 = valOf("s-b3-n2"), b3d2 = valOf("s-b3-d2");
+
+      const b4n1 = valOf("s-b4-n1"), b4d1 = valOf("s-b4-d1"), b4op1 = valOf("s-b4-op1");
+      const b4n2 = valOf("s-b4-n2"), b4d2 = valOf("s-b4-d2"), b4op2 = valOf("s-b4-op2");
+      const b4n3 = valOf("s-b4-n3"), b4d3 = valOf("s-b4-d3");
+      const cn1 = valOf("s-b4-cn1"), cd1 = valOf("s-b4-cd1"), cop = valOf("s-b4-cop");
+      const cn2 = valOf("s-b4-cn2"), cd2 = valOf("s-b4-cd2");
+
+      const conclOk = isPairMatch(cn1, cd1, cop, cn2, cd2, [19, 48], [22, 37]);
+
+      if (midFrac === "22/48") {
+        b2Ok = isPairMatch(b2n1, b2d1, b2op, b2n2, b2d2, [19, 48], [22, 48]);
+        b3Ok = isPairMatch(b3n1, b3d1, b3op, b3n2, b3d2, [22, 48], [22, 37]);
+        const chainOk =
+          (`${b4n1}/${b4d1}` === "19/48" && b4op1 === "<" && `${b4n2}/${b4d2}` === "22/48" && b4op2 === "<" && `${b4n3}/${b4d3}` === "22/37") ||
+          (`${b4n1}/${b4d1}` === "22/37" && b4op1 === ">" && `${b4n2}/${b4d2}` === "22/48" && b4op2 === ">" && `${b4n3}/${b4d3}` === "19/48");
+        b4Ok = chainOk && conclOk;
+      } else if (midFrac === "19/37") {
+        b2Ok = isPairMatch(b2n1, b2d1, b2op, b2n2, b2d2, [19, 37], [22, 37]);
+        b3Ok = isPairMatch(b3n1, b3d1, b3op, b3n2, b3d2, [19, 48], [19, 37]);
+        const chainOk =
+          (`${b4n1}/${b4d1}` === "19/48" && b4op1 === "<" && `${b4n2}/${b4d2}` === "19/37" && b4op2 === "<" && `${b4n3}/${b4d3}` === "22/37") ||
+          (`${b4n1}/${b4d1}` === "22/37" && b4op1 === ">" && `${b4n2}/${b4d2}` === "19/37" && b4op2 === ">" && `${b4n3}/${b4d3}` === "19/48");
+        b4Ok = chainOk && conclOk;
+      }
+
+      setCardState("b1", b1Ok);
+      setCardState("b2", b2Ok);
+      setCardState("b3", b3Ok);
+      setCardState("b4", b4Ok);
+
+      const fb = document.getElementById("s-feedback-bar");
+      if (b1Ok && b2Ok && b3Ok && b4Ok) {
+        fb.style.color = "#15803d";
+        fb.textContent = "🎉 Xuất sắc! Bạn đã hoàn thành đúng cả 4 bước.";
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.textContent = "Kiểm tra lại các bước có dấu ❌ (gợi ý phân số trung gian: 22/48 hoặc 19/37).";
+      }
+    }
+
+    function clearSInputs(e) {
+      if (e) e.stopPropagation();
+      document.querySelectorAll("#panel-S input").forEach(el => { el.value = ""; });
+      document.querySelectorAll("#panel-S select").forEach(el => { el.value = ""; });
+      ["b1", "b2", "b3", "b4"].forEach(k => {
+        const card = document.getElementById("s-card-" + k);
+        card.classList.remove("is-correct", "is-wrong");
+        document.getElementById("s-status-" + k).textContent = "";
+      });
+      const fb = document.getElementById("s-feedback-bar");
+      fb.textContent = "";
+    }
+
+    // Chỉ cho phép nhập chữ số trong các ô tử/mẫu số của mục S
+    document.querySelectorAll("#panel-S .frac-num, #panel-S .frac-den").forEach(input => {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^0-9]/g, "");
+      });
+    });
+
+    // Hỗ trợ thao tác vuốt (Swipe trái/phải) trên màn hình cảm ứng
     let touchStartX = 0;
     let touchStartY = 0;
     const stageEl = document.getElementById("stage");
@@ -1819,6 +2149,9 @@
     }
 
     document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
       if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
         e.preventDefault();
         nextStep();
@@ -1842,3 +2175,5 @@
   </script>
 </body>
 </html>
+56U2_v2.html
+Đang hiển thị 56U2_v2.html.

@@ -1253,6 +1253,105 @@
             background: var(--accent-hover);
         }
 
+        /* Khung lịch sử chia theo từng học sinh */
+        .gv-history-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .gv-student-hist-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border-medium);
+            border-left: 5px solid var(--accent);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .gv-student-hist-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 11px 16px;
+            background: var(--surface-subtle);
+            border-bottom: 1.5px solid var(--border-light);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .gv-student-hist-header:hover {
+            background: var(--surface-muted);
+        }
+
+        .gv-student-hist-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .gv-student-hist-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #FFFFFF;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .gv-student-hist-name {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .gv-student-hist-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .gv-student-hist-stats {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .gv-student-hist-toggle {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-left: 4px;
+        }
+
+        .gv-student-hist-body {
+            overflow-x: auto;
+        }
+
+        .gv-student-hist-body.collapsed {
+            display: none;
+        }
+
+        .gv-empty-hist {
+            text-align: center;
+            padding: 26px 16px;
+            color: var(--text-muted);
+            font-weight: 600;
+            background: var(--surface-subtle);
+            border: 1.5px dashed var(--border-medium);
+            border-radius: var(--radius-md);
+        }
+
         /* Modal đóng phòng */
         .modal-backdrop {
             position: fixed;
@@ -1550,26 +1649,10 @@
             </div>
         </div>
 
-        <div class="table-scroll">
-            <table class="gv-table">
-                <thead>
-                    <tr>
-                        <th>Thời gian</th>
-                        <th>Học sinh</th>
-                        <th>Câu</th>
-                        <th>Phần HS đã nhập (TSNT ⇒ BCNN ⇒ MSC | Quy đồng)</th>
-                        <th>Đáp án chuẩn</th>
-                        <th style="text-align:center;">Kết quả</th>
-                    </tr>
-                </thead>
-                <tbody id="gvAnswersTbody">
-                    <tr>
-                        <td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">
-                            Chưa có lượt nhấn "Kiểm tra & Chấm điểm" nào từ học sinh.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="gv-history-groups" id="gvAnswersGrouped">
+            <div class="gv-empty-hist">
+                Chưa có lượt nhấn "Kiểm tra & Chấm điểm" nào từ học sinh.
+            </div>
         </div>
     </div>
 </div>
@@ -1969,6 +2052,18 @@
         teacherRejoinOldRoom();
     }
 
+    sessionState.collapsedStudents = new Set();
+
+    function toggleStudentHistCard(studentKey) {
+        if (sessionState.collapsedStudents.has(studentKey)) {
+            sessionState.collapsedStudents.delete(studentKey);
+        } else {
+            sessionState.collapsedStudents.add(studentKey);
+        }
+        const snap = sessionState.lastTeacherSnapshot;
+        renderTeacherTables(snap.meta, snap.students, snap.answers);
+    }
+
     function setAnswerFilter(filterType) {
         sessionState.answerFilter = filterType;
         document.querySelectorAll("#answerFilterPills .filter-pill").forEach(btn => {
@@ -2283,43 +2378,102 @@
         if (sessionState.answerFilter === "WRONG") filteredAns = wrongAns;
         else if (sessionState.answerFilter === "CORRECT") filteredAns = correctAns;
 
-        const ansBody = document.getElementById("gvAnswersTbody");
-        if (filteredAns.length === 0) {
-            ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">Chưa có dữ liệu phù hợp trong mục này.</td></tr>`;
-        } else {
-            ansBody.innerHTML = filteredAns.map(item => {
-                const timeStr = item.answered_at
-                    ? new Date(item.answered_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-                    : "--:--";
+        const groupedWrap = document.getElementById("gvAnswersGrouped");
+        if (groupedWrap) {
+            if (filteredAns.length === 0) {
+                groupedWrap.innerHTML = `<div class="gv-empty-hist">Chưa có dữ liệu phù hợp trong mục này.</div>`;
+            } else {
+                const groupsMap = new Map();
+                filteredAns.forEach(item => {
+                    const key = item.student_id || item.student_name || "unknown";
+                    if (!groupsMap.has(key)) {
+                        const stInfo = (studentsMap && studentsMap[item.student_id]) || null;
+                        groupsMap.set(key, {
+                            key,
+                            name: (stInfo && stInfo.name) || item.student_name || "Học sinh",
+                            ip: (stInfo && stInfo.ip) || "",
+                            score: stInfo ? Number(stInfo.score || 0) : null,
+                            items: []
+                        });
+                    }
+                    groupsMap.get(key).items.push(item);
+                });
 
-                const isIncomplete = item.status_type === "INCOMPLETE";
-                let badge = `<span class="tag-ok">✔ ĐÚNG</span>`;
-                if (!item.is_correct) {
-                    badge = isIncomplete
-                        ? `<span class="tag-warn">⚠ THIẾU Ô</span>`
-                        : `<span class="tag-err">✘ NHẬP SAI</span>`;
-                }
+                const groups = Array.from(groupsMap.values());
+                groupedWrap.innerHTML = groups.map((g, idx) => {
+                    const okCount = g.items.filter(x => x.is_correct).length;
+                    const errCount = g.items.length - okCount;
+                    const isCollapsed = sessionState.collapsedStudents && sessionState.collapsedStudents.has(g.key);
+                    const initial = (g.name.trim()[0] || "H").toUpperCase();
 
-                const errorNoteHtml = (!item.is_correct && item.error_detail)
-                    ? `<div style="font-size:0.75rem; color:var(--danger); font-weight:600; margin-top:3px;">↳ ${escapeHtml(item.error_detail)}</div>`
-                    : "";
+                    const rowsHtml = g.items.map(item => {
+                        const timeStr = item.answered_at
+                            ? new Date(item.answered_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                            : "--:--";
 
-                const qLabel = item.question_id === 3 ? "Câu 3★" : `Câu ${item.question_id}`;
+                        const isIncomplete = item.status_type === "INCOMPLETE";
+                        let badge = `<span class="tag-ok">✔ ĐÚNG</span>`;
+                        if (!item.is_correct) {
+                            badge = isIncomplete
+                                ? `<span class="tag-warn">⚠ THIẾU Ô</span>`
+                                : `<span class="tag-err">✘ NHẬP SAI</span>`;
+                        }
 
-                return `
-                    <tr class="${item.is_correct ? "" : "row-wrong"}">
-                        <td style="font-size:0.78rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">${timeStr}</td>
-                        <td style="font-weight:700;">${escapeHtml(item.student_name || "")}</td>
-                        <td style="font-weight:700; color:${item.question_id === 3 ? "var(--purple)" : "var(--accent)"};">${qLabel}</td>
-                        <td>
-                            <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; font-weight:600; color:${item.is_correct ? "var(--success)" : "var(--danger)"};">${escapeHtml(item.submitted || "")}</div>
-                            ${errorNoteHtml}
-                        </td>
-                        <td style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; font-weight:600; color:var(--text-secondary);">${escapeHtml(item.expected || "")}</td>
-                        <td style="text-align:center;">${badge}</td>
-                    </tr>
-                `;
-            }).join("");
+                        const errorNoteHtml = (!item.is_correct && item.error_detail)
+                            ? `<div style="font-size:0.75rem; color:var(--danger); font-weight:600; margin-top:3px;">↳ ${escapeHtml(item.error_detail)}</div>`
+                            : "";
+
+                        const qLabel = item.question_id === 3 ? "Câu 3★" : `Câu ${item.question_id}`;
+
+                        return `
+                            <tr class="${item.is_correct ? "" : "row-wrong"}">
+                                <td style="font-size:0.78rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace; white-space:nowrap;">${timeStr}</td>
+                                <td style="font-weight:700; color:${item.question_id === 3 ? "var(--purple)" : "var(--accent)"}; white-space:nowrap;">${qLabel}</td>
+                                <td>
+                                    <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; font-weight:600; color:${item.is_correct ? "var(--success)" : "var(--danger)"};">${escapeHtml(item.submitted || "")}</div>
+                                    ${errorNoteHtml}
+                                </td>
+                                <td style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; font-weight:600; color:var(--text-secondary);">${escapeHtml(item.expected || "")}</td>
+                                <td style="text-align:center; white-space:nowrap;">${badge}</td>
+                            </tr>
+                        `;
+                    }).join("");
+
+                    return `
+                        <div class="gv-student-hist-card">
+                            <div class="gv-student-hist-header" onclick="toggleStudentHistCard('${escapeHtml(g.key)}')">
+                                <div class="gv-student-hist-left">
+                                    <span class="gv-student-hist-avatar">${idx + 1}</span>
+                                    <div>
+                                        <div class="gv-student-hist-name">${escapeHtml(g.name)}</div>
+                                        ${g.ip ? `<div class="gv-student-hist-meta">IP: ${escapeHtml(g.ip)}</div>` : ""}
+                                    </div>
+                                </div>
+                                <div class="gv-student-hist-stats">
+                                    ${g.score !== null ? `<span class="ip-chip">${g.score}/10đ</span>` : ""}
+                                    <span class="tag-ok">✔ ${okCount}</span>
+                                    <span class="tag-err">✘ ${errCount}</span>
+                                    <span class="gv-student-hist-toggle">${isCollapsed ? "▸ Mở" : "▾ Thu gọn"}</span>
+                                </div>
+                            </div>
+                            <div class="gv-student-hist-body ${isCollapsed ? "collapsed" : ""}">
+                                <table class="gv-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Thời gian</th>
+                                            <th>Câu</th>
+                                            <th>Phần HS đã nhập (TSNT ⇒ BCNN ⇒ MSC | Quy đồng)</th>
+                                            <th>Đáp án chuẩn</th>
+                                            <th style="text-align:center;">Kết quả</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rowsHtml}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
         }
     }
 

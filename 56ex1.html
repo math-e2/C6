@@ -4,69 +4,106 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>So Sánh Phân Số Qua Phân Tích Thừa Số Nguyên Tố & BCNN - Toán 6 (Firebase Live)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-cream: #FFFDF2;
-            --card-white: #FFFFFF;
-            --header-gray: #F3F5F8;
-            --border-brown: #3D1E08;
-            --text-dark: #1E1E1E;
-            --frac-blue: #1648B8;
-            --gold-border: #F5CD47;
-            --gold-bg: #FFF9E2;
-            --btn-green: #12A368;
-            --btn-green-hover: #0E8A57;
-            --btn-gray: #EBE8E6;
-            --btn-gray-hover: #DFDBD8;
-            --correct-bg: #E6F8F0;
-            --correct-border: #12A368;
-            --wrong-bg: #FDECEC;
-            --wrong-border: #E03E3E;
-            --adv-purple: #7C3AED;
-            --adv-bg: #F5F3FF;
-            --adv-border: #C4B5FD;
+            --bg-page: #F6F8FB;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --surface-muted: #F1F5F9;
+
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+
+            --border-light: #E2E8F0;
+            --border-medium: #CBD5E1;
+
+            --accent: #2563EB;
+            --accent-hover: #1D4ED8;
+            --accent-soft: #EFF6FF;
+
+            --purple: #7C3AED;
+            --purple-soft: #F5F3FF;
+            --pink: #DB2777;
+
+            --success: #059669;
+            --success-hover: #047857;
+            --success-soft: #ECFDF5;
+            --success-border: #A7F3D0;
+
+            --danger: #DC2626;
+            --danger-soft: #FEF2F2;
+            --danger-border: #FECACA;
+
+            --warning: #D97706;
+            --warning-soft: #FFFBEB;
+            --warning-border: #FDE68A;
+
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.08);
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Nunito', sans-serif;
-            user-select: none;
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
         body {
-            background-color: var(--bg-cream);
-            color: var(--text-dark);
+            background-color: var(--bg-page);
+            background-image: radial-gradient(at 50% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 60%);
+            color: var(--text-primary);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            padding: 16px;
+            padding: 18px 16px 40px;
+            user-select: none;
+        }
+
+        /* Ẩn mũi tên tăng giảm mặc định trong input number để giao diện sạch sẽ */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
         }
 
         .hidden {
             display: none !important;
         }
 
-        /* Thanh trạng thái Firebase góc trên */
+        /* ================= THANH TRẠNG THÁI TRÊN CÙNG ================= */
         .fb-status-pill {
             width: 100%;
-            max-width: 1140px;
+            max-width: 1120px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 12px;
-            background: #2B1608;
-            color: #FFFDF2;
-            padding: 8px 16px;
-            border-radius: 16px;
-            font-size: 0.85rem;
-            font-weight: 800;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-xs);
         }
 
         .fb-indicator {
@@ -76,142 +113,174 @@
         }
 
         .fb-dot {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: #F5CD47;
+            background: var(--warning);
+            transition: background 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .fb-dot.ok { background: #10B981; }
-        .fb-dot.err { background: #EF4444; }
+        .fb-dot.ok {
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+        }
+
+        .fb-dot.err {
+            background: var(--danger);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+        }
+
+        .top-right-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ip-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: var(--surface-muted);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
 
         .mode-switch-btn {
-            background: #FFD54F;
-            color: var(--border-brown);
-            border: 2px solid #FFFDF2;
-            border-radius: 12px;
-            padding: 5px 14px;
-            font-weight: 900;
-            font-size: 0.85rem;
+            background: var(--text-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-weight: 600;
+            font-size: 0.8rem;
             cursor: pointer;
-            transition: transform 0.12s ease;
+            transition: background 0.15s ease, transform 0.15s ease;
         }
 
         .mode-switch-btn:hover {
+            background: #1E293B;
             transform: translateY(-1px);
-            background: #FFE082;
         }
 
-        /* ================= LOBBY CỔNG VÀO PHÒNG ================= */
+        /* ================= 1. CỔNG VÀO PHÒNG HỌC SINH ================= */
         .lobby-card {
             width: 100%;
-            max-width: 540px;
-            background: var(--card-white);
-            border: 4px solid var(--border-brown);
-            border-radius: 26px;
-            padding: 28px 30px;
-            box-shadow: 0 6px 0 var(--border-brown);
+            max-width: 460px;
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 34px 32px;
+            box-shadow: var(--shadow-md);
             margin-top: 12px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 20px;
         }
 
-        .lobby-header { text-align: center; }
+        .lobby-header {
+            text-align: center;
+        }
 
         .lobby-badge {
             display: inline-block;
-            background: #FFD54F;
-            border: 2.5px solid var(--border-brown);
-            color: var(--border-brown);
-            font-weight: 900;
-            font-size: 0.8rem;
-            padding: 4px 12px;
-            border-radius: 12px;
-            margin-bottom: 8px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.74rem;
+            letter-spacing: 0.5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
         }
 
         .lobby-title {
-            font-size: 1.65rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
         }
 
         .lobby-sub {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #555;
-            margin-top: 4px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            line-height: 1.5;
         }
 
         .lobby-alert {
             padding: 12px 14px;
-            border-radius: 14px;
-            font-size: 0.92rem;
-            font-weight: 800;
-            line-height: 1.4;
+            border-radius: var(--radius-md);
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.45;
         }
 
         .lobby-alert.error {
-            background: var(--wrong-bg);
-            border: 2px solid var(--wrong-border);
-            color: #B71C1C;
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
         }
 
         .form-label {
-            font-size: 0.95rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-secondary);
         }
 
         .form-input {
             width: 100%;
             padding: 12px 16px;
-            border: 3px solid var(--border-brown);
-            border-radius: 16px;
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            background: #FFFDF9;
+            border: 1.5px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--surface);
             outline: none;
             user-select: text;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .form-input:focus {
-            border-color: var(--frac-blue);
-            background: #FFFFFF;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         .form-input.room-code {
+            font-family: 'JetBrains Mono', monospace;
             text-transform: uppercase;
             text-align: center;
-            letter-spacing: 3px;
-            font-size: 1.3rem;
-            font-weight: 900;
-            color: var(--frac-blue);
+            letter-spacing: 4px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--accent);
+            background: var(--surface-subtle);
         }
 
         .lobby-divider {
             display: flex;
             align-items: center;
-            gap: 10px;
-            color: #888;
-            font-size: 0.8rem;
-            font-weight: 800;
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .lobby-divider::before,
         .lobby-divider::after {
             content: "";
             flex: 1;
-            border-top: 2px dashed #DDD;
+            border-top: 1px solid var(--border-light);
         }
 
         .lobby-footer {
@@ -219,28 +288,28 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #666;
-            padding-top: 10px;
-            border-top: 2px dashed #EAEAEA;
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding-top: 14px;
+            border-top: 1px solid var(--border-light);
         }
 
-        /* ================= DASHBOARD GIÁO VIÊN ================= */
+        /* ================= 2. DASHBOARD GIÁO VIÊN ================= */
         .teacher-wrapper {
             width: 100%;
-            max-width: 1140px;
+            max-width: 1120px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 18px;
         }
 
         .gv-card {
-            background: var(--card-white);
-            border: 3.5px solid var(--border-brown);
-            border-radius: 22px;
-            padding: 18px 22px;
-            box-shadow: 0 4px 0 var(--border-brown);
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-sm);
         }
 
         .gv-top-header {
@@ -252,9 +321,10 @@
         }
 
         .gv-title {
-            font-size: 1.38rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
         }
 
         .gv-token-bar {
@@ -266,38 +336,58 @@
 
         .gv-small-input {
             padding: 9px 12px;
-            border: 2.5px solid var(--border-brown);
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: 800;
-            background: #FFFDF7;
+            border: 1.5px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--surface);
             outline: none;
             user-select: text;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .gv-small-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
         .gv-btn {
             padding: 9px 14px;
-            border: 2.5px solid var(--border-brown);
-            border-radius: 12px;
-            font-size: 0.9rem;
-            font-weight: 900;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.1s ease;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
-        .gv-btn:active:not(:disabled) { transform: translateY(2px); }
+        .gv-btn:active:not(:disabled) { transform: scale(0.98); }
         .gv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .gv-btn-gold { background: #FFD54F; color: var(--border-brown); }
-        .gv-btn-green { background: var(--btn-green); color: #FFF; }
-        .gv-btn-red { background: #E03E3E; color: #FFF; }
-        .gv-btn-blue { background: #2563EB; color: #FFF; }
-        .gv-btn-gray { background: #EBE8E6; color: var(--text-dark); }
+        .gv-btn-gold { background: var(--warning-soft); color: #92400E; border-color: var(--warning-border); }
+        .gv-btn-gold:hover:not(:disabled) { background: #FEF3C7; }
+
+        .gv-btn-green { background: var(--success); color: #FFF; }
+        .gv-btn-green:hover:not(:disabled) { background: var(--success-hover); }
+
+        .gv-btn-red { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+        .gv-btn-red:hover:not(:disabled) { background: #FEE2E2; }
+
+        .gv-btn-blue { background: var(--accent); color: #FFF; }
+        .gv-btn-blue:hover:not(:disabled) { background: var(--accent-hover); }
+
+        .gv-btn-gray { background: var(--surface-muted); color: var(--text-secondary); border-color: var(--border-light); }
+        .gv-btn-gray:hover:not(:disabled) { background: #E2E8F0; color: var(--text-primary); }
 
         .gv-grid {
             display: grid;
             grid-template-columns: 350px 1fr;
-            gap: 16px;
+            gap: 18px;
         }
 
         @media (max-width: 920px) {
@@ -305,50 +395,52 @@
         }
 
         .gv-section-title {
-            font-size: 1.05rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-secondary);
             text-transform: uppercase;
-            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
         }
 
         .gv-room-box {
-            margin-top: 12px;
-            background: var(--gold-bg);
-            border: 3px solid var(--gold-border);
-            border-radius: 16px;
-            padding: 14px;
+            margin-top: 14px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
 
         .gv-room-code-big {
-            font-size: 1.9rem;
-            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 800;
             letter-spacing: 3px;
-            color: var(--frac-blue);
+            color: var(--accent);
         }
 
         .gv-status-badge {
             display: inline-block;
             padding: 3px 10px;
-            border-radius: 99px;
-            font-size: 0.78rem;
-            font-weight: 900;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
         }
 
-        .gv-status-open { background: #D1FAE5; color: #065F46; border: 1.5px solid #10B981; }
-        .gv-status-closed { background: #FEE2E2; color: #991B1B; border: 1.5px solid #EF4444; }
+        .gv-status-open { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+        .gv-status-closed { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
 
         .gv-share-box {
-            background: #FFFFFF;
-            border: 2px dashed #D1D5DB;
-            border-radius: 10px;
-            padding: 8px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #4B5563;
+            background: var(--surface);
+            border: 1px dashed var(--border-medium);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
             word-break: break-all;
             user-select: text;
         }
@@ -361,153 +453,159 @@
         }
 
         .recent-room-chip {
-            background: #F3F4F6;
-            border: 2px solid #9CA3AF;
-            border-radius: 10px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
             padding: 4px 10px;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #1F2937;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-secondary);
             cursor: pointer;
+            transition: all 0.15s ease;
         }
 
         .recent-room-chip:hover {
-            border-color: var(--frac-blue);
-            background: #EFF6FF;
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .filter-pills {
             display: inline-flex;
-            gap: 6px;
-            background: #F3F5F8;
+            gap: 4px;
+            background: var(--surface-muted);
             padding: 4px;
-            border-radius: 12px;
-            border: 2px solid #D1D5DB;
+            border-radius: 10px;
         }
 
         .filter-pill {
-            padding: 4px 10px;
-            border-radius: 8px;
+            padding: 5px 12px;
+            border-radius: 7px;
             border: none;
             background: transparent;
-            font-size: 0.8rem;
-            font-weight: 900;
-            color: #4B5563;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
             cursor: pointer;
+            transition: all 0.15s ease;
         }
 
         .filter-pill.active {
-            background: var(--border-brown);
-            color: #FFFFFF;
+            background: var(--surface);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-xs);
         }
 
         .table-scroll {
             width: 100%;
             overflow-x: auto;
-            max-height: 380px;
+            max-height: 360px;
             overflow-y: auto;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
         }
 
         table.gv-table {
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
         }
 
         table.gv-table th {
-            background: #F3F5F8;
-            color: var(--border-brown);
-            font-weight: 900;
-            padding: 10px 12px;
-            border-bottom: 3px solid var(--border-brown);
+            background: var(--surface-subtle);
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-light);
             position: sticky;
             top: 0;
             z-index: 2;
         }
 
         table.gv-table td {
-            padding: 10px 12px;
-            border-bottom: 1.5px solid #E5E7EB;
-            font-weight: 700;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-light);
+            font-weight: 500;
             vertical-align: middle;
         }
 
-        table.gv-table tr:hover td { background: #FFFDF5; }
-        table.gv-table tr.row-wrong td { background: #FFF8F8; }
+        table.gv-table tr:last-child td { border-bottom: none; }
+        table.gv-table tr:hover td { background: var(--surface-subtle); }
+        table.gv-table tr.row-wrong td { background: #FFF9F9; }
 
         .tag-ok {
             display: inline-block;
-            background: var(--correct-bg);
-            color: #0B6E46;
-            border: 1.5px solid var(--correct-border);
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid var(--success-border);
             padding: 2px 9px;
-            border-radius: 99px;
-            font-size: 0.8rem;
-            font-weight: 900;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
 
         .tag-err {
             display: inline-block;
-            background: var(--wrong-bg);
-            color: #B71C1C;
-            border: 1.5px solid var(--wrong-border);
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
             padding: 2px 9px;
-            border-radius: 99px;
-            font-size: 0.8rem;
-            font-weight: 900;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
 
         .tag-warn {
             display: inline-block;
-            background: #FEF3C7;
-            color: #92400E;
-            border: 1.5px solid #F59E0B;
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid var(--warning-border);
             padding: 2px 9px;
-            border-radius: 99px;
-            font-size: 0.8rem;
-            font-weight: 900;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
 
         .q-mini-dots {
             display: inline-flex;
-            gap: 4px;
+            gap: 5px;
         }
 
         .q-mini-dot {
             width: 24px;
             height: 24px;
             border-radius: 7px;
-            border: 2px solid #9CA3AF;
+            border: 1px solid var(--border-medium);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.78rem;
-            font-weight: 900;
-            color: #6B7280;
-            background: #F9FAFB;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--surface-subtle);
         }
 
         .q-mini-dot.solved {
-            background: var(--btn-green);
-            border-color: var(--border-brown);
+            background: var(--success);
+            border-color: var(--success);
             color: #FFFFFF;
         }
 
         .q-mini-dot.has-wrong:not(.solved) {
-            background: #FEE2E2;
-            border-color: #E03E3E;
-            color: #B71C1C;
+            background: var(--danger-soft);
+            border-color: var(--danger-border);
+            color: var(--danger);
         }
 
-        /* ================= GIAO DIỆN BÀI TẬP SO SÁNH (3 CÂU = 10 ĐIỂM) ================= */
+        /* ================= 3. GIAO DIỆN BÀI TẬP TỐI GIẢN ================= */
         .app-container {
             width: 100%;
-            max-width: 1020px;
-            background: var(--bg-cream);
+            max-width: 900px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 16px;
         }
 
         .top-bar {
@@ -516,41 +614,43 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            background: var(--card-white);
-            border: 3px solid var(--border-brown);
-            border-radius: 20px;
-            padding: 12px 20px;
-            box-shadow: 0 4px 0 var(--border-brown);
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 12px 18px;
+            box-shadow: var(--shadow-sm);
         }
 
         .student-room-tag {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            background: #EFF6FF;
-            border: 2.5px solid var(--frac-blue);
-            color: var(--frac-blue);
-            padding: 6px 14px;
-            border-radius: 14px;
-            font-size: 0.9rem;
-            font-weight: 900;
+            gap: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
         }
 
         .nav-pills {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 6px;
+            background: var(--surface-muted);
+            padding: 4px;
+            border-radius: 12px;
         }
 
         .nav-pill {
-            height: 44px;
+            height: 36px;
             padding: 0 14px;
-            border-radius: 14px;
-            border: 3px solid var(--border-brown);
-            background: #FFFFFF;
-            font-size: 1rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-secondary);
             cursor: pointer;
             transition: all 0.15s ease;
             display: inline-flex;
@@ -560,124 +660,179 @@
         }
 
         .nav-pill:hover {
-            transform: translateY(-2px);
-            background: var(--gold-bg);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.6);
         }
 
         .nav-pill.active {
-            background: #FFD54F;
-            box-shadow: 0 3px 0 var(--border-brown);
-            transform: translateY(-2px);
+            background: var(--surface);
+            color: var(--text-primary);
+            border-color: var(--border-light);
+            box-shadow: var(--shadow-xs);
         }
 
         .nav-pill.done {
-            background: var(--btn-green);
-            color: #FFFFFF;
-            border-color: var(--border-brown);
+            background: var(--success-soft);
+            color: var(--success);
         }
 
         .nav-pill.done.active {
-            box-shadow: 0 0 0 3px #FFD54F, 0 3px 0 var(--border-brown);
+            background: var(--success);
+            color: #FFFFFF;
+            border-color: var(--success);
         }
 
         .score-badge {
             display: flex;
             align-items: center;
-            gap: 10px;
-            background: var(--gold-bg);
-            border: 3px solid var(--gold-border);
-            padding: 8px 18px;
-            border-radius: 16px;
-            font-size: 1.2rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            gap: 8px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-secondary);
         }
 
         .score-value {
-            color: var(--btn-green);
-            font-size: 1.4rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--success);
+            font-size: 1rem;
+            font-weight: 800;
         }
 
-        /* Đề bài giống ảnh tham chiếu (So sánh màu hồng, lớn hơn/bé hơn màu tím) */
+        .complete-banner {
+            display: none;
+            background: var(--success-soft);
+            border: 1px solid var(--success-border);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .complete-banner.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        /* Đề bài tối giản, tập trung vào phân số */
         .prompt-box {
-            background-color: var(--header-gray);
-            border-radius: 24px;
-            padding: 18px 26px;
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 24px 28px;
+            box-shadow: var(--shadow-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 18px;
+            gap: 16px;
             flex-wrap: wrap;
+            position: relative;
+        }
+
+        .adv-pill {
+            background: var(--purple-soft);
+            color: var(--purple);
+            border: 1px solid #DDD6FE;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
         }
 
         .prompt-text {
-            font-size: 1.72rem;
-            font-weight: 900;
-            color: var(--text-dark);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
             text-align: center;
-            line-height: 1.3;
+            line-height: 1.4;
         }
 
-        .word-pink { color: #FF00E5; }
-        .word-purple { color: #7C3AED; }
+        .word-pink {
+            color: var(--pink);
+            font-weight: 800;
+        }
 
-        .adv-pill {
-            background: var(--adv-purple);
-            color: #FFFFFF;
-            font-size: 0.82rem;
-            font-weight: 900;
-            padding: 4px 12px;
-            border-radius: 99px;
-            letter-spacing: 0.4px;
+        .word-purple {
+            color: var(--purple);
+            font-weight: 800;
         }
 
         .fraction-display {
             display: inline-flex;
             flex-direction: column;
             align-items: center;
-            font-size: 1.85rem;
-            font-weight: 900;
-            color: var(--text-dark);
-            line-height: 1.08;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.1;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 6px 14px;
         }
 
         .fraction-display .num {
-            padding: 0 10px 4px;
-            border-bottom: 4px solid currentColor;
-            min-width: 48px;
+            padding: 0 6px 4px;
+            border-bottom: 2.5px solid var(--text-primary);
+            min-width: 38px;
             text-align: center;
         }
 
         .fraction-display .den {
-            padding: 4px 10px 0;
-            min-width: 48px;
+            padding: 4px 6px 0;
+            min-width: 38px;
             text-align: center;
         }
 
-        /* Các thẻ bước giải */
+        /* Thẻ từng bước giải */
         .step-card {
-            background: var(--card-white);
-            border: 3.5px solid var(--border-brown);
-            border-radius: 24px;
-            padding: 18px 24px;
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-sm);
         }
 
         .step-title {
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: var(--text-dark);
-            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
         }
 
-        /* Bước 1: Phân tích thừa số nguyên tố => BCNN => MSC */
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Bước 1: Thừa số nguyên tố => BCNN => MSC */
         .chain-grid {
             display: grid;
             grid-template-columns: 1.35fr 1fr;
-            gap: 14px;
+            gap: 16px;
             align-items: stretch;
         }
 
-        @media (max-width: 820px) {
+        @media (max-width: 780px) {
             .chain-grid { grid-template-columns: 1fr; }
         }
 
@@ -692,18 +847,19 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
-            background: #FFFDF7;
-            border: 2.5px solid #E5D5B5;
-            border-radius: 16px;
-            padding: 10px 14px;
+            gap: 10px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
         }
 
         .prime-target {
-            font-size: 1.35rem;
-            font-weight: 900;
-            color: var(--frac-blue);
-            min-width: 62px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent);
+            min-width: 56px;
         }
 
         .prime-factors-wrap {
@@ -716,99 +872,111 @@
         .factor-term {
             display: inline-flex;
             align-items: flex-start;
-            gap: 2px;
+            gap: 3px;
         }
 
         .prime-base-input {
-            width: 54px;
-            height: 46px;
-            border: 3px solid var(--border-brown);
-            border-radius: 12px;
-            font-size: 1.3rem;
-            font-weight: 900;
+            width: 48px;
+            height: 44px;
+            border: 1.5px solid var(--border-medium);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 700;
             text-align: center;
-            color: var(--text-dark);
-            background: #FFFFFF;
+            color: var(--text-primary);
+            background: var(--surface);
             outline: none;
             user-select: text;
+            transition: all 0.15s ease;
         }
 
         .prime-exp-input {
-            width: 32px;
-            height: 28px;
-            border: 2.5px solid #9CA3AF;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 900;
+            width: 28px;
+            height: 26px;
+            border: 1.5px solid var(--border-medium);
+            border-radius: 7px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
             text-align: center;
-            color: #B45309;
-            background: #FFFBEB;
+            color: var(--purple);
+            background: var(--surface);
             outline: none;
             margin-top: -6px;
             user-select: text;
+            transition: all 0.15s ease;
         }
 
         .prime-base-input:focus,
         .prime-exp-input:focus {
-            border-color: var(--frac-blue);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         .dot-mul {
-            font-size: 1.45rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-muted);
             padding: 0 2px;
         }
 
         .bcnn-msc-box {
-            background: var(--gold-bg);
-            border: 3px solid var(--gold-border);
-            border-radius: 18px;
-            padding: 14px 16px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .arrow-step-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            font-size: 1.15rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            gap: 12px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-secondary);
         }
 
         .chain-arrow {
             text-align: center;
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: #D97706;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
             line-height: 1;
         }
 
         .bcnn-input {
-            width: 118px;
-            height: 48px;
-            border: 3px solid var(--border-brown);
-            border-radius: 14px;
-            font-size: 1.4rem;
-            font-weight: 900;
+            width: 108px;
+            height: 44px;
+            border: 1.5px solid var(--border-medium);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 800;
             text-align: center;
-            color: #0B6E46;
-            background: #FFFFFF;
+            color: var(--success);
+            background: var(--surface);
             outline: none;
             user-select: text;
+            transition: all 0.15s ease;
         }
 
-        /* Bước 2: Quy đồng & So sánh & Kết luận phân số lớn hơn */
+        .bcnn-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        /* Bước 2: Quy đồng & So sánh & Kết luận */
         .step-2-container {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 20px;
         }
 
         .comparison-workspace {
@@ -827,45 +995,53 @@
         }
 
         .frac-box {
-            width: 105px;
-            height: 54px;
-            border: 3.5px solid var(--border-brown);
-            border-radius: 15px;
-            font-size: 1.45rem;
-            font-weight: 900;
+            width: 96px;
+            height: 48px;
+            border: 1.5px solid var(--border-medium);
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 700;
             text-align: center;
-            color: var(--text-dark);
-            background: #FFFFFF;
+            color: var(--text-primary);
+            background: var(--surface);
             outline: none;
             user-select: text;
+            transition: all 0.15s ease;
+        }
+
+        .frac-box:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         .frac-line {
-            width: 116px;
-            height: 4px;
-            background-color: var(--border-brown);
+            width: 104px;
+            height: 2.5px;
+            background-color: var(--text-primary);
             border-radius: 2px;
         }
 
         .operator-group {
             display: flex;
             align-items: center;
-            gap: 10px;
-            background-color: var(--gold-bg);
-            border: 3px solid var(--border-brown);
-            border-radius: 20px;
-            padding: 10px 14px;
+            gap: 6px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 6px;
         }
 
         .op-btn {
-            width: 58px;
-            height: 58px;
-            border: 3.5px solid var(--border-brown);
-            border-radius: 15px;
-            background-color: #FCEEB5;
-            font-size: 1.75rem;
-            font-weight: 900;
-            color: var(--border-brown);
+            width: 48px;
+            height: 48px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-secondary);
             cursor: pointer;
             transition: all 0.15s ease;
             display: flex;
@@ -874,126 +1050,125 @@
         }
 
         .op-btn:hover:not(:disabled) {
-            background-color: #FAD96B;
-            transform: translateY(-2px);
+            background: var(--surface);
+            color: var(--text-primary);
         }
 
         .op-btn.selected {
-            background-color: #FFB300;
+            background: var(--accent);
             color: #FFFFFF;
-            box-shadow: 0 4px 0 var(--border-brown);
-            transform: translateY(-2px);
+            box-shadow: var(--shadow-xs);
         }
 
-        /* Chọn phân số lớn hơn */
         .larger-choice-bar {
             width: 100%;
-            background: #F8FAFC;
-            border: 2.5px solid #CBD5E1;
-            border-radius: 18px;
-            padding: 12px 18px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 14px;
         }
 
         .choice-frac-btn {
-            padding: 8px 22px;
-            border: 3px solid var(--border-brown);
-            border-radius: 16px;
-            background: #FFFFFF;
+            padding: 8px 20px;
+            border: 1.5px solid var(--border-medium);
+            border-radius: 12px;
+            background: var(--surface);
             cursor: pointer;
             transition: all 0.15s ease;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            font-weight: 900;
-            font-size: 1.15rem;
+            font-weight: 700;
         }
 
         .choice-frac-btn:hover:not(:disabled) {
-            background: #EFF6FF;
-            transform: translateY(-2px);
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .choice-frac-btn.selected {
-            background: #DBEAFE;
-            border-color: var(--frac-blue);
-            box-shadow: 0 4px 0 var(--frac-blue);
-            transform: translateY(-2px);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
         .mini-frac-inline {
             display: inline-flex;
             flex-direction: column;
             align-items: center;
-            line-height: 1.05;
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: var(--frac-blue);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.08;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--accent);
         }
 
         .mini-frac-inline .num {
-            border-bottom: 2.5px solid currentColor;
-            padding: 0 6px 2px;
+            border-bottom: 2px solid currentColor;
+            padding: 0 5px 2px;
         }
 
         .mini-frac-inline .den {
-            padding: 2px 6px 0;
+            padding: 2px 5px 0;
         }
 
+        /* Trạng thái Đúng / Sai cho các ô input */
         .input-correct {
-            background-color: var(--correct-bg) !important;
-            border-color: var(--correct-border) !important;
-            color: #0B6E46 !important;
+            background-color: var(--success-soft) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
         }
 
         .input-wrong {
-            background-color: var(--wrong-bg) !important;
-            border-color: var(--wrong-border) !important;
-            color: #B71C1C !important;
+            background-color: var(--danger-soft) !important;
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
         }
 
         .feedback-msg {
-            min-height: 32px;
-            font-size: 1.08rem;
-            font-weight: 800;
+            font-size: 0.92rem;
+            font-weight: 600;
             text-align: center;
-            padding: 9px 16px;
-            border-radius: 14px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
             display: none;
             width: 100%;
+            line-height: 1.45;
         }
 
         .feedback-msg.show { display: block; }
 
         .feedback-msg.success {
-            background: var(--correct-bg);
-            color: #0B6E46;
-            border: 2px solid var(--correct-border);
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid var(--success-border);
         }
 
         .feedback-msg.error {
-            background: var(--wrong-bg);
-            color: #B71C1C;
-            border: 2px solid var(--wrong-border);
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
         }
 
+        /* Thanh điều hướng dưới cùng */
         .bottom-controls {
             display: grid;
             grid-template-columns: auto 1fr 1.6fr auto;
-            gap: 14px;
+            gap: 10px;
             align-items: stretch;
         }
 
         .btn {
-            border: 3.5px solid var(--border-brown);
-            border-radius: 20px;
-            padding: 15px 18px;
-            font-size: 1.18rem;
-            font-weight: 900;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 13px 18px;
+            font-size: 0.95rem;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.15s ease;
             display: flex;
@@ -1002,52 +1177,48 @@
             gap: 8px;
         }
 
-        .btn:active:not(:disabled) { transform: translateY(2px); }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .btn-nav {
-            background: #FFFFFF;
-            color: var(--border-brown);
+            background: var(--surface);
+            color: var(--text-secondary);
+            border-color: var(--border-light);
+            box-shadow: var(--shadow-xs);
         }
 
-        .btn-nav:hover:not(:disabled) { background: var(--gold-bg); }
+        .btn-nav:hover:not(:disabled) {
+            background: var(--surface-subtle);
+            color: var(--text-primary);
+            border-color: var(--border-medium);
+        }
 
         .btn-reset {
-            background-color: var(--btn-gray);
-            color: var(--text-dark);
+            background: var(--surface-muted);
+            color: var(--text-secondary);
         }
 
-        .btn-reset:hover:not(:disabled) { background-color: var(--btn-gray-hover); }
+        .btn-reset:hover:not(:disabled) {
+            background: #E2E8F0;
+            color: var(--text-primary);
+        }
 
         .btn-submit {
-            background-color: var(--btn-green);
+            background: var(--success);
             color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
         }
 
-        .btn-submit:hover:not(:disabled) { background-color: var(--btn-green-hover); }
-
-        .complete-banner {
-            display: none;
-            background: linear-gradient(135deg, #FFF3CD 0%, #FFE082 100%);
-            border: 3.5px solid var(--border-brown);
-            border-radius: 22px;
-            padding: 14px 24px;
-            text-align: center;
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: var(--border-brown);
-            box-shadow: 0 4px 0 var(--border-brown);
+        .btn-submit:hover:not(:disabled) {
+            background: var(--success-hover);
         }
 
-        .complete-banner.show {
-            display: block;
-            animation: popIn 0.35s ease;
-        }
-
+        /* Modal đóng phòng */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(20, 12, 5, 0.85);
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1056,25 +1227,27 @@
         }
 
         .modal-box {
-            background: var(--card-white);
-            border: 4px solid var(--border-brown);
+            background: var(--surface);
+            border: 1px solid var(--border-light);
             border-radius: 24px;
-            padding: 28px;
-            max-width: 440px;
+            padding: 30px;
+            max-width: 420px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 6px 0 var(--border-brown);
+            box-shadow: var(--shadow-md);
         }
 
         @keyframes popIn {
-            0% { transform: scale(0.92); opacity: 0; }
+            0% { transform: scale(0.96); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
 
         @media (max-width: 720px) {
             .bottom-controls { grid-template-columns: 1fr 1fr; }
             .btn-submit { grid-column: span 2; order: -1; }
-            .prompt-text { font-size: 1.35rem; }
+            .prompt-text { font-size: 1.15rem; }
+            .lobby-card { padding: 26px 20px; }
+            .step-card { padding: 18px 16px; }
         }
     </style>
 </head>
@@ -1086,8 +1259,8 @@
         <span class="fb-dot" id="fbDot"></span>
         <span id="fbStatusText">Đang kết nối Firebase (gamec6-1ca83)...</span>
     </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-        <span id="topIpText" style="color:#FDE68A; font-size:0.78rem;">🌐 IP phiên mới...</span>
+    <div class="top-right-meta">
+        <span id="topIpText" class="ip-chip">🌐 IP phiên mới...</span>
         <button type="button" class="mode-switch-btn" onclick="openTeacherDashboard()">
             👩‍🏫 Chế độ Giáo viên
         </button>
@@ -1100,34 +1273,34 @@
 <div class="lobby-card" id="screenLobby">
     <div class="lobby-header">
         <span class="lobby-badge">TOÁN 6 • QUY ĐỒNG QUA BCNN & SO SÁNH</span>
-        <h1 class="lobby-title">SO SÁNH HAI PHÂN SỐ</h1>
+        <h1 class="lobby-title">So Sánh Hai Phân Số</h1>
         <p class="lobby-sub">2 câu cơ bản + 1 câu nâng cao • Thang điểm <strong>10</strong> • Tối đa <strong>10 HS/phòng</strong></p>
     </div>
 
     <div id="lobbyAlert" class="lobby-alert error hidden"></div>
 
     <div class="form-group">
-        <label class="form-label" for="inpRoomCode">1. Mã phòng học (do Giáo viên cung cấp)</label>
+        <label class="form-label" for="inpRoomCode">Mã phòng học (do Giáo viên cung cấp)</label>
         <input type="text" id="inpRoomCode" class="form-input room-code" maxlength="8" placeholder="VD: BC4821" autocomplete="off">
     </div>
 
     <div class="form-group">
-        <label class="form-label" for="inpStudentName">2. Họ và tên học sinh</label>
+        <label class="form-label" for="inpStudentName">Họ và tên học sinh</label>
         <input type="text" id="inpStudentName" class="form-input" maxlength="32" placeholder="Nhập họ và tên của em..." onkeydown="if(event.key==='Enter') handleStudentJoin()">
     </div>
 
     <button type="button" class="btn btn-submit" id="btnJoinRoom" onclick="handleStudentJoin()">
-        🚀 VÀO PHÒNG LÀM BÀI
+        Vào phòng làm bài →
     </button>
 
     <div class="lobby-divider">Hoặc tự luyện tập</div>
 
-    <button type="button" class="btn btn-nav" style="background:#FFF9E2;" onclick="startPracticeMode()">
+    <button type="button" class="btn btn-nav" onclick="startPracticeMode()">
         📝 Vào luyện tập tự do (Không cần mã phòng)
     </button>
 
     <div class="lobby-footer">
-        <span>✔ Phân tích thừa số nguyên tố ⇒ BCNN ⇒ MSC</span>
+        <span>✔ TSNT ⇒ BCNN ⇒ MSC</span>
         <span id="lobbyIpBadge">🌐 IP phiên độc lập</span>
     </div>
 </div>
@@ -1138,7 +1311,7 @@
 <div class="teacher-wrapper hidden" id="screenTeacher">
     <div class="gv-card gv-top-header">
         <div>
-            <h2 class="gv-title">👩‍🏫 DASHBOARD GIÁO VIÊN • SO SÁNH PHÂN SỐ (BCNN ⇒ MSC)</h2>
+            <h2 class="gv-title">👩‍🏫 Dashboard Giáo viên • So sánh phân số (BCNN ⇒ MSC)</h2>
         </div>
         <div class="gv-token-bar">
             <input type="password" id="inpTeacherToken" class="gv-small-input" style="width:140px;" value="GV6A1" placeholder="Token (GV6A1)">
@@ -1153,7 +1326,7 @@
             <div>
                 <div class="gv-section-title">1. Tạo & Quản lý phòng</div>
                 <div class="form-group" style="margin-bottom:10px;">
-                    <label style="font-size:0.85rem; font-weight:800; color:#4B5563;">Tên lớp học</label>
+                    <label style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);">Tên lớp học</label>
                     <input type="text" id="inpClassName" class="gv-small-input" value="Lớp 6A1">
                 </div>
                 <div style="display:flex; gap:8px;">
@@ -1162,14 +1335,14 @@
                 </div>
 
                 <!-- Ô nhập vào lại phòng cũ cho GV -->
-                <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #E5E7EB;">
-                    <div class="gv-section-title" style="color:#1D4ED8; font-size:0.95rem;">🔄 Ô nhập vào lại phòng cũ</div>
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-light);">
+                    <div class="gv-section-title" style="color:var(--accent); font-size:0.82rem;">🔄 Vào lại phòng cũ</div>
                     <div style="display:flex; gap:8px;">
-                        <input type="text" id="inpRejoinRoomCode" class="gv-small-input" maxlength="8" style="flex:1; text-transform:uppercase; font-weight:900; color:#1D4ED8;" placeholder="Nhập mã cũ (VD: BC4821)" onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()">
-                        <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">🔄 Vào lại</button>
+                        <input type="text" id="inpRejoinRoomCode" class="gv-small-input" maxlength="8" style="flex:1; text-transform:uppercase; font-family:'JetBrains Mono', monospace; font-weight:700; color:var(--accent);" placeholder="Mã cũ (VD: BC4821)" onkeydown="if(event.key==='Enter') teacherRejoinOldRoom()">
+                        <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">Vào lại</button>
                     </div>
-                    <div id="recentRoomsWrap" class="hidden" style="margin-top:8px;">
-                        <div style="font-size:0.78rem; font-weight:800; color:#6B7280;">Phòng gần đây trên máy này:</div>
+                    <div id="recentRoomsWrap" class="hidden" style="margin-top:10px;">
+                        <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">Phòng gần đây trên máy này:</div>
                         <div class="recent-rooms-list" id="recentRoomsList"></div>
                     </div>
                 </div>
@@ -1178,26 +1351,26 @@
             <!-- Hộp thông tin mã phòng hiện tại -->
             <div class="gv-room-box">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                    <span style="font-size:0.78rem; font-weight:900; color:#6B7280;">MÃ PHÒNG HIỆN TẠI:</span>
+                    <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">MÃ PHÒNG HIỆN TẠI</span>
                     <div style="display:flex; align-items:center; gap:6px;">
                         <span class="gv-status-badge gv-status-closed" id="gvRoomStatusPill">CHƯA TẠO</span>
-                        <button type="button" id="btnReopenRoom" class="gv-btn gv-btn-green hidden" style="padding:2px 8px; font-size:0.75rem;" onclick="teacherReopenRoom()">🔓 Mở lại</button>
+                        <button type="button" id="btnReopenRoom" class="gv-btn gv-btn-green hidden" style="padding:3px 9px; font-size:0.72rem;" onclick="teacherReopenRoom()">🔓 Mở lại</button>
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                     <span class="gv-room-code-big" id="gvRoomCodeDisplay">------</span>
-                    <button type="button" class="gv-btn gv-btn-blue" style="font-size:0.8rem;" onclick="copyRoomLink()">📋 Sao chép Link HS</button>
+                    <button type="button" class="gv-btn gv-btn-blue" style="font-size:0.78rem;" onclick="copyRoomLink()">📋 Sao chép Link</button>
                 </div>
                 <div class="gv-share-box" id="gvShareUrlText">Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn gửi học sinh...</div>
-                <div id="gvToast" style="font-size:0.85rem; font-weight:800; color:#0B6E46; min-height:20px;"></div>
+                <div id="gvToast" style="font-size:0.8rem; font-weight:600; color:var(--success); min-height:18px;"></div>
             </div>
         </div>
 
         <!-- Cột phải: Danh sách tối đa 10 học sinh -->
         <div class="gv-card">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <div class="gv-section-title" style="margin-bottom:0;">2. Danh sách Học sinh (<span id="gvStudentCount" style="color:#1648B8;">0</span>/10)</div>
-                <span style="font-size:0.82rem; font-weight:800; color:#6B7280;">C1 (3đ) + C2 (3đ) + C3 Nâng cao (4đ) = 10 điểm</span>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <div class="gv-section-title" style="margin-bottom:0;">2. Danh sách Học sinh (<span id="gvStudentCount" style="color:var(--accent);">0</span>/10)</div>
+                <span style="font-size:0.78rem; font-weight:600; color:var(--text-muted);">C1 (3đ) + C2 (3đ) + C3 Nâng cao (4đ) = 10 điểm</span>
             </div>
 
             <div class="table-scroll">
@@ -1213,7 +1386,7 @@
                     </thead>
                     <tbody id="gvStudentsTbody">
                         <tr>
-                            <td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">
+                            <td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">
                                 Chưa có học sinh nào tham gia phòng.
                             </td>
                         </tr>
@@ -1223,21 +1396,21 @@
         </div>
     </div>
 
-    <!-- Bảng nhật ký so sánh đáp án đã nhập (cả ĐÚNG & SAI) so với đáp án chuẩn -->
+    <!-- Bảng nhật ký so sánh đáp án đã nhập -->
     <div class="gv-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <div class="gv-section-title" style="margin-bottom:0;">3. Lịch sử nhập bài của Học sinh (Cả Đúng & Sai)</div>
+                <div class="gv-section-title" style="margin-bottom:0;">3. Lịch sử nhập bài của Học sinh</div>
                 <div class="filter-pills" id="answerFilterPills">
                     <button type="button" class="filter-pill active" data-filter="ALL" onclick="setAnswerFilter('ALL')">Tất cả (<span id="cntAll">0</span>)</button>
                     <button type="button" class="filter-pill" data-filter="WRONG" onclick="setAnswerFilter('WRONG')">✘ Chỉ câu Sai (<span id="cntWrong">0</span>)</button>
                     <button type="button" class="filter-pill" data-filter="CORRECT" onclick="setAnswerFilter('CORRECT')">✔ Chỉ câu Đúng (<span id="cntCorrect">0</span>)</button>
                 </div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.76rem; font-weight:800;">
-                <span style="background:#F3F4F6; padding:3px 8px; border-radius:8px;">C1 (-7/12 & -11/18): BCNN=<b>36</b> (-21/36 &gt; -22/36)</span>
-                <span style="background:#F3F4F6; padding:3px 8px; border-radius:8px;">C2 (-5/14 & 8/-21): BCNN=<b>42</b> (-15/42 &gt; -16/42)</span>
-                <span style="background:#F5F3FF; border:1px solid #C4B5FD; padding:3px 8px; border-radius:8px;">C3 Nâng cao (-13/30 & -19/45): BCNN=<b>90</b> (-39/90 &lt; -38/90)</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:0.74rem; font-weight:600; color:var(--text-secondary);">
+                <span style="background:var(--surface-muted); padding:3px 9px; border-radius:6px;">C1: BCNN=<b>36</b> (-21/36 &gt; -22/36)</span>
+                <span style="background:var(--surface-muted); padding:3px 9px; border-radius:6px;">C2: BCNN=<b>42</b> (-15/42 &gt; -16/42)</span>
+                <span style="background:var(--purple-soft); color:var(--purple); padding:3px 9px; border-radius:6px;">C3★: BCNN=<b>90</b> (-39/90 &lt; -38/90)</span>
             </div>
         </div>
 
@@ -1248,14 +1421,14 @@
                         <th>Thời gian</th>
                         <th>Học sinh</th>
                         <th>Câu</th>
-                        <th>Phần HS đã nhập (Thừa số NT ⇒ BCNN ⇒ MSC | Quy đồng)</th>
+                        <th>Phần HS đã nhập (TSNT ⇒ BCNN ⇒ MSC | Quy đồng)</th>
                         <th>Đáp án chuẩn</th>
                         <th style="text-align:center;">Kết quả</th>
                     </tr>
                 </thead>
                 <tbody id="gvAnswersTbody">
                     <tr>
-                        <td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">
+                        <td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">
                             Chưa có lượt nhấn "Kiểm tra & Chấm điểm" nào từ học sinh.
                         </td>
                     </tr>
@@ -1276,20 +1449,20 @@
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <div class="score-badge">
-                <span>Điểm số:</span>
+                <span>Điểm</span>
                 <span class="score-value" id="scoreDisplay">0 / 10</span>
             </div>
-            <button type="button" class="gv-btn gv-btn-gray hidden" id="btnExitPractice" onclick="exitPracticeToLobby()">← Về cổng chính</button>
+            <button type="button" class="gv-btn gv-btn-gray hidden" id="btnExitPractice" onclick="exitPracticeToLobby()">← Thoát</button>
         </div>
     </div>
 
     <div class="complete-banner" id="completeBanner">
-        🎉 Xuất sắc! Em đã hoàn thành đúng cả 3 câu (bao gồm cả câu Nâng cao) và đạt 10/10 điểm! 🎉
+        🎉 Xuất sắc! Em đã hoàn thành đúng cả 3 câu (bao gồm cả câu Nâng cao) và đạt 10/10 điểm!
     </div>
 
-    <!-- Đề bài giống hệt phong cách ảnh tham chiếu -->
+    <!-- Đề bài -->
     <div class="prompt-box">
-        <span class="adv-pill hidden" id="advTag">⭐ CÂU NÂNG CAO (+4 ĐIỂM)</span>
+        <span class="adv-pill hidden" id="advTag">⭐ NÂNG CAO (+4Đ)</span>
         <span class="prompt-text">
             <span id="qIndexPrefix">Câu 1:</span> <span class="word-pink">So sánh</span> hai phân số
         </span>
@@ -1305,21 +1478,24 @@
         <span class="prompt-text">, phân số nào <span class="word-purple">lớn hơn</span>?</span>
     </div>
 
-    <!-- BƯỚC 1: Phân tích thừa số nguyên tố => BCNN => MSC (Các ô để trống hoàn toàn) -->
+    <!-- BƯỚC 1: Phân tích thừa số nguyên tố => BCNN => MSC -->
     <div class="step-card">
-        <div class="step-title">Bước 1. Phân tích các mẫu dương ra thừa số nguyên tố ⇒ Tìm BCNN ⇒ Chọn MSC:</div>
+        <div class="step-title">
+            <span class="step-badge">BƯỚC 1</span>
+            <span>Phân tích các mẫu dương ra thừa số nguyên tố ⇒ Tìm BCNN ⇒ Chọn MSC</span>
+        </div>
         <div class="chain-grid">
             <div class="prime-rows" id="primeRowsContainer"></div>
 
             <div class="bcnn-msc-box">
                 <div class="arrow-step-row">
                     <span id="bcnnLabelText">BCNN(12, 18) =</span>
-                    <input type="number" id="bcnnInput" class="bcnn-input" placeholder="">
+                    <input type="number" id="bcnnInput" class="bcnn-input" placeholder="BCNN">
                 </div>
-                <div class="chain-arrow">⬇</div>
+                <div class="chain-arrow">↓</div>
                 <div class="arrow-step-row">
                     <span>⇒ Chọn MSC =</span>
-                    <input type="number" id="mscInput" class="bcnn-input" placeholder="">
+                    <input type="number" id="mscInput" class="bcnn-input" placeholder="MSC">
                 </div>
             </div>
         </div>
@@ -1328,13 +1504,16 @@
     <!-- BƯỚC 2: Quy đồng hai phân số, chọn dấu so sánh & chọn phân số lớn hơn -->
     <div class="step-card">
         <div class="step-2-container">
-            <div class="step-title" style="width:100%; margin-bottom:2px;">Bước 2. Quy đồng hai phân số, chọn dấu so sánh và kết luận phân số lớn hơn:</div>
+            <div class="step-title" style="width:100%; margin-bottom:2px;">
+                <span class="step-badge">BƯỚC 2</span>
+                <span>Quy đồng hai phân số, chọn dấu so sánh và kết luận phân số lớn hơn</span>
+            </div>
 
             <div class="comparison-workspace">
                 <div class="frac-input-col">
-                    <input type="number" id="num1Input" class="frac-box" placeholder="">
+                    <input type="number" id="num1Input" class="frac-box" placeholder="Tử 1">
                     <div class="frac-line"></div>
-                    <input type="number" id="den1Input" class="frac-box" placeholder="">
+                    <input type="number" id="den1Input" class="frac-box" placeholder="Mẫu">
                 </div>
 
                 <div class="operator-group">
@@ -1344,15 +1523,15 @@
                 </div>
 
                 <div class="frac-input-col">
-                    <input type="number" id="num2Input" class="frac-box" placeholder="">
+                    <input type="number" id="num2Input" class="frac-box" placeholder="Tử 2">
                     <div class="frac-line"></div>
-                    <input type="number" id="den2Input" class="frac-box" placeholder="">
+                    <input type="number" id="den2Input" class="frac-box" placeholder="Mẫu">
                 </div>
             </div>
 
             <!-- Chọn phân số lớn hơn -->
             <div class="larger-choice-bar">
-                <span style="font-size:1.15rem; font-weight:900; color:var(--border-brown);">Vậy phân số <span class="word-purple">lớn hơn</span> là:</span>
+                <span style="font-size:0.95rem; font-weight:700; color:var(--text-secondary);">Vậy phân số <span class="word-purple">lớn hơn</span> là:</span>
                 <button type="button" class="choice-frac-btn" id="btnChooseFrac1" onclick="selectLargerFraction('F1')">
                     <span class="mini-frac-inline">
                         <span class="num" id="choice1Num">-7</span>
@@ -1373,19 +1552,19 @@
 
     <!-- Thanh điều hướng dưới cùng -->
     <div class="bottom-controls">
-        <button type="button" class="btn btn-nav" id="prevBtn">◀ Câu trước</button>
-        <button type="button" class="btn btn-reset" id="resetBtn">Làm lại câu này</button>
+        <button type="button" class="btn btn-nav" id="prevBtn">← Câu trước</button>
+        <button type="button" class="btn btn-reset" id="resetBtn">Làm lại</button>
         <button type="button" class="btn btn-submit" id="checkBtn">✔ Kiểm tra & Chấm điểm</button>
-        <button type="button" class="btn btn-nav" id="nextBtn">Câu sau ▶</button>
+        <button type="button" class="btn btn-nav" id="nextBtn">Câu sau →</button>
     </div>
 </div>
 
 <!-- MODAL THÔNG BÁO PHÒNG ĐÃ ĐÓNG -->
 <div class="modal-backdrop hidden" id="modalRoomClosed">
     <div class="modal-box">
-        <div style="font-size:3rem; margin-bottom:8px;">🔒</div>
-        <h3 style="font-size:1.5rem; font-weight:900; color:var(--border-brown); margin-bottom:8px;">PHÒNG HỌC ĐÃ ĐÓNG</h3>
-        <p style="font-size:0.95rem; font-weight:700; color:#4B5563; margin-bottom:18px; line-height:1.5;">
+        <div style="font-size:2.6rem; margin-bottom:10px;">🔒</div>
+        <h3 style="font-size:1.3rem; font-weight:800; color:var(--text-primary); margin-bottom:8px;">Phòng học đã đóng</h3>
+        <p style="font-size:0.9rem; font-weight:500; color:var(--text-secondary); margin-bottom:20px; line-height:1.55;">
             Giáo viên đã kết thúc phòng học này. Hệ thống đã hủy địa chỉ IP cũ để không thể truy cập lại. Vui lòng nhập mã phòng mới!
         </p>
         <button type="button" class="btn btn-submit" style="width:100%;" onclick="resetAfterRoomClosed()">
@@ -1636,16 +1815,16 @@
         const token = document.getElementById("inpTeacherToken").value.trim();
         const toast = document.getElementById("gvToast");
         if (!token) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "⚠️ Vui lòng nhập mã Teacher Token (VD: GV6A1)!";
             return;
         }
         try {
             await window.FirebaseBridge.setTeacherToken(token);
-            toast.style.color = "#0B6E46";
+            toast.style.color = "var(--success)";
             toast.textContent = "✔ Xác thực quyền Giáo viên thành công!";
         } catch (err) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "Lỗi xác thực: " + err.message;
         }
     }
@@ -1681,10 +1860,10 @@
             saveRecentRoomForGV(code, className);
             bindTeacherRoomWatcher(code);
 
-            toast.style.color = "#0B6E46";
+            toast.style.color = "var(--success)";
             toast.textContent = `✔ Đã tạo phòng ${code} (Tối đa 10 HS)!`;
         } catch (err) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "Lỗi tạo phòng: " + err.message;
         }
     }
@@ -1695,7 +1874,7 @@
         const oldCode = document.getElementById("inpRejoinRoomCode").value.trim().toUpperCase();
 
         if (!oldCode) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "⚠️ Vui lòng nhập mã phòng cũ cần vào lại!";
             return;
         }
@@ -1705,12 +1884,12 @@
                 await window.FirebaseBridge.setTeacherToken(token);
             }
 
-            toast.style.color = "#1D4ED8";
+            toast.style.color = "var(--accent)";
             toast.textContent = `⏳ Đang kết nối lại phòng ${oldCode}...`;
 
             const meta = await window.FirebaseBridge.loadRoomMeta(oldCode);
             if (!meta) {
-                toast.style.color = "#B71C1C";
+                toast.style.color = "var(--danger)";
                 toast.textContent = `❌ Không tìm thấy phòng cũ có mã "${oldCode}"!`;
                 return;
             }
@@ -1722,12 +1901,12 @@
             saveRecentRoomForGV(oldCode, meta.class_name || "Phòng cũ");
             bindTeacherRoomWatcher(oldCode);
 
-            toast.style.color = "#0B6E46";
+            toast.style.color = "var(--success)";
             toast.textContent = meta.status === "ENDED"
                 ? `✔ Đã vào lại phòng cũ ${oldCode} (Phòng đang đóng - bấm "🔓 Mở lại" nếu muốn tiếp tục).`
                 : `✔ Đã vào lại phòng cũ ${oldCode} thành công!`;
         } catch (err) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "Lỗi vào lại phòng cũ: " + err.message;
         }
     }
@@ -1738,10 +1917,10 @@
         try {
             await window.FirebaseBridge.closeRoom(sessionState.teacherRoomCode);
             markRoomClosed(sessionState.teacherRoomCode, clientUniqueIP);
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = `🔒 Đã đóng phòng ${sessionState.teacherRoomCode}. Không thể dùng lại IP/mã cũ!`;
         } catch (err) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "Lỗi đóng phòng: " + err.message;
         }
     }
@@ -1752,10 +1931,10 @@
         try {
             await window.FirebaseBridge.updateRoomStatus(sessionState.teacherRoomCode, "RACING");
             unmarkRoomClosed(sessionState.teacherRoomCode);
-            toast.style.color = "#0B6E46";
+            toast.style.color = "var(--success)";
             toast.textContent = `🔓 Đã mở lại phòng ${sessionState.teacherRoomCode}!`;
         } catch (err) {
-            toast.style.color = "#B71C1C";
+            toast.style.color = "var(--danger)";
             toast.textContent = "Lỗi mở lại phòng: " + err.message;
         }
     }
@@ -1771,7 +1950,7 @@
         document.body.removeChild(tmp);
 
         const toast = document.getElementById("gvToast");
-        toast.style.color = "#1D4ED8";
+        toast.style.color = "var(--accent)";
         toast.textContent = "📋 Đã sao chép đường link gửi học sinh!";
     }
 
@@ -1812,7 +1991,7 @@
 
         const stBody = document.getElementById("gvStudentsTbody");
         if (students.length === 0) {
-            stBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:#6B7280;">Chưa có học sinh nào tham gia phòng.</td></tr>`;
+            stBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">Chưa có học sinh nào tham gia phòng.</td></tr>`;
         } else {
             stBody.innerHTML = students.map(st => {
                 const solvedIds = Array.isArray(st.solved_ids) ? st.solved_ids : [];
@@ -1830,9 +2009,9 @@
 
                 const wrongBadge = wrongCount > 0
                     ? `<span class="tag-err">✘ ${wrongCount} lần</span>`
-                    : `<span style="color:#6B7280; font-size:0.85rem;">0 lần</span>`;
+                    : `<span style="color:var(--text-muted); font-size:0.82rem;">0 lần</span>`;
 
-                let statusHtml = `<span style="color:#1D4ED8; font-weight:800;">Đang làm (${solvedIds.length}/3)</span>`;
+                let statusHtml = `<span style="color:var(--accent); font-weight:700; font-size:0.82rem;">Đang làm (${solvedIds.length}/3)</span>`;
                 if (solvedIds.length >= 3) {
                     statusHtml = `<span class="tag-ok">🏆 Hoàn thành 10đ</span>`;
                 } else if (wrongCount >= 3) {
@@ -1842,12 +2021,12 @@
                 return `
                     <tr>
                         <td>
-                            <div style="font-weight:900; color:#111827;">${escapeHtml(st.name || "Học sinh")}</div>
-                            <div style="font-size:0.75rem; color:#6B7280; font-family:monospace;">IP: ${escapeHtml(st.ip || "ẩn")}</div>
+                            <div style="font-weight:700; color:var(--text-primary);">${escapeHtml(st.name || "Học sinh")}</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">IP: ${escapeHtml(st.ip || "ẩn")}</div>
                         </td>
                         <td style="text-align:center;"><div class="q-mini-dots">${dotsHtml}</div></td>
                         <td style="text-align:center;">${wrongBadge}</td>
-                        <td style="text-align:center; font-size:1.1rem; font-weight:900; color:#0B6E46;">${score} / 10</td>
+                        <td style="text-align:center; font-size:1rem; font-weight:800; font-family:'JetBrains Mono', monospace; color:var(--success);">${score} / 10</td>
                         <td style="text-align:center;">${statusHtml}</td>
                     </tr>
                 `;
@@ -1868,7 +2047,7 @@
 
         const ansBody = document.getElementById("gvAnswersTbody");
         if (filteredAns.length === 0) {
-            ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#6B7280;">Chưa có dữ liệu phù hợp trong mục này.</td></tr>`;
+            ansBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">Chưa có dữ liệu phù hợp trong mục này.</td></tr>`;
         } else {
             ansBody.innerHTML = filteredAns.map(item => {
                 const timeStr = item.answered_at
@@ -1884,21 +2063,21 @@
                 }
 
                 const errorNoteHtml = (!item.is_correct && item.error_detail)
-                    ? `<div style="font-size:0.78rem; color:#B71C1C; font-weight:800; margin-top:2px;">↳ ${escapeHtml(item.error_detail)}</div>`
+                    ? `<div style="font-size:0.75rem; color:var(--danger); font-weight:600; margin-top:3px;">↳ ${escapeHtml(item.error_detail)}</div>`
                     : "";
 
                 const qLabel = item.question_id === 3 ? "Câu 3★" : `Câu ${item.question_id}`;
 
                 return `
                     <tr class="${item.is_correct ? "" : "row-wrong"}">
-                        <td style="font-size:0.8rem; color:#6B7280; font-family:monospace;">${timeStr}</td>
-                        <td style="font-weight:900;">${escapeHtml(item.student_name || "")}</td>
-                        <td style="font-weight:900; color:${item.question_id === 3 ? "#7C3AED" : "#1648B8"};">${qLabel}</td>
+                        <td style="font-size:0.78rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">${timeStr}</td>
+                        <td style="font-weight:700;">${escapeHtml(item.student_name || "")}</td>
+                        <td style="font-weight:700; color:${item.question_id === 3 ? "var(--purple)" : "var(--accent)"};">${qLabel}</td>
                         <td>
-                            <div style="font-family:monospace; font-weight:800; color:${item.is_correct ? "#0B6E46" : "#B71C1C"};">${escapeHtml(item.submitted || "")}</div>
+                            <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; font-weight:600; color:${item.is_correct ? "var(--success)" : "var(--danger)"};">${escapeHtml(item.submitted || "")}</div>
                             ${errorNoteHtml}
                         </td>
-                        <td style="font-family:monospace; font-weight:800; color:#92400E;">${escapeHtml(item.expected || "")}</td>
+                        <td style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; font-weight:600; color:var(--text-secondary);">${escapeHtml(item.expected || "")}</td>
                         <td style="text-align:center;">${badge}</td>
                     </tr>
                 `;
@@ -1998,7 +2177,7 @@
             showLobbyAlert("Lỗi kết nối phòng học: " + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = "🚀 VÀO PHÒNG LÀM BÀI";
+            btn.textContent = "Vào phòng làm bài →";
         }
     }
 
@@ -2042,10 +2221,10 @@
         const tag = document.getElementById("studentRoomTag");
         const exitBtn = document.getElementById("btnExitPractice");
         if (sessionState.isPractice) {
-            tag.textContent = `📝 TỰ LUYỆN • ${sessionState.studentName}`;
+            tag.textContent = `📝 Tự luyện • ${sessionState.studentName}`;
             exitBtn.classList.remove("hidden");
         } else {
-            tag.textContent = `PHÒNG: ${sessionState.roomCode} • ${sessionState.studentName}`;
+            tag.textContent = `Phòng ${sessionState.roomCode} • ${sessionState.studentName}`;
             exitBtn.classList.add("hidden");
         }
 
@@ -2096,7 +2275,7 @@
             const exps = prefix === "d1" ? s.d1Exps : s.d2Exps;
 
             const termsHtml = factorsArr.map((_, i) => `
-                ${i > 0 ? '<span class="dot-mul">.</span>' : ""}
+                ${i > 0 ? '<span class="dot-mul">·</span>' : ""}
                 <span class="factor-term">
                     <input
                         type="number"

@@ -1471,7 +1471,10 @@
                         <button type="button" class="gv-btn gv-btn-blue" onclick="teacherRejoinOldRoom()">Vào lại</button>
                     </div>
                     <div id="recentRoomsWrap" class="hidden" style="margin-top:10px;">
-                        <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">Phòng gần đây trên máy này:</div>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                            <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">Phòng gần đây (tối đa 1 phòng):</div>
+                            <button type="button" onclick="clearAllRecentRooms()" style="background:none; border:none; color:var(--danger); font-size:0.73rem; font-weight:700; cursor:pointer; text-decoration:underline;">Xóa</button>
+                        </div>
                         <div class="recent-rooms-list" id="recentRoomsList"></div>
                     </div>
                 </div>
@@ -1489,6 +1492,10 @@
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                     <span class="gv-room-code-big" id="gvRoomCodeDisplay">------</span>
                     <button type="button" class="gv-btn gv-btn-blue" style="font-size:0.78rem;" onclick="copyRoomLink()">📋 Sao chép Link</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:var(--text-secondary);">
+                    <span style="white-space:nowrap;">File HS:</span>
+                    <input type="text" id="inpStudentFile" class="gv-small-input" style="flex:1; padding:5px 8px; font-size:0.75rem; font-family:'JetBrains Mono', monospace;" placeholder="VD: 56ex1hs.html" oninput="updateStudentShareUrl()">
                 </div>
                 <div class="gv-share-box" id="gvShareUrlText">Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn gửi học sinh...</div>
                 <div id="gvToast" style="font-size:0.8rem; font-weight:600; color:var(--success); min-height:18px;"></div>
@@ -1903,10 +1910,30 @@
     function saveRecentRoomForGV(code, className) {
         if (!code) return;
         try {
+            const latestOnly = [{ code, className: className || "Lớp 6", time: Date.now() }];
+            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(latestOnly));
+        } catch {}
+        const sfInp = document.getElementById("inpStudentFile");
+        if (sfInp && !sfInp.value.trim()) {
+            sfInp.value = localStorage.getItem(LS_STUDENT_FILE) || "56ex1hs.html";
+        }
+        renderRecentRoomsForGV();
+    }
+
+    function removeRecentRoom(code, ev) {
+        if (ev) ev.stopPropagation();
+        try {
             const list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || "[]");
             const filtered = list.filter(x => x.code !== code);
-            filtered.unshift({ code, className: className || "Lớp 6", time: Date.now() });
-            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered.slice(0, 6)));
+            localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(filtered));
+        } catch {}
+        renderRecentRoomsForGV();
+    }
+
+    function clearAllRecentRooms() {
+        try {
+            localStorage.removeItem(LS_GV_RECENT_ROOMS);
+            localStorage.removeItem("bcnn_gv_last_room");
         } catch {}
         renderRecentRoomsForGV();
     }
@@ -1917,15 +1944,21 @@
         let list = [];
         try { list = JSON.parse(localStorage.getItem(LS_GV_RECENT_ROOMS) || "[]"); } catch {}
 
+        if (list.length > 1) {
+            list = list.slice(0, 1);
+            try { localStorage.setItem(LS_GV_RECENT_ROOMS, JSON.stringify(list)); } catch {}
+        }
+
         if (list.length === 0) {
             wrap.classList.add("hidden");
             return;
         }
         wrap.classList.remove("hidden");
         listEl.innerHTML = list.map(item => `
-            <button type="button" class="recent-room-chip" onclick="quickRejoinRoom('${escapeHtml(item.code)}')">
-                ${escapeHtml(item.code)} (${escapeHtml(item.className)})
-            </button>
+            <span class="recent-room-chip" style="display:inline-flex; align-items:center; gap:6px;" onclick="quickRejoinRoom('${escapeHtml(item.code)}')">
+                <span>${escapeHtml(item.code)} (${escapeHtml(item.className)})</span>
+                <button type="button" title="Xóa" onclick="removeRecentRoom('${escapeHtml(item.code)}', event)" style="background:none; border:none; color:var(--danger); font-weight:800; cursor:pointer; padding:0 2px; font-size:0.8rem;">✕</button>
+            </span>
         `).join("");
     }
 
@@ -2107,14 +2140,44 @@
         toast.textContent = "📋 Đã sao chép đường link gửi học sinh!";
     }
 
+    const LS_STUDENT_FILE = "bcnn_student_file_v1";
+
+    function getStudentFileName() {
+        const inp = document.getElementById("inpStudentFile");
+        const val = (inp ? inp.value.trim() : "") || localStorage.getItem(LS_STUDENT_FILE) || "56ex1hs.html";
+        return val;
+    }
+
+    function updateStudentShareUrl() {
+        const inp = document.getElementById("inpStudentFile");
+        const val = (inp ? inp.value.trim() : "");
+        if (val) localStorage.setItem(LS_STUDENT_FILE, val);
+
+        const roomCode = sessionState.teacherRoomCode;
+        if (!roomCode) return;
+
+        const fileTarget = val || "56ex1hs.html";
+        let shareUrl = "";
+        if (/^https?:\/\//i.test(fileTarget)) {
+            const sep = fileTarget.includes("?") ? "&" : "?";
+            shareUrl = `${fileTarget}${sep}room=${roomCode}`;
+        } else {
+            const basePath = location.pathname.replace(/[^/]*$/, '');
+            shareUrl = `${location.origin}${basePath}${fileTarget}?room=${roomCode}`;
+        }
+        document.getElementById("gvShareUrlText").textContent = shareUrl;
+    }
+
     function bindTeacherRoomWatcher(roomCode) {
         sessionState.teacherRoomCode = roomCode;
         document.getElementById("gvRoomCodeDisplay").textContent = roomCode;
         document.getElementById("inpRejoinRoomCode").value = roomCode;
 
-        const basePath = location.pathname.replace(/[^/]*$/, '');
-        const shareUrl = `${location.origin}${basePath}56ex1_cam_trang-v2.html?room=${roomCode}`;
-        document.getElementById("gvShareUrlText").textContent = shareUrl;
+        const inp = document.getElementById("inpStudentFile");
+        if (inp && !inp.value.trim()) {
+            inp.value = localStorage.getItem(LS_STUDENT_FILE) || "56ex1hs.html";
+        }
+        updateStudentShareUrl();
         document.getElementById("btnCloseRoom").disabled = false;
 
         window.FirebaseBridge.watchRoom(roomCode, ({ meta, students, answers }) => {

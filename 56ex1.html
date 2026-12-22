@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>So Sánh Phân Số Qua Phân Tích Thừa Số Nguyên Tố & BCNN </title>
+    <title>Giáo Viên • So Sánh Phân Số (BCNN ⇒ MSC)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1445,7 +1445,7 @@
         <div class="gv-token-bar">
             <input type="password" id="inpTeacherToken" class="gv-small-input" style="width:140px;" value="GV6A1" placeholder="Token (GV6A1)">
             <button type="button" class="gv-btn gv-btn-gold" onclick="verifyTeacherTokenUI()">🔑 Xác thực</button>
-            <button type="button" class="gv-btn gv-btn-gray" onclick="backToLobby()">← Về cổng HS</button>
+            
         </div>
     </div>
 
@@ -2112,7 +2112,8 @@
         document.getElementById("gvRoomCodeDisplay").textContent = roomCode;
         document.getElementById("inpRejoinRoomCode").value = roomCode;
 
-        const shareUrl = `${location.origin}${location.pathname}?room=${roomCode}`;
+        const basePath = location.pathname.replace(/[^/]*$/, '');
+        const shareUrl = `${location.origin}${basePath}56ex1_cam_trang-v2.html?room=${roomCode}`;
         document.getElementById("gvShareUrlText").textContent = shareUrl;
         document.getElementById("btnCloseRoom").disabled = false;
 
@@ -2844,9 +2845,9 @@
 
         if (urlTeacher) {
             document.getElementById("inpTeacherToken").value = urlTeacher;
-            openTeacherDashboard();
-            return;
         }
+        openTeacherDashboard();
+        return;
 
         if (urlRoom) {
             if (isRoomClosedLocally(urlRoom)) {
@@ -3145,7 +3146,7 @@
     let stopWatch = null;
     let teacherToken = new URLSearchParams(location.search).get("teacher")
         || sessionStorage.getItem("gamec6_teacher_token")
-        || "";
+        || "GV6A1";
     let teacherSessionReady = false;
     let authReadyResolve;
     const authReady = new Promise((resolve) => { authReadyResolve = resolve; });
@@ -3291,5 +3292,3 @@
 </script>
 </body>
 </html>
-56ex1_cam_trang-v2.html
-Đang hiển thị 56ex1_cam_trang-v2.html.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giáo Viên • So Sánh Phân Số (BCNN ⇒ MSC)</title>
+    <title>So Sánh Phân Số (BCNN ⇒ MSC)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1496,10 +1496,7 @@
                         <button type="button" class="gv-btn gv-btn-blue" style="font-size:0.78rem;" onclick="copyRoomLink()">📋 Sao chép Link</button>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:var(--text-secondary);">
-                    <span style="white-space:nowrap;">File HS:</span>
-                    <input type="text" id="inpStudentFile" class="gv-small-input" style="flex:1; padding:5px 8px; font-size:0.75rem; font-family:'JetBrains Mono', monospace;" placeholder="VD: 56ex1_cam_trang-v2.html hoặc https://..." oninput="updateStudentShareUrl()">
-                </div>
+
                 <div class="gv-share-box" id="gvShareUrlText">Tạo phòng mới hoặc nhập mã phòng cũ để lấy đường dẫn gửi học sinh...</div>
                 <div id="gvToast" style="font-size:0.8rem; font-weight:600; color:var(--success); min-height:18px;"></div>
             </div>
@@ -2185,23 +2182,10 @@
     }
 
     function updateStudentShareUrl() {
-        const inp = document.getElementById("inpStudentFile");
-        const val = (inp ? inp.value.trim() : "");
-        if (val) localStorage.setItem(LS_STUDENT_FILE, val);
-
         const roomCode = sessionState.teacherRoomCode;
         if (!roomCode) return;
-
-        const fileTarget = (val || DEFAULT_STUDENT_FILE).replace(/^\/+/, "");
-        let shareUrl = "";
-        if (/^https?:\/\//i.test(val || "")) {
-            const cleanUrl = (val || "").trim();
-            const sep = cleanUrl.includes("?") ? "&" : "?";
-            shareUrl = `${cleanUrl}${sep}room=${encodeURIComponent(roomCode)}`;
-        } else {
-            const baseHref = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
-            shareUrl = `${baseHref}${fileTarget}?room=${encodeURIComponent(roomCode)}`;
-        }
+        const baseUrl = location.href.split("#")[0].split("?")[0];
+        const shareUrl = `${baseUrl}?room=${encodeURIComponent(roomCode)}`;
         document.getElementById("gvShareUrlText").textContent = shareUrl;
     }
 
@@ -2943,19 +2927,22 @@
         const urlTeacher = params.get("teacher");
         const urlRoom = (params.get("room") || "").trim().toUpperCase();
 
-        if (urlTeacher) {
-            document.getElementById("inpTeacherToken").value = urlTeacher;
-        }
-        openTeacherDashboard();
-        return;
-
-        if (urlRoom) {
+        if (urlRoom && !urlTeacher) {
+            document.getElementById("screenTeacher").classList.add("hidden");
+            document.getElementById("screenExercise").classList.add("hidden");
+            document.getElementById("screenLobby").classList.remove("hidden");
             if (isRoomClosedLocally(urlRoom)) {
                 showLobbyAlert("🔒 Phòng học trên đường dẫn này đã đóng! Hệ thống đã hủy địa chỉ IP cũ. Hãy nhập mã phòng mới.");
             } else {
                 document.getElementById("inpRoomCode").value = urlRoom;
             }
+            return;
         }
+
+        if (urlTeacher) {
+            document.getElementById("inpTeacherToken").value = urlTeacher;
+        }
+        openTeacherDashboard();
     });
 
     /* ---------- MINI GAME FLAPPY BIRD ---------- */
@@ -3244,9 +3231,11 @@
 
     let currentUser = null;
     let stopWatch = null;
-    let teacherToken = new URLSearchParams(location.search).get("teacher")
-        || sessionStorage.getItem("gamec6_teacher_token")
-        || "GV6A1";
+    const _initParams = new URLSearchParams(location.search);
+    const _isStudentRoomLink = Boolean(_initParams.get("room")) && !_initParams.get("teacher");
+    let teacherToken = _isStudentRoomLink
+        ? ""
+        : (_initParams.get("teacher") || sessionStorage.getItem("gamec6_teacher_token") || "GV6A1");
     let teacherSessionReady = false;
     let authReadyResolve;
     const authReady = new Promise((resolve) => { authReadyResolve = resolve; });

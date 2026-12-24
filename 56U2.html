@@ -2,17 +2,27 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#7c4418" />
-  <title>App Bài giảng Toán 6: So sánh 19/48 và 22/37 (Phương pháp phân số trung gian)</title>
+  <title>So sánh 19/48 và 22/37 (Phương pháp phân số trung gian)</title>
   <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -22,27 +32,176 @@
     }
 
     html, body {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background-color: #16100a;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      font-family: Tahoma, Verdana, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    /* Thanh công cụ ngoài sân khấu: tự ẩn trên desktop (hover), luôn hiện cỡ chuẩn dễ chạm trên iPad/tablet */
+    #top-hover-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: calc(var(--sat) + 6px) calc(var(--sar) + 12px) 6px calc(var(--sal) + 12px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    #top-toolbar {
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      touch-action: manipulation;
-      font-family: Tahoma, Verdana, Geneva, sans-serif;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(20, 48, 56, 0.94);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 232, 179, 0.55);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      pointer-events: auto;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    /* Khung sân khấu chuẩn 16:9 tự co giãn theo màn chiếu */
+    /* Trên desktop có chuột: tự ẩn ở mép trên cho thoáng màn chiếu */
+    @media (hover: hover) and (pointer: fine) {
+      #top-hover-zone {
+        height: calc(var(--sat) + 52px);
+        align-items: flex-start;
+        pointer-events: auto;
+      }
+      #top-toolbar {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+      #top-hover-zone:hover #top-toolbar,
+      #top-hover-zone:focus-within #top-toolbar {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Trên iPad / tablet / điện thoại (cảm ứng): luôn hiện rõ, căn giữa, nút to dễ chạm */
+    @media (hover: none), (pointer: coarse) {
+      #top-hover-zone {
+        justify-content: center;
+        background: linear-gradient(180deg, rgba(22, 16, 10, 0.95) 0%, rgba(22, 16, 10, 0.72) 100%);
+        padding: calc(var(--sat) + 6px) calc(var(--sar) + 8px) 6px calc(var(--sal) + 8px);
+      }
+      #top-toolbar {
+        opacity: 1;
+        transform: none;
+        gap: 6px;
+        padding: 5px 8px;
+      }
+      .tool-btn {
+        min-height: 36px;
+        padding: 6px 13px !important;
+        font-size: 13.5px !important;
+      }
+    }
+
+    .tool-btn {
+      background: rgba(255, 248, 231, 0.16);
+      color: #fff8e7;
+      border: 1px solid rgba(255, 232, 179, 0.45);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .tool-btn:active {
+      background: rgba(255, 248, 231, 0.36);
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tool-btn:hover {
+        background: rgba(255, 248, 231, 0.32);
+      }
+    }
+
+    /* Gợi ý xoay ngang nhẹ nhàng chỉ trên điện thoại màn hình dọc rất hẹp */
+    #rotate-hint {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--sab) + 14px);
+      transform: translateX(-50%);
+      z-index: 95;
+      background: rgba(20, 48, 56, 0.94);
+      color: #fef3c7;
+      border: 1.5px solid rgba(253, 224, 71, 0.65);
+      border-radius: 999px;
+      padding: 8px 14px 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+    }
+
+    #rotate-hint button {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) and (orientation: portrait) {
+      #rotate-hint:not(.dismissed) {
+        display: flex;
+      }
+    }
+
+    /* Khung sân khấu chuẩn 16:9 cố định, co giãn bằng JS không bao giờ bị Flexbox ép méo */
     #stage {
-      position: relative;
+      position: fixed;
+      left: 50%;
+      top: 50%;
       width: 1280px;
       height: 720px;
+      min-width: 1280px;
+      min-height: 720px;
+      flex-shrink: 0;
       transform-origin: center center;
+      transform: translate(-50%, -50%) scale(1);
       border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
       background-color: #ebd09e;
+      will-change: transform;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
 
     /* Nền vector giấy da cổ điển + cây + lá + 4 biển gỗ U-D-S-C */
@@ -51,6 +210,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      display: block;
       z-index: 0;
     }
 
@@ -65,12 +225,19 @@
       z-index: 20;
       background: transparent;
       border: 3px solid transparent;
+      touch-action: manipulation;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
-    .wooden-btn:hover {
-      transform: scale(1.04) translateX(4px);
-      border-color: rgba(255, 248, 220, 0.65);
+    @media (hover: hover) and (pointer: fine) {
+      .wooden-btn:hover {
+        transform: scale(1.04) translateX(4px);
+        border-color: rgba(255, 248, 220, 0.65);
+      }
+    }
+
+    .wooden-btn:active {
+      transform: scale(0.98) translateX(2px);
     }
 
     .wooden-btn.active {
@@ -109,55 +276,6 @@
       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
     }
 
-    /* Thanh công cụ tự ẩn sát mép trên */
-    #top-hover-zone {
-      position: absolute;
-      top: 0;
-      left: 14%;
-      right: 4%;
-      height: 44px;
-      z-index: 50;
-      display: flex;
-      justify-content: flex-end;
-      align-items: flex-start;
-      padding-top: 6px;
-    }
-
-    #top-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(20, 48, 56, 0.92);
-      backdrop-filter: blur(4px);
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 232, 179, 0.55);
-      opacity: 0;
-      transform: translateY(-10px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    #top-hover-zone:hover #top-toolbar {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .tool-btn {
-      background: rgba(255, 248, 231, 0.16);
-      color: #fff8e7;
-      border: 1px solid rgba(255, 232, 179, 0.45);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-family: Tahoma, sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tool-btn:hover {
-      background: rgba(255, 248, 231, 0.32);
-    }
-
     /* Vùng sân khấu nội dung chính */
     #content-area {
       position: absolute;
@@ -168,12 +286,14 @@
       z-index: 10;
       display: flex;
       flex-direction: column;
+      min-height: 0;
       cursor: pointer;
     }
 
     .mode-panel {
       display: none;
       flex: 1;
+      min-height: 0;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
@@ -203,6 +323,7 @@
     /* Khung giấy vở kẻ ngang */
     .paper-board {
       flex: 1;
+      min-height: 0;
       background-color: #fbf7f0;
       background-image: repeating-linear-gradient(
         to bottom,
@@ -231,6 +352,7 @@
       vertical-align: middle;
       font-weight: 700;
       margin: 0 3px;
+      font-variant-numeric: tabular-nums;
     }
 
     .frac-bar {
@@ -242,36 +364,20 @@
       border-radius: 2px;
     }
 
-    .frac.sm {
-      font-size: 16.5px;
-    }
-    .frac.sm .frac-bar {
-      min-width: 24px;
-      height: 2px;
-      margin: 2px 0;
-    }
+    .frac.sm { font-size: 16.5px; }
+    .frac.sm .frac-bar { min-width: 24px; height: 2px; margin: 2px 0; }
 
-    .frac.md {
-      font-size: 24px;
-    }
-    .frac.md .frac-bar {
-      min-width: 38px;
-      height: 2.8px;
-    }
+    .frac.md { font-size: 24px; }
+    .frac.md .frac-bar { min-width: 38px; height: 2.8px; }
 
-    .frac.lg {
-      font-size: 29px;
-    }
-    .frac.lg .frac-bar {
-      min-width: 44px;
-      height: 3px;
-    }
+    .frac.lg { font-size: 29px; }
+    .frac.lg .frac-bar { min-width: 44px; height: 3px; }
 
     .problem-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 29px;
+      font-size: 28px;
       font-weight: 700;
       color: #1e293b;
       flex-shrink: 0;
@@ -284,10 +390,13 @@
       justify-content: space-between;
       gap: 18px;
       flex: 1;
+      min-height: 0;
     }
 
     .u-mouse-stage {
       flex: 1;
+      min-width: 0;
+      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -297,11 +406,12 @@
     .u-mouse-img {
       max-width: 465px;
       max-height: 365px;
-      width: 100%;
+      width: auto;
       height: auto;
       object-fit: contain;
       border-radius: 16px;
       mix-blend-mode: multiply;
+      -webkit-user-drag: none;
     }
 
     .u-right-col {
@@ -316,9 +426,9 @@
       position: relative;
       background: #f4d2d2;
       border-radius: 50%;
-      padding: 24px 32px;
+      padding: 24px 30px;
       text-align: center;
-      font-size: 20px;
+      font-size: 19.5px;
       font-weight: 700;
       color: #1e293b;
       line-height: 1.35;
@@ -347,6 +457,7 @@
       color: #1e293b;
       line-height: 1.25;
       box-shadow: 0 4px 12px rgba(202, 138, 4, 0.16);
+      flex-shrink: 0;
     }
 
     .speech-yellow::after {
@@ -375,6 +486,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .d-step-badge {
@@ -385,22 +497,27 @@
       border-radius: 999px;
       font-size: 16px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .d-ctrl-btn {
       border: none;
       border-radius: 10px;
       padding: 8px 16px;
-      font-family: Tahoma, sans-serif;
+      font-family: inherit;
       font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
-    .d-ctrl-btn:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.06);
+    @media (hover: hover) and (pointer: fine) {
+      .d-ctrl-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+      }
     }
 
     .d-ctrl-btn:active {
@@ -429,6 +546,7 @@
     .d-canvas-stage {
       position: relative;
       flex: 1;
+      min-height: 0;
       width: 100%;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
@@ -461,6 +579,7 @@
       left: 14px;
       bottom: 14px;
       width: 545px;
+      max-width: 55%;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -473,7 +592,7 @@
       border-left: 7px solid #2563eb;
       border-radius: 11px;
       padding: 6px 12px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: #1e293b;
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
@@ -512,6 +631,7 @@
       top: 14px;
       bottom: 14px;
       width: 420px;
+      max-width: 42%;
       background: #ffffff;
       border: 2.5px solid #2563eb;
       border-radius: 18px;
@@ -520,6 +640,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 6px;
       opacity: 0;
       visibility: hidden;
       transform: translateX(36px) scale(0.96);
@@ -534,8 +655,16 @@
       transition: opacity 0.55s ease 0.15s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, visibility 0s linear 0s;
     }
 
+    #d-cross-bridge-panel svg {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
     .d-cross-title {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       color: #1e3a8a;
       text-align: center;
@@ -543,6 +672,7 @@
       border: 1.5px solid #bfdbfe;
       border-radius: 10px;
       padding: 6px 10px;
+      flex-shrink: 0;
     }
 
     .cross-sub-step {
@@ -558,6 +688,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      display: block;
       pointer-events: none;
       z-index: 2;
     }
@@ -596,10 +727,11 @@
     }
 
     .ref-card-label {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     #node-start {
@@ -609,9 +741,7 @@
       border: 3.5px solid #52606d;
       color: #0f172a;
     }
-    #node-start .ref-card-label {
-      color: #475569;
-    }
+    #node-start .ref-card-label { color: #475569; }
 
     #node-mid {
       right: 48px;
@@ -621,17 +751,13 @@
       color: #0f172a;
       transform: scale(0.92);
     }
-    #node-mid.active {
-      transform: scale(1);
-    }
+    #node-mid.active { transform: scale(1); }
     #node-mid.revealed {
       background: #e8f0fe;
       border-style: solid;
       border-color: #2563eb;
     }
-    #node-mid .ref-card-label {
-      color: #1d4ed8;
-    }
+    #node-mid .ref-card-label { color: #1d4ed8; }
 
     .mid-think-box {
       display: flex;
@@ -649,17 +775,9 @@
       line-height: 1.05;
     }
 
-    #node-mid.revealed .mid-think-box {
-      display: none;
-    }
-
-    #mid-frac-content {
-      display: none;
-    }
-
-    #node-mid.revealed #mid-frac-content {
-      display: inline-flex;
-    }
+    #node-mid.revealed .mid-think-box { display: none; }
+    #mid-frac-content { display: none; }
+    #node-mid.revealed #mid-frac-content { display: inline-flex; }
 
     #node-target {
       right: 48px;
@@ -668,9 +786,7 @@
       border: 3.5px solid #16a34a;
       color: #0f172a;
     }
-    #node-target .ref-card-label {
-      color: #15803d;
-    }
+    #node-target .ref-card-label { color: #15803d; }
 
     #node-mid.hero-glow {
       transform: scale(1.2) !important;
@@ -684,13 +800,8 @@
       z-index: 12;
     }
 
-    #node-mid.hero-glow .ref-card-label {
-      color: #7c2d12;
-    }
-
-    #node-mid.hero-glow .frac {
-      color: #431407;
-    }
+    #node-mid.hero-glow .ref-card-label { color: #7c2d12; }
+    #node-mid.hero-glow .frac { color: #431407; }
 
     @keyframes pulseMidCard {
       0%, 100% {
@@ -797,7 +908,7 @@
       border-radius: 14px;
       padding: 12px 16px;
       text-align: center;
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       color: #b91c1c;
       line-height: 1.38;
@@ -811,7 +922,7 @@
       top: 34px;
       width: 465px;
       text-align: center;
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 700;
       color: #1e40af;
       z-index: 6;
@@ -828,10 +939,11 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       color: #15803d;
       box-shadow: 0 4px 10px rgba(22, 163, 74, 0.1);
+      white-space: nowrap;
       z-index: 6;
     }
 
@@ -840,7 +952,7 @@
       right: 194px;
       top: 206px;
       text-align: center;
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 700;
       color: #1e40af;
       line-height: 1.32;
@@ -858,10 +970,11 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       color: #15803d;
       box-shadow: 0 4px 10px rgba(22, 163, 74, 0.1);
+      white-space: nowrap;
       z-index: 6;
     }
 
@@ -869,15 +982,16 @@
       position: absolute;
       left: 48%;
       bottom: 10px;
+      max-width: 96%;
       transform: translateX(-50%) translateY(10px);
       background: #fef08a;
       border: 2.8px solid #eab308;
       border-radius: 14px;
-      padding: 6px 24px;
+      padding: 6px 20px;
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 19.5px;
+      font-size: 19px;
       font-weight: 700;
       color: #1e293b;
       box-shadow: 0 6px 18px rgba(202, 138, 4, 0.22);
@@ -901,9 +1015,7 @@
     }
 
     @keyframes dashFlow {
-      to {
-        stroke-dashoffset: -42;
-      }
+      to { stroke-dashoffset: -42; }
     }
 
     /* ==================== MỤC S (Ô PHÂN SỐ TRỐNG CHO HỌC SINH TỰ NHẬP) ==================== */
@@ -919,6 +1031,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .s-note-pill {
@@ -927,7 +1040,7 @@
       border: 2px solid #c084fc;
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -936,16 +1049,24 @@
       border: none;
       border-radius: 10px;
       padding: 7px 14px;
-      font-family: Tahoma, sans-serif;
+      font-family: inherit;
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
 
-    .s-action-btn:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.06);
+    @media (hover: hover) and (pointer: fine) {
+      .s-action-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+      }
+    }
+
+    .s-action-btn:active {
+      transform: translateY(1px);
     }
 
     .s-action-btn.check {
@@ -965,6 +1086,7 @@
       flex-direction: column;
       gap: 12px;
       flex: 1;
+      min-height: 0;
       justify-content: center;
     }
 
@@ -973,13 +1095,13 @@
       border: 2.5px solid #cbd5e1;
       border-left: 10px solid #7c3aed;
       border-radius: 16px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       font-size: 19px;
       color: #1e293b;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
       transition: border-color 0.25s ease, background-color 0.25s ease;
     }
@@ -1003,21 +1125,22 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      min-width: 315px;
+      width: 300px;
+      min-width: 265px;
       flex-shrink: 0;
     }
 
     .s-step-main-title {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 19px;
+      gap: 9px;
+      font-size: 18px;
       font-weight: 700;
       color: #0f172a;
     }
 
     .s-step-sub-hint {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #64748b;
       padding-left: 2px;
@@ -1026,24 +1149,26 @@
     .s-tag {
       background: #7c3aed;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 9px;
+      white-space: nowrap;
       flex-shrink: 0;
     }
 
     .student-work-blank {
       flex: 1;
-      min-height: 84px;
+      min-width: 0;
+      min-height: 82px;
       border-radius: 12px;
       border: 2px dashed #94a3b8;
       background: #f8fafc;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 8px 14px;
+      gap: 8px;
+      padding: 8px 10px;
       cursor: default;
       flex-wrap: nowrap;
     }
@@ -1058,28 +1183,33 @@
       background: #ffffff;
     }
 
-    /* Ô phân số tự nhập */
+    /* Ô phân số tự nhập (font >= 16px để iPad/iPhone không tự phóng to màn hình khi nhập) */
     .frac-input-box {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
       vertical-align: middle;
+      flex-shrink: 0;
     }
 
     .frac-num,
     .frac-den {
       width: 54px;
       height: 32px;
+      padding: 0;
       text-align: center;
-      font-family: Tahoma, sans-serif;
+      font-family: inherit;
       font-size: 20px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: #0f172a;
       background: #ffffff;
       border: 2px solid #94a3b8;
       border-radius: 8px;
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -1111,19 +1241,23 @@
     .cmp-select {
       width: 44px;
       height: 38px;
+      padding: 0;
+      line-height: 1;
       text-align: center;
       text-align-last: center;
-      font-family: Tahoma, sans-serif;
+      font-family: inherit;
       font-size: 22px;
       font-weight: 700;
       color: #b91c1c;
-      background: #fff7ed;
+      background-color: #fff7ed;
+      background-image: none;
       border: 2px solid #f59e0b;
       border-radius: 9px;
       cursor: pointer;
       outline: none;
       appearance: none;
       -webkit-appearance: none;
+      flex-shrink: 0;
     }
 
     .cmp-select.compact {
@@ -1138,10 +1272,11 @@
     }
 
     .s-arrow-sym {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
       color: #334155;
-      margin: 0 2px;
+      margin: 0 1px;
+      flex-shrink: 0;
     }
 
     .s-work-hint {
@@ -1149,6 +1284,7 @@
       font-weight: 700;
       color: #64748b;
       margin-right: 4px;
+      white-space: nowrap;
     }
 
     .s-status-badge {
@@ -1157,6 +1293,7 @@
       margin-left: auto;
       min-width: 24px;
       text-align: center;
+      flex-shrink: 0;
     }
 
     #s-feedback-bar {
@@ -1165,6 +1302,7 @@
       font-size: 16px;
       font-weight: 700;
       color: #334155;
+      flex-shrink: 0;
     }
 
     /* ==================== MỤC C ==================== */
@@ -1173,6 +1311,7 @@
       flex-direction: column;
       gap: 18px;
       flex: 1;
+      min-height: 0;
       justify-content: center;
     }
 
@@ -1182,7 +1321,7 @@
       border-left: 10px solid #1d4ed8;
       border-radius: 16px;
       padding: 16px 24px;
-      font-size: 21.5px;
+      font-size: 21px;
       line-height: 1.45;
       color: #1e293b;
       box-shadow: 0 5px 14px rgba(37, 99, 235, 0.08);
@@ -1192,7 +1331,7 @@
       display: inline-block;
       background: #1d4ed8;
       color: #ffffff;
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 700;
       padding: 3px 14px;
       border-radius: 8px;
@@ -1202,9 +1341,10 @@
     /* ==================== MỤC R ==================== */
     .r-heading {
       text-align: center;
-      font-size: 31px;
+      font-size: 30px;
       font-weight: 700;
       color: #991b1b;
+      flex-shrink: 0;
     }
 
     .r-grid {
@@ -1212,6 +1352,7 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
       flex: 1;
+      min-height: 0;
     }
 
     .r-card {
@@ -1223,6 +1364,7 @@
       flex-direction: column;
       justify-content: flex-start;
       gap: 10px;
+      min-height: 0;
       box-shadow: 0 6px 16px rgba(180, 83, 9, 0.1);
     }
 
@@ -1230,7 +1372,7 @@
       background: #fef3c7;
       border: 1.5px solid #f59e0b;
       color: #92400e;
-      font-size: 18.5px;
+      font-size: 18px;
       font-weight: 700;
       padding: 5px 14px;
       border-radius: 10px;
@@ -1238,7 +1380,7 @@
     }
 
     .r-card-body {
-      font-size: 18px;
+      font-size: 17.5px;
       line-height: 1.42;
       color: #1e293b;
       display: flex;
@@ -1251,6 +1393,7 @@
     .r-step-line {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
@@ -1275,9 +1418,40 @@
     .txt-gold { color: #b45309; font-weight: 700; }
     .txt-blue { color: #1d4ed8; font-weight: 700; }
     .txt-green { color: #15803d; font-weight: 700; }
+
+    /* Đo lường safe-area chuẩn xác cho JS */
+    #safe-area-probe {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: var(--sat) var(--sar) var(--sab) var(--sal);
+      visibility: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
   </style>
 </head>
 <body>
+  <div id="safe-area-probe" aria-hidden="true"></div>
+
+  <!-- Thanh công cụ ngoài sân khấu (cỡ nút thật, luôn rõ trên iPad/tablet/mobile) -->
+  <div id="top-hover-zone">
+    <div id="top-toolbar" onclick="event.stopPropagation()">
+      <button class="tool-btn" onclick="prevStep(event)">◀ Lùi</button>
+      <button class="tool-btn" onclick="nextStep(event)">Tiếp ▶</button>
+      <button class="tool-btn" onclick="revealAll(event)">Hiện tất cả</button>
+      <button class="tool-btn" onclick="resetCurrent(event)">Đặt lại</button>
+      <button id="btn-fullscreen" class="tool-btn" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+    </div>
+  </div>
+
+  <!-- Nhắc xoay ngang nhẹ nhàng trên điện thoại dọc -->
+  <div id="rotate-hint" role="status">
+    <span>🔄 Xoay ngang màn hình để xem to hơn</span>
+    <button type="button" aria-label="Đóng gợi ý" onclick="document.getElementById('rotate-hint').classList.add('dismissed')">✕</button>
+  </div>
 
   <div id="stage">
     <!-- Nền vector giấy da cổ điển + cây + lá + 4 biển gỗ U-D-S-C -->
@@ -1309,47 +1483,36 @@
       <g transform="translate(6, 80)">
         <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
         <circle cx="44" cy="48" r="33" fill="#c92a1d" stroke="#7f160e" stroke-width="3"/>
-        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">U</text>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="38" font-weight="bold">U</text>
       </g>
       <g transform="translate(6, 198)">
         <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
         <circle cx="44" cy="48" r="33" fill="#238834" stroke="#13521e" stroke-width="3"/>
-        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">D</text>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="38" font-weight="bold">D</text>
       </g>
       <g transform="translate(6, 316)">
         <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
         <circle cx="44" cy="48" r="33" fill="#6b279c" stroke="#411463" stroke-width="3"/>
-        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">S</text>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="38" font-weight="bold">S</text>
       </g>
       <g transform="translate(6, 434)">
         <rect width="144" height="96" rx="20" fill="url(#woodSign)" stroke="#5c2e0e" stroke-width="4"/>
         <circle cx="44" cy="48" r="33" fill="#1560bd" stroke="#0c3975" stroke-width="3"/>
-        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma" font-size="38" font-weight="bold">C</text>
+        <text x="44" y="61" text-anchor="middle" fill="#fff" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="38" font-weight="bold">C</text>
       </g>
     </svg>
 
     <!-- 5 Nút U - D - S - C - R -->
-    <button id="btn-U" class="wooden-btn active" onclick="switchMode('U', event)" title="U (Phím 1)"></button>
-    <button id="btn-D" class="wooden-btn" onclick="switchMode('D', event)" title="D (Phím 2)"></button>
-    <button id="btn-S" class="wooden-btn" onclick="switchMode('S', event)" title="S (Phím 3)"></button>
-    <button id="btn-C" class="wooden-btn" onclick="switchMode('C', event)" title="C (Phím 4)"></button>
-    <button id="btn-R" class="wooden-btn" onclick="switchMode('R', event)" title="R - Ôn tập (Phím 5)">
+    <button id="btn-U" class="wooden-btn active" onclick="switchMode('U', event)" title="U (Phím 1)" aria-label="Mục U - Hiểu đề bài"></button>
+    <button id="btn-D" class="wooden-btn" onclick="switchMode('D', event)" title="D (Phím 2)" aria-label="Mục D - Dẫn dắt"></button>
+    <button id="btn-S" class="wooden-btn" onclick="switchMode('S', event)" title="S (Phím 3)" aria-label="Mục S - Thực hành"></button>
+    <button id="btn-C" class="wooden-btn" onclick="switchMode('C', event)" title="C (Phím 4)" aria-label="Mục C - Kiểm tra"></button>
+    <button id="btn-R" class="wooden-btn" onclick="switchMode('R', event)" title="R - Ôn tập (Phím 5)" aria-label="Mục R - Ôn tập">
       <div class="badge-r">R</div>
     </button>
 
-    <!-- Thanh công cụ tự ẩn sát mép trên -->
-    <div id="top-hover-zone">
-      <div id="top-toolbar" onclick="event.stopPropagation()">
-        <button class="tool-btn" onclick="prevStep(event)">◀ Lùi</button>
-        <button class="tool-btn" onclick="nextStep(event)">Tiếp ▶</button>
-        <button class="tool-btn" onclick="revealAll(event)">Hiện tất cả</button>
-        <button class="tool-btn" onclick="resetCurrent(event)">Đặt lại</button>
-        <button class="tool-btn" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
-      </div>
-    </div>
-
     <!-- Vùng nội dung chính -->
-    <div id="content-area" onclick="nextStep(event)">
+    <div id="content-area" onclick="handleStageClick(event)">
 
       <!-- ==================== MỤC U ==================== -->
       <div id="panel-U" class="mode-panel active">
@@ -1367,6 +1530,7 @@
                 class="u-mouse-img"
                 src="https://math-e2.github.io/C6/cse56.png"
                 alt="Chú chuột cầm hai miếng phô mai phân số 22/37 và 19/48"
+                draggable="false"
               />
             </div>
 
@@ -1534,7 +1698,7 @@
 
             <div id="d-cross-bridge-panel">
               <div class="d-cross-title">🌉 Sơ đồ ghép tạo phân số trung gian</div>
-              <svg viewBox="0 0 420 330" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <svg viewBox="0 0 420 330" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <marker id="cRedRight" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
                     <path d="M0,0.5 L0,5.5 L7,3 z" fill="#dc2626" />
@@ -1546,20 +1710,20 @@
 
                 <g id="cross-step-top" class="cross-sub-step">
                   <rect x="44" y="16" width="88" height="92" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2.2" />
-                  <text x="88" y="51" font-family="Tahoma, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="middle">19</text>
+                  <text x="88" y="51" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="middle">19</text>
                   <line x1="66" y1="61" x2="110" y2="61" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
                   <ellipse cx="88" cy="84" rx="24" ry="15" fill="#fef3c7" stroke="#dc2626" stroke-width="2.2" />
-                  <text x="88" y="92" font-family="Tahoma, sans-serif" font-size="25" font-weight="bold" fill="#b91c1c" text-anchor="middle">48</text>
+                  <text x="88" y="92" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="25" font-weight="bold" fill="#b91c1c" text-anchor="middle">48</text>
 
                   <rect x="288" y="16" width="88" height="92" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2.2" />
                   <ellipse cx="332" cy="43" rx="24" ry="15" fill="#dbeafe" stroke="#dc2626" stroke-width="2.2" />
-                  <text x="332" y="51" font-family="Tahoma, sans-serif" font-size="25" font-weight="bold" fill="#1d4ed8" text-anchor="middle">22</text>
+                  <text x="332" y="51" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="25" font-weight="bold" fill="#1d4ed8" text-anchor="middle">22</text>
                   <line x1="310" y1="61" x2="354" y2="61" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-                  <text x="332" y="92" font-family="Tahoma, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="middle">37</text>
+                  <text x="332" y="92" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="25" font-weight="bold" fill="#0f172a" text-anchor="middle">37</text>
 
                   <line x1="120" y1="81" x2="302" y2="47" stroke="#dc2626" stroke-width="3" marker-start="url(#cRedLeft)" marker-end="url(#cRedRight)" />
                   <rect x="142" y="50" width="136" height="25" rx="12.5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6" />
-                  <text x="210" y="67" font-family="Tahoma, sans-serif" font-size="12.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">Ghép tạo trung gian</text>
+                  <text x="210" y="67" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">Ghép tạo trung gian</text>
 
                   <line x1="88" y1="112" x2="88" y2="180" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />
                   <line x1="332" y1="112" x2="332" y2="180" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />
@@ -1568,26 +1732,26 @@
 
                 <g id="cross-step-bottom" class="cross-sub-step">
                   <rect x="36" y="186" width="90" height="96" rx="15" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" />
-                  <text x="81" y="223" font-family="Tahoma, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">19</text>
+                  <text x="81" y="223" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">19</text>
                   <line x1="59" y1="233" x2="103" y2="233" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-                  <text x="81" y="264" font-family="Tahoma, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">48</text>
+                  <text x="81" y="264" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">48</text>
 
-                  <text x="146" y="244" font-family="Tahoma, sans-serif" font-size="34" font-weight="bold" fill="#dc2626" text-anchor="middle">&lt;</text>
-                  <text x="146" y="302" font-family="Tahoma, sans-serif" font-size="12.5" font-weight="bold" fill="#1d4ed8" text-anchor="middle">(Cùng mẫu 48)</text>
+                  <text x="146" y="244" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="34" font-weight="bold" fill="#dc2626" text-anchor="middle">&lt;</text>
+                  <text x="146" y="302" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#1d4ed8" text-anchor="middle">(Cùng mẫu 48)</text>
 
-                  <text x="210" y="168" font-family="Tahoma, sans-serif" font-size="13.5" font-weight="bold" fill="#1e40af" text-anchor="middle">Trung gian</text>
+                  <text x="210" y="168" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="13.5" font-weight="bold" fill="#1e40af" text-anchor="middle">Trung gian</text>
                   <rect x="164" y="180" width="92" height="104" rx="15" fill="#dbeafe" stroke="#2563eb" stroke-width="3" />
-                  <text x="210" y="223" font-family="Tahoma, sans-serif" font-size="27" font-weight="bold" fill="#1e3a8a" text-anchor="middle">22</text>
+                  <text x="210" y="223" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="27" font-weight="bold" fill="#1e3a8a" text-anchor="middle">22</text>
                   <line x1="187" y1="233" x2="233" y2="233" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round"/>
-                  <text x="210" y="264" font-family="Tahoma, sans-serif" font-size="27" font-weight="bold" fill="#1e3a8a" text-anchor="middle">48</text>
+                  <text x="210" y="264" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="27" font-weight="bold" fill="#1e3a8a" text-anchor="middle">48</text>
 
-                  <text x="274" y="244" font-family="Tahoma, sans-serif" font-size="34" font-weight="bold" fill="#dc2626" text-anchor="middle">&lt;</text>
-                  <text x="274" y="302" font-family="Tahoma, sans-serif" font-size="12.5" font-weight="bold" fill="#b45309" text-anchor="middle">(Cùng tử 22)</text>
+                  <text x="274" y="244" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="34" font-weight="bold" fill="#dc2626" text-anchor="middle">&lt;</text>
+                  <text x="274" y="302" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#b45309" text-anchor="middle">(Cùng tử 22)</text>
 
                   <rect x="294" y="186" width="90" height="96" rx="15" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" />
-                  <text x="339" y="223" font-family="Tahoma, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">22</text>
+                  <text x="339" y="223" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">22</text>
                   <line x1="317" y1="233" x2="361" y2="233" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-                  <text x="339" y="264" font-family="Tahoma, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">37</text>
+                  <text x="339" y="264" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0f172a" text-anchor="middle">37</text>
                 </g>
               </svg>
             </div>
@@ -1625,9 +1789,9 @@
               <div class="student-work-blank" onclick="event.stopPropagation()">
                 <span class="s-work-hint">Phân số trung gian:</span>
                 <div class="frac-input-box">
-                  <input id="s-b1-n" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số trung gian" />
+                  <input id="s-b1-n" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số trung gian" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b1-d" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số trung gian" />
+                  <input id="s-b1-d" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số trung gian" />
                 </div>
                 <span id="s-status-b1" class="s-status-badge"></span>
               </div>
@@ -1643,9 +1807,9 @@
               </div>
               <div class="student-work-blank" onclick="event.stopPropagation()">
                 <div class="frac-input-box">
-                  <input id="s-b2-n1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 1 bước 2" />
+                  <input id="s-b2-n1" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 1 bước 2" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b2-d1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 1 bước 2" />
+                  <input id="s-b2-d1" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 1 bước 2" />
                 </div>
                 <select id="s-b2-op" class="cmp-select" aria-label="Dấu so sánh bước 2">
                   <option value=""></option>
@@ -1654,9 +1818,9 @@
                   <option value="=">=</option>
                 </select>
                 <div class="frac-input-box">
-                  <input id="s-b2-n2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 2 bước 2" />
+                  <input id="s-b2-n2" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 2 bước 2" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b2-d2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 2 bước 2" />
+                  <input id="s-b2-d2" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 2 bước 2" />
                 </div>
                 <span id="s-status-b2" class="s-status-badge"></span>
               </div>
@@ -1672,9 +1836,9 @@
               </div>
               <div class="student-work-blank" onclick="event.stopPropagation()">
                 <div class="frac-input-box">
-                  <input id="s-b3-n1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 1 bước 3" />
+                  <input id="s-b3-n1" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 1 bước 3" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b3-d1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 1 bước 3" />
+                  <input id="s-b3-d1" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 1 bước 3" />
                 </div>
                 <select id="s-b3-op" class="cmp-select" aria-label="Dấu so sánh bước 3">
                   <option value=""></option>
@@ -1683,9 +1847,9 @@
                   <option value="=">=</option>
                 </select>
                 <div class="frac-input-box">
-                  <input id="s-b3-n2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 2 bước 3" />
+                  <input id="s-b3-n2" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 2 bước 3" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b3-d2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 2 bước 3" />
+                  <input id="s-b3-d2" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 2 bước 3" />
                 </div>
                 <span id="s-status-b3" class="s-status-badge"></span>
               </div>
@@ -1701,9 +1865,9 @@
               </div>
               <div class="student-work-blank" onclick="event.stopPropagation()">
                 <div class="frac-input-box compact">
-                  <input id="s-b4-n1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 1 bước 4" />
+                  <input id="s-b4-n1" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 1 bước 4" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b4-d1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 1 bước 4" />
+                  <input id="s-b4-d1" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 1 bước 4" />
                 </div>
                 <select id="s-b4-op1" class="cmp-select compact" aria-label="Dấu 1 bước 4">
                   <option value=""></option>
@@ -1712,9 +1876,9 @@
                   <option value="=">=</option>
                 </select>
                 <div class="frac-input-box compact">
-                  <input id="s-b4-n2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 2 bước 4" />
+                  <input id="s-b4-n2" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 2 bước 4" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b4-d2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 2 bước 4" />
+                  <input id="s-b4-d2" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 2 bước 4" />
                 </div>
                 <select id="s-b4-op2" class="cmp-select compact" aria-label="Dấu 2 bước 4">
                   <option value=""></option>
@@ -1723,15 +1887,15 @@
                   <option value="=">=</option>
                 </select>
                 <div class="frac-input-box compact">
-                  <input id="s-b4-n3" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số 3 bước 4" />
+                  <input id="s-b4-n3" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số 3 bước 4" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b4-d3" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số 3 bước 4" />
+                  <input id="s-b4-d3" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số 3 bước 4" />
                 </div>
                 <span class="s-arrow-sym">⇒</span>
                 <div class="frac-input-box compact">
-                  <input id="s-b4-cn1" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số kết luận 1" />
+                  <input id="s-b4-cn1" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số kết luận 1" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b4-cd1" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số kết luận 1" />
+                  <input id="s-b4-cd1" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số kết luận 1" />
                 </div>
                 <select id="s-b4-cop" class="cmp-select compact" aria-label="Dấu kết luận">
                   <option value=""></option>
@@ -1740,9 +1904,9 @@
                   <option value="=">=</option>
                 </select>
                 <div class="frac-input-box compact">
-                  <input id="s-b4-cn2" class="frac-num" type="text" inputmode="numeric" maxlength="3" aria-label="Tử số kết luận 2" />
+                  <input id="s-b4-cn2" class="frac-num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Tử số kết luận 2" />
                   <span class="frac-input-bar"></span>
-                  <input id="s-b4-cd2" class="frac-den" type="text" inputmode="numeric" maxlength="3" aria-label="Mẫu số kết luận 2" />
+                  <input id="s-b4-cd2" class="frac-den" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Mẫu số kết luận 2" />
                 </div>
                 <span id="s-status-b4" class="s-status-badge"></span>
               </div>
@@ -1859,18 +2023,98 @@
       mode: "U",
       steps: { U: 0, D: 0, S: 0, C: 0, R: 0 },
       maxSteps: { U: 4, D: 13, S: 5, C: 3, R: 5 },
-      lastStepTime: 0
+      lastStepTime: 0,
+      justSwiped: false
     };
+
+    const isTouchDevice = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+    function getSafeAreaInsets() {
+      const probe = document.getElementById("safe-area-probe");
+      if (!probe) return { top: 0, right: 0, bottom: 0, left: 0 };
+      const cs = window.getComputedStyle(probe);
+      return {
+        top: parseFloat(cs.paddingTop) || 0,
+        right: parseFloat(cs.paddingRight) || 0,
+        bottom: parseFloat(cs.paddingBottom) || 0,
+        left: parseFloat(cs.paddingLeft) || 0
+      };
+    }
 
     function fitStageToWindow() {
       const stage = document.getElementById("stage");
-      const scaleX = window.innerWidth / 1280;
-      const scaleY = window.innerHeight / 720;
-      stage.style.transform = `scale(${Math.min(scaleX, scaleY)})`;
+      const toolbarZone = document.getElementById("top-hover-zone");
+      const insets = getSafeAreaInsets();
+
+      const vv = window.visualViewport;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const offsetLeft = vv ? vv.offsetLeft : 0;
+      const offsetTop = vv ? vv.offsetTop : 0;
+
+      // Khi trên iPad/tablet/điện thoại, thanh công cụ luôn hiện nên chừa đúng chiều cao thật của nó
+      const touchMedia = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      const toolbarH = (touchMedia && toolbarZone) ? toolbarZone.getBoundingClientRect().height : 0;
+
+      const padTop = toolbarH > 0 ? Math.max(insets.top, toolbarH + 4) : insets.top;
+      const padBottom = insets.bottom;
+      const padLeft = insets.left;
+      const padRight = insets.right;
+
+      const availW = Math.max(120, vw - padLeft - padRight);
+      const availH = Math.max(120, vh - padTop - padBottom);
+      const scale = Math.min(availW / 1280, availH / 720);
+
+      const centerX = offsetLeft + padLeft + availW / 2;
+      const centerY = offsetTop + padTop + availH / 2;
+
+      stage.style.left = `${centerX}px`;
+      stage.style.top = `${centerY}px`;
+      stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
     }
 
     window.addEventListener("resize", fitStageToWindow);
-    fitStageToWindow();
+    window.addEventListener("orientationchange", () => {
+      setTimeout(fitStageToWindow, 100);
+      setTimeout(fitStageToWindow, 350);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", fitStageToWindow);
+      window.visualViewport.addEventListener("scroll", fitStageToWindow);
+    }
+
+    // Kiểm tra hỗ trợ Fullscreen (ví dụ iPhone Safari không hỗ trợ requestFullscreen trên documentElement)
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    }
+
+    function canFullscreen() {
+      const el = document.documentElement;
+      return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen);
+    }
+
+    const fsBtn = document.getElementById("btn-fullscreen");
+    if (fsBtn && !canFullscreen()) {
+      fsBtn.style.display = "none";
+    }
+
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (!getFullscreenElement()) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (req) {
+          const p = req.call(el);
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) {
+          const p = exit.call(document);
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      }
+      setTimeout(fitStageToWindow, 150);
+    }
 
     function switchMode(mode, e) {
       if (e) e.stopPropagation();
@@ -1968,6 +2212,14 @@
       });
     }
 
+    function handleStageClick(e) {
+      if (stageState.justSwiped) {
+        stageState.justSwiped = false;
+        return;
+      }
+      nextStep(e);
+    }
+
     function nextStep(e) {
       if (e) e.stopPropagation();
       const now = Date.now();
@@ -2007,14 +2259,6 @@
       const mode = stageState.mode;
       stageState.steps[mode] = mode === "D" ? 0 : 1;
       renderSteps();
-    }
-
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
     }
 
     /* ==================== KIỂM TRA BÀI LÀM MỤC S ==================== */
@@ -2121,22 +2365,38 @@
       input.addEventListener("input", () => {
         input.value = input.value.replace(/[^0-9]/g, "");
       });
+      input.addEventListener("focus", () => {
+        if (isTouchDevice) {
+          setTimeout(fitStageToWindow, 250);
+        }
+      });
+      input.addEventListener("blur", () => {
+        if (isTouchDevice) {
+          setTimeout(fitStageToWindow, 250);
+        }
+      });
     });
 
-    // Hỗ trợ thao tác vuốt (Swipe trái/phải) trên màn hình cảm ứng
+    // Hỗ trợ thao tác vuốt (Swipe trái/phải) trên màn hình cảm ứng (bỏ qua khi chạm vào ô nhập/nút)
     let touchStartX = 0;
     let touchStartY = 0;
+    let ignoreSwipe = false;
     const stageEl = document.getElementById("stage");
     if (stageEl) {
       stageEl.addEventListener("touchstart", (e) => {
+        const target = e.target;
+        ignoreSwipe = !!(target && target.closest && target.closest("input, select, textarea, button, a"));
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
       }, { passive: true });
 
       stageEl.addEventListener("touchend", (e) => {
+        if (ignoreSwipe) return;
         const diffX = e.changedTouches[0].screenX - touchStartX;
         const diffY = e.changedTouches[0].screenY - touchStartY;
         if (Math.abs(diffX) > 65 && Math.abs(diffY) < 55) {
+          stageState.justSwiped = true;
+          setTimeout(() => { stageState.justSwiped = false; }, 350);
           const modes = ["U", "D", "S", "C", "R"];
           const currentIndex = modes.indexOf(stageState.mode);
           if (diffX < 0 && currentIndex < modes.length - 1) {
@@ -2171,9 +2431,8 @@
       }
     });
 
+    fitStageToWindow();
     switchMode("U");
   </script>
 </body>
 </html>
-56U2_v2.html
-Đang hiển thị 56U2_v2.html.

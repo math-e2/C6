@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Nông Trại Phân Số 3D </title>
+  <title>Nông Trại Phân Số </title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
@@ -602,6 +602,11 @@
       document.getElementById('hud-stars').textContent = '★ ' + stars;
       document.getElementById('hud-progress').textContent = (window.innerWidth <= 640 ? (watered + '/' + harvested) : (watered + '/8 tưới · ' + harvested + '/8 thu'));
       document.getElementById('basket-label').textContent = 'Giỏ (' + harvested + ')';
+      const summaryBtn = document.getElementById('btn-summary');
+      if (summaryBtn) {
+        const hideSummary = studentOnlyMode || (session && session.role === 'student');
+        summaryBtn.style.display = hideSummary ? 'none' : '';
+      }
       const roomBtn = document.getElementById('btn-room');
       if (session && session.role === 'student') {
         const gv = roomMeta?.teacherName ? ' · GV ' + roomMeta.teacherName : '';

@@ -100,7 +100,47 @@
     .tab-btn.active { background: #fff; color: #2f1d10; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
     .teacher-two-col { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
     @media (max-width: 860px) { .teacher-two-col { grid-template-columns: 1fr; } }
-    #classmates-bar { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 20; display: none; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 16px; background: rgba(255, 253, 247, 0.9); backdrop-filter: blur(10px); border: 2px solid #e6c89a; box-shadow: 0 8px 20px rgba(68, 42, 14, 0.14); max-width: 94vw; overflow-x: auto; }
+    /* Bottom dock wrapper so all 6 tools never overlap on phone screens */
+    .hud-bottom {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .hud-bottom .hud-bl, .hud-bottom .hud-br {
+      position: static;
+      pointer-events: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    #classmates-bar {
+      position: static;
+      transform: none;
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: rgba(255, 253, 247, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid #e6c89a;
+      box-shadow: 0 8px 20px rgba(68, 42, 14, 0.14);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      pointer-events: auto;
+    }
     #classmates-bar.show { display: flex; }
     .cm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 11px; border: 1px solid #ebd6b5; background: #fff; color: #3a2314; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
     .cm-chip.active { background: #2f1d10; color: #fff; border-color: #2f1d10; }
@@ -110,11 +150,45 @@
     .lock-card { width: 100%; max-width: 440px; background: #fffdf7; border: 2px solid #fca5a5; border-radius: 26px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.34); display: flex; flex-direction: column; gap: 14px; align-items: center; }
 
     @media (max-width: 640px) {
+      .hud-top { top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; gap: 6px; }
+      .hud-card {
+        width: 100%;
+        justify-content: space-between;
+        padding: 7px 12px;
+        gap: 6px;
+        border-radius: 16px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+      .hud-card strong { font-size: 0.95rem !important; }
+      .hud-card span { white-space: nowrap; }
       .hud-guide { display: none; }
-      .tool-btn { min-width: 68px; padding: 8px 10px; font-size: 0.78rem; }
-      .hud-bl, .hud-br { bottom: 12px; gap: 6px; }
-      .hud-bl { left: 10px; }
-      .hud-br { right: 10px; }
+      .hud-top-actions { width: 100%; display: flex; gap: 6px; }
+      .hud-top-actions .btn { flex: 1; padding: 7px 10px; font-size: 0.8rem; border-radius: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #classmates-bar { width: 100%; padding: 5px 8px; border-radius: 14px; }
+      .hud-bottom {
+        left: 6px;
+        right: 6px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 4px;
+        justify-content: center;
+      }
+      .hud-bottom .hud-bl, .hud-bottom .hud-br {
+        flex: 1;
+        gap: 4px;
+        justify-content: space-between;
+      }
+      .tool-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 7px 2px;
+        border-radius: 14px;
+        font-size: 0.68rem;
+        gap: 2px;
+        white-space: nowrap;
+      }
+      .tool-icon { font-size: 1.25rem; }
+      #toast { bottom: 82px; font-size: 0.82rem; max-width: 92vw; text-align: center; }
     }
   </style>
 </head>
@@ -123,7 +197,7 @@
 
   <div class="hud-top">
     <div class="hud-card">
-      <strong class="font-display" style="font-size:1.15rem">Nông Trại Phân Số 3D</strong>
+      <strong class="font-display" style="font-size:1.12rem">Nông Trại 3D</strong>
       <span style="color:#c4a47c">|</span>
       <span class="mono" id="hud-timer">00:00</span>
       <span style="color:#c4a47c">·</span>
@@ -132,13 +206,12 @@
       <span class="mono" id="hud-progress">0/8</span>
     </div>
     <div class="hud-guide" id="hud-guide">Đang cầm Bình tưới — chạm vào cây có giọt nước (0/8)!</div>
-    <div style="display:flex; gap:8px; pointer-events:auto;">
+    <div class="hud-top-actions" style="display:flex; gap:8px; pointer-events:auto;">
       <button class="btn" id="btn-room">🏫 Phòng học</button>
       <button class="btn" id="btn-sound">🔊 Âm thanh: Bật</button>
     </div>
+    <div id="classmates-bar"></div>
   </div>
-
-  <div id="classmates-bar"></div>
   <div id="pause-banner">Giáo viên đang tạm dừng trò chơi!</div>
   <div id="lock-overlay">
     <div class="lock-card">
@@ -149,16 +222,17 @@
     </div>
   </div>
 
-  <div class="hud-bl">
-    <button class="btn tool-btn active-water" id="tool-water"><span class="tool-icon">💧</span><span>Tưới</span></button>
-    <button class="btn tool-btn" id="tool-sun"><span class="tool-icon">☀️</span><span>Nắng</span></button>
-    <button class="btn tool-btn" id="tool-harvest"><span class="tool-icon">🌾</span><span>Thu hoạch</span></button>
-  </div>
-
-  <div class="hud-br">
-    <button class="btn tool-btn" id="btn-basket"><span class="tool-icon">🧺</span><span id="basket-label">Giỏ (0)</span></button>
-    <button class="btn tool-btn" id="btn-summary"><span class="tool-icon">📘</span><span>3 Bài</span></button>
-    <button class="btn tool-btn" id="btn-reset"><span class="tool-icon">🔄</span><span>Làm lại</span></button>
+  <div class="hud-bottom">
+    <div class="hud-bl">
+      <button class="btn tool-btn active-water" id="tool-water"><span class="tool-icon">💧</span><span>Tưới</span></button>
+      <button class="btn tool-btn" id="tool-sun"><span class="tool-icon">☀️</span><span>Nắng</span></button>
+      <button class="btn tool-btn" id="tool-harvest"><span class="tool-icon">🌾</span><span>Thu</span></button>
+    </div>
+    <div class="hud-br">
+      <button class="btn tool-btn" id="btn-basket"><span class="tool-icon">🧺</span><span id="basket-label">Giỏ (0)</span></button>
+      <button class="btn tool-btn" id="btn-summary"><span class="tool-icon">📘</span><span>3 Bài</span></button>
+      <button class="btn tool-btn" id="btn-reset"><span class="tool-icon">🔄</span><span>Làm lại</span></button>
+    </div>
   </div>
 
   <div id="toast"></div>
@@ -219,7 +293,7 @@
 
     const PLANTS = [{"id":"pumpkin-1","bedIndex":0,"slotIndex":0,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 1 · Rút gọn phân số","title":"Rút gọn phân số","subtitle":"Rút gọn phân số sau về dạng tối giản:","subQuestions":[{"label":"Phân số tối giản","promptTokens":[{"kind":"frac","num":"24","den":"36"}],"expectedAnswer":"2/3","acceptedNumeric":0.6666666666666666,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"2","den":"3"}],"placeholder":"VD: 2/3"}],"worldPos":[-3.2,0.42,-4.2]},{"id":"pumpkin-2","bedIndex":0,"slotIndex":1,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 2 · Quy đồng mẫu số","title":"Quy đồng mẫu số","subtitle":"Quy đồng hai phân số sau về cùng mẫu số nhỏ nhất:","subQuestions":[{"label":"Phân số 2/5","promptTokens":[{"kind":"frac","num":"2","den":"5"}],"expectedAnswer":"8/20","acceptedNumeric":0.4,"exactFraction":{"num":8,"den":20},"answerTokens":[{"kind":"frac","num":"8","den":"20"}],"placeholder":"Nhập phân số sau quy đồng (a/b)"},{"label":"Phân số 3/4","promptTokens":[{"kind":"frac","num":"3","den":"4"}],"expectedAnswer":"15/20","acceptedNumeric":0.75,"exactFraction":{"num":15,"den":20},"answerTokens":[{"kind":"frac","num":"15","den":"20"}],"placeholder":"Nhập phân số sau quy đồng (a/b)"}],"worldPos":[0,0.42,-4.2]},{"id":"pumpkin-3","bedIndex":0,"slotIndex":2,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 3 · Rút gọn phân số","title":"Rút gọn phân số (tương tự)","subtitle":"Rút gọn phân số sau về dạng tối giản:","subQuestions":[{"label":"Phân số tối giản","promptTokens":[{"kind":"frac","num":"18","den":"24"}],"expectedAnswer":"3/4","acceptedNumeric":0.75,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"3","den":"4"}],"placeholder":"VD: 3/4"}],"worldPos":[3.2,0.42,-4.2]},{"id":"carrot-1","bedIndex":1,"slotIndex":0,"crop":"carrot","bedTitle":"Luống 2 · Cà rốt","exerciseBadge":"Câu 4 · Cộng phân số khác mẫu","title":"Cộng phân số khác mẫu","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"2","den":"3"},{"kind":"op","value":"+"},{"kind":"frac","num":"1","den":"6"}],"expectedAnswer":"5/6","acceptedNumeric":0.8333333333333334,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"5","den":"6"}],"placeholder":"VD: 5/6"}],"worldPos":[-2,0.42,0]},{"id":"carrot-2","bedIndex":1,"slotIndex":1,"crop":"carrot","bedTitle":"Luống 2 · Cà rốt","exerciseBadge":"Câu 5 · Trừ phân số khác mẫu","title":"Trừ phân số khác mẫu","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"7","den":"8"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"4"}],"expectedAnswer":"5/8","acceptedNumeric":0.625,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"5","den":"8"}],"placeholder":"VD: 5/8"}],"worldPos":[2,0.42,0]},{"id":"cabbage-1","bedIndex":2,"slotIndex":0,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 6 · Cộng phân số khác mẫu","title":"Cộng phân số khác mẫu (tương tự)","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"2","den":"5"},{"kind":"op","value":"+"},{"kind":"frac","num":"1","den":"10"}],"expectedAnswer":"1/2","acceptedNumeric":0.5,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"1","den":"2"}],"placeholder":"Nhập phân số tối giản"}],"worldPos":[-3.2,0.42,4.2]},{"id":"cabbage-2","bedIndex":2,"slotIndex":1,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 7 · Bài toán thực tế","title":"Bài toán thực tế (tương tự)","subtitle":"Một tấm vải dài 4/5 m, cắt đi 1/2 m để may túi. Phần vải còn lại dài bao nhiêu mét? (Tối giản)","subQuestions":[{"label":"Phần còn lại","promptTokens":[{"kind":"frac","num":"4","den":"5"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"2"}],"expectedAnswer":"3/10","acceptedNumeric":0.3,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"3","den":"10"}],"placeholder":"VD: 3/10"}],"worldPos":[0,0.42,4.2]},{"id":"cabbage-3","bedIndex":2,"slotIndex":2,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 8 · Thử thách cuối","title":"Thử thách cuối","subtitle":"Một bình nước chứa 5/6 bình, dùng hết 1/4 bình. Lượng nước còn lại bằng bao nhiêu phần bình? (Tối giản)","subQuestions":[{"label":"Lượng nước còn lại","promptTokens":[{"kind":"frac","num":"5","den":"6"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"4"}],"expectedAnswer":"7/12","acceptedNumeric":0.5833333333333334,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"7","den":"12"}],"placeholder":"Nhập phân số tối giản"}],"worldPos":[3.2,0.42,4.2]}];
     const CLASSMATE_PALETTES = [{"id":0,"themeName":"Hoa Hồng Đào","hexCss":"#f43f5e","flowerPrimary":16007006,"flowerSecondary":16622767,"flowerCenter":16638023,"cropColor":14753096,"fenceColor":13204313,"padColor":8900956},{"id":1,"themeName":"Hoa Oải Hương","hexCss":"#8b5cf6","flowerPrimary":9133302,"flowerSecondary":12891645,"flowerCenter":16707722,"cropColor":8141549,"fenceColor":14074533,"padColor":8572771},{"id":2,"themeName":"Hoa Cẩm Tú Cầu","hexCss":"#0284c7","flowerPrimary":959977,"flowerSecondary":8246268,"flowerCenter":16775149,"cropColor":2450411,"fenceColor":10915444,"padColor":8047716},{"id":3,"themeName":"Hoa Cúc Vàng","hexCss":"#eab308","flowerPrimary":16436245,"flowerSecondary":16707722,"flowerCenter":9584654,"cropColor":16096779,"fenceColor":12090180,"padColor":9360469},{"id":4,"themeName":"Hoa Anh Đào","hexCss":"#ec4899","flowerPrimary":15485081,"flowerSecondary":16502760,"flowerCenter":16639626,"cropColor":16478597,"fenceColor":14264450,"padColor":8835424},{"id":5,"themeName":"Hoa Ngọc Bích","hexCss":"#14b8a6","flowerPrimary":1357990,"flowerSecondary":10090212,"flowerCenter":16707722,"cropColor":1096065,"fenceColor":9725506,"padColor":8309096},{"id":6,"themeName":"Hoa Cúc Cam","hexCss":"#f97316","flowerPrimary":16347926,"flowerSecondary":16701354,"flowerCenter":7877903,"cropColor":15357964,"fenceColor":8868142,"padColor":9163096},{"id":7,"themeName":"Hoa Lan Đỏ","hexCss":"#dc2626","flowerPrimary":15680580,"flowerSecondary":16557477,"flowerCenter":16436245,"cropColor":12131356,"fenceColor":10245943,"padColor":8703068},{"id":8,"themeName":"Hoa Giấy Tím Hồng","hexCss":"#d946ef","flowerPrimary":14239471,"flowerSecondary":16109822,"flowerCenter":16710083,"cropColor":12592851,"fenceColor":12227952,"padColor":8834914},{"id":9,"themeName":"Hoa Bách Hợp Trắng","hexCss":"#65a30d","flowerPrimary":16317180,"flowerSecondary":14870768,"flowerCenter":16436245,"cropColor":8702998,"fenceColor":8295523,"padColor":9163609}];
-    const CLASSMATE_PLOT_SLOTS = [{"x":-12.6,"z":4,"rotY":1.5707963267948966},{"x":-12.6,"z":-2.4,"rotY":1.5707963267948966},{"x":-4.2,"z":-11.8,"rotY":0},{"x":3.4,"z":-11.8,"rotY":0},{"x":-4.2,"z":11.8,"rotY":3.141592653589793},{"x":3.2,"z":11.8,"rotY":3.141592653589793},{"x":-12.6,"z":10.6,"rotY":2.1362830044410597},{"x":11.8,"z":1.4,"rotY":-1.5707963267948966},{"x":11.8,"z":7.8,"rotY":-1.5707963267948966},{"x":-18.8,"z":0.8,"rotY":1.5707963267948966}];
+    const CLASSMATE_PLOT_SLOTS = [{"x":-13.4,"z":4.8,"rotY":1.5707963267948966},{"x":-13.4,"z":-2.8,"rotY":1.5707963267948966},{"x":-4.2,"z":-12.4,"rotY":0},{"x":3.8,"z":-12.4,"rotY":0},{"x":-4.2,"z":12.4,"rotY":3.141592653589793},{"x":3.8,"z":12.4,"rotY":3.141592653589793},{"x":-13.4,"z":11.8,"rotY":2.1362830044410597},{"x":12.6,"z":1.6,"rotY":-1.5707963267948966},{"x":12.6,"z":8.4,"rotY":-1.5707963267948966},{"x":-20.2,"z":1.0,"rotY":1.5707963267948966}];
     const MAX_CLASSMATE_GARDENS = 10;
 
     let authUid = null;
@@ -526,7 +600,7 @@
       const ready = vals.filter(s => s.stage === 'ready').length;
       const growing = vals.filter(s => s.stage === 'growing').length;
       document.getElementById('hud-stars').textContent = '★ ' + stars;
-      document.getElementById('hud-progress').textContent = watered + '/8 tưới · ' + harvested + '/8 thu';
+      document.getElementById('hud-progress').textContent = (window.innerWidth <= 640 ? (watered + '/' + harvested) : (watered + '/8 tưới · ' + harvested + '/8 thu'));
       document.getElementById('basket-label').textContent = 'Giỏ (' + harvested + ')';
       const roomBtn = document.getElementById('btn-room');
       if (session && session.role === 'student') {
@@ -780,17 +854,17 @@
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Rolling Distant Hills
+    // Rolling Distant Hills (safely far outside the farm & all 10 classmate gardens)
     const hillColors = [0x6bb847, 0x5ea83f, 0x77c454];
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + 0.18;
-      const dist = 48 + (i % 3) * 14;
+      const dist = 76 + (i % 3) * 16;
       const hill = new THREE.Mesh(
-        new THREE.SphereGeometry(14 + (i % 4) * 5, 18, 12),
+        new THREE.SphereGeometry(12 + (i % 4) * 3.5, 18, 12),
         new THREE.MeshStandardMaterial({ color: hillColors[i % hillColors.length], roughness: 0.95 })
       );
-      hill.scale.set(1.6, 0.36 + (i % 3) * 0.08, 1.2);
-      hill.position.set(Math.cos(a) * dist, -2.5, Math.sin(a) * dist);
+      hill.scale.set(1.35, 0.42 + (i % 3) * 0.08, 1.15);
+      hill.position.set(Math.cos(a) * dist, -2.8, Math.sin(a) * dist);
       hill.receiveShadow = true;
       scene.add(hill);
     }
@@ -1293,7 +1367,7 @@
       const labelTex = new THREE.CanvasTexture(labelCanvas);
       labelTex.colorSpace = THREE.SRGBColorSpace;
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, transparent: true }));
-      sprite.position.set(0, 2.85, 0); sprite.scale.set(4.5, 1.4, 1); root.add(sprite);
+      sprite.position.set(0, 2.55, 0); sprite.scale.set(3.25, 1.02, 1); root.add(sprite);
 
       return { slotIndex, pal, root, miniPlants, flowers, labelCanvas, labelTex, lastKey: '' };
     }

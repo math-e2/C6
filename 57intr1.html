@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Nông Trại Phân Số </title>
+  <title>Nông Trại Phân Số 3D — Kết Nối Firebase (gamec6-1ca83)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
@@ -90,6 +90,30 @@
     .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; }
     .field-label { display: block; font-size: 0.78rem; font-weight: 700; color: #6c4f33; margin-bottom: 4px; }
     .ans-input { width: 100%; padding: 10px 14px; border: 2px solid #dfc39a; border-radius: 14px; font-size: 0.98rem; font-weight: 700; font-family: inherit; background: #fff; }
+    .frac-ans-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; width: 100%; padding: 4px 0; }
+    .frac-ans-item { display: inline-flex; align-items: center; gap: 12px; }
+    .frac-input-box { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 14px; background: #fff; border: 2px solid #dfc39a; border-radius: 18px; transition: border-color 0.15s, background 0.15s; box-shadow: 0 3px 10px rgba(68, 42, 14, 0.08); }
+    .frac-input-box.ok { border-color: #16a34a; background: #f0fdf4; }
+    .frac-input-box.err { border-color: #dc2626; background: #fef2f2; }
+    .frac-num, .frac-den {
+      width: 82px;
+      height: 46px;
+      border: 2px solid #e7cfa8;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-family: "JetBrains Mono", monospace;
+      color: #2f1d10;
+      background: #fffdf7;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .frac-num:focus, .frac-den:focus { border-color: #0284c7; background: #f0f9ff; }
+    .frac-num::-webkit-outer-spin-button, .frac-num::-webkit-inner-spin-button,
+    .frac-den::-webkit-outer-spin-button, .frac-den::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .frac-bar { width: 92px; height: 3.5px; border-radius: 999px; background: #3a2314; }
+
     .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .action-row .btn { flex: 1; padding: 12px 16px; font-size: 0.96rem; }
     table.lb { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; border-radius: 14px; overflow: hidden; }
@@ -291,7 +315,7 @@
     const fbAuth = getAuth(fbApp);
     const db = getDatabase(fbApp, FIREBASE_CONFIG.databaseURL);
 
-    const PLANTS = [{"id":"pumpkin-1","bedIndex":0,"slotIndex":0,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 1 · Rút gọn phân số","title":"Rút gọn phân số","subtitle":"Rút gọn phân số sau về dạng tối giản:","subQuestions":[{"label":"Phân số tối giản","promptTokens":[{"kind":"frac","num":"24","den":"36"}],"expectedAnswer":"2/3","acceptedNumeric":0.6666666666666666,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"2","den":"3"}],"placeholder":"VD: 2/3"}],"worldPos":[-3.2,0.42,-4.2]},{"id":"pumpkin-2","bedIndex":0,"slotIndex":1,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 2 · Quy đồng mẫu số","title":"Quy đồng mẫu số","subtitle":"Quy đồng hai phân số sau về cùng mẫu số nhỏ nhất:","subQuestions":[{"label":"Phân số 2/5","promptTokens":[{"kind":"frac","num":"2","den":"5"}],"expectedAnswer":"8/20","acceptedNumeric":0.4,"exactFraction":{"num":8,"den":20},"answerTokens":[{"kind":"frac","num":"8","den":"20"}],"placeholder":"Nhập phân số sau quy đồng (a/b)"},{"label":"Phân số 3/4","promptTokens":[{"kind":"frac","num":"3","den":"4"}],"expectedAnswer":"15/20","acceptedNumeric":0.75,"exactFraction":{"num":15,"den":20},"answerTokens":[{"kind":"frac","num":"15","den":"20"}],"placeholder":"Nhập phân số sau quy đồng (a/b)"}],"worldPos":[0,0.42,-4.2]},{"id":"pumpkin-3","bedIndex":0,"slotIndex":2,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 3 · Rút gọn phân số","title":"Rút gọn phân số (tương tự)","subtitle":"Rút gọn phân số sau về dạng tối giản:","subQuestions":[{"label":"Phân số tối giản","promptTokens":[{"kind":"frac","num":"18","den":"24"}],"expectedAnswer":"3/4","acceptedNumeric":0.75,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"3","den":"4"}],"placeholder":"VD: 3/4"}],"worldPos":[3.2,0.42,-4.2]},{"id":"carrot-1","bedIndex":1,"slotIndex":0,"crop":"carrot","bedTitle":"Luống 2 · Cà rốt","exerciseBadge":"Câu 4 · Cộng phân số khác mẫu","title":"Cộng phân số khác mẫu","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"2","den":"3"},{"kind":"op","value":"+"},{"kind":"frac","num":"1","den":"6"}],"expectedAnswer":"5/6","acceptedNumeric":0.8333333333333334,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"5","den":"6"}],"placeholder":"VD: 5/6"}],"worldPos":[-2,0.42,0]},{"id":"carrot-2","bedIndex":1,"slotIndex":1,"crop":"carrot","bedTitle":"Luống 2 · Cà rốt","exerciseBadge":"Câu 5 · Trừ phân số khác mẫu","title":"Trừ phân số khác mẫu","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"7","den":"8"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"4"}],"expectedAnswer":"5/8","acceptedNumeric":0.625,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"5","den":"8"}],"placeholder":"VD: 5/8"}],"worldPos":[2,0.42,0]},{"id":"cabbage-1","bedIndex":2,"slotIndex":0,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 6 · Cộng phân số khác mẫu","title":"Cộng phân số khác mẫu (tương tự)","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"2","den":"5"},{"kind":"op","value":"+"},{"kind":"frac","num":"1","den":"10"}],"expectedAnswer":"1/2","acceptedNumeric":0.5,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"1","den":"2"}],"placeholder":"Nhập phân số tối giản"}],"worldPos":[-3.2,0.42,4.2]},{"id":"cabbage-2","bedIndex":2,"slotIndex":1,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 7 · Bài toán thực tế","title":"Bài toán thực tế (tương tự)","subtitle":"Một tấm vải dài 4/5 m, cắt đi 1/2 m để may túi. Phần vải còn lại dài bao nhiêu mét? (Tối giản)","subQuestions":[{"label":"Phần còn lại","promptTokens":[{"kind":"frac","num":"4","den":"5"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"2"}],"expectedAnswer":"3/10","acceptedNumeric":0.3,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"3","den":"10"}],"placeholder":"VD: 3/10"}],"worldPos":[0,0.42,4.2]},{"id":"cabbage-3","bedIndex":2,"slotIndex":2,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 8 · Thử thách cuối","title":"Thử thách cuối","subtitle":"Một bình nước chứa 5/6 bình, dùng hết 1/4 bình. Lượng nước còn lại bằng bao nhiêu phần bình? (Tối giản)","subQuestions":[{"label":"Lượng nước còn lại","promptTokens":[{"kind":"frac","num":"5","den":"6"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"4"}],"expectedAnswer":"7/12","acceptedNumeric":0.5833333333333334,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"7","den":"12"}],"placeholder":"Nhập phân số tối giản"}],"worldPos":[3.2,0.42,4.2]}];
+    const PLANTS = [{"id": "pumpkin-1", "bedIndex": 0, "slotIndex": 0, "crop": "pumpkin", "bedTitle": "Luống 1 · Bí ngô", "exerciseBadge": "Câu 1 · Rút gọn phân số", "title": "Rút gọn phân số", "subtitle": "Rút gọn phân số sau về dạng tối giản:", "subQuestions": [{"label": "Phân số tối giản", "promptTokens": [{"kind": "frac", "num": "24", "den": "36"}], "expectedAnswer": "2/3", "acceptedNumeric": 0.6666666666666666, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "2", "den": "3"}], "placeholder": ""}], "worldPos": [-3.2, 0.42, -4.2]}, {"id": "pumpkin-2", "bedIndex": 0, "slotIndex": 1, "crop": "pumpkin", "bedTitle": "Luống 1 · Bí ngô", "exerciseBadge": "Câu 2 · Quy đồng mẫu số", "title": "Quy đồng mẫu số", "subtitle": "Quy đồng hai phân số sau về cùng mẫu số nhỏ nhất:", "subQuestions": [{"label": "Phân số 2/5", "promptTokens": [{"kind": "frac", "num": "2", "den": "5"}], "expectedAnswer": "8/20", "acceptedNumeric": 0.4, "exactFraction": {"num": 8, "den": 20}, "answerTokens": [{"kind": "frac", "num": "8", "den": "20"}], "placeholder": ""}, {"label": "Phân số 3/4", "promptTokens": [{"kind": "frac", "num": "3", "den": "4"}], "expectedAnswer": "15/20", "acceptedNumeric": 0.75, "exactFraction": {"num": 15, "den": 20}, "answerTokens": [{"kind": "frac", "num": "15", "den": "20"}], "placeholder": ""}], "worldPos": [0, 0.42, -4.2]}, {"id": "pumpkin-3", "bedIndex": 0, "slotIndex": 2, "crop": "pumpkin", "bedTitle": "Luống 1 · Bí ngô", "exerciseBadge": "Câu 3 · Rút gọn phân số", "title": "Rút gọn phân số", "subtitle": "Rút gọn phân số sau về dạng tối giản:", "subQuestions": [{"label": "Phân số tối giản", "promptTokens": [{"kind": "frac", "num": "18", "den": "24"}], "expectedAnswer": "3/4", "acceptedNumeric": 0.75, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "3", "den": "4"}], "placeholder": ""}], "worldPos": [3.2, 0.42, -4.2]}, {"id": "carrot-1", "bedIndex": 1, "slotIndex": 0, "crop": "carrot", "bedTitle": "Luống 2 · Cà rốt", "exerciseBadge": "Câu 4 · Cộng phân số khác mẫu", "title": "Cộng phân số khác mẫu", "subtitle": "Tính và viết kết quả dưới dạng phân số tối giản:", "subQuestions": [{"label": "Kết quả", "promptTokens": [{"kind": "frac", "num": "2", "den": "3"}, {"kind": "op", "value": "+"}, {"kind": "frac", "num": "1", "den": "6"}], "expectedAnswer": "5/6", "acceptedNumeric": 0.8333333333333334, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "5", "den": "6"}], "placeholder": ""}], "worldPos": [-2, 0.42, 0]}, {"id": "carrot-2", "bedIndex": 1, "slotIndex": 1, "crop": "carrot", "bedTitle": "Luống 2 · Cà rốt", "exerciseBadge": "Câu 5 · Trừ phân số khác mẫu", "title": "Trừ phân số khác mẫu", "subtitle": "Tính và viết kết quả dưới dạng phân số tối giản:", "subQuestions": [{"label": "Kết quả", "promptTokens": [{"kind": "frac", "num": "7", "den": "8"}, {"kind": "op", "value": "−"}, {"kind": "frac", "num": "1", "den": "4"}], "expectedAnswer": "5/8", "acceptedNumeric": 0.625, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "5", "den": "8"}], "placeholder": ""}], "worldPos": [2, 0.42, 0]}, {"id": "cabbage-1", "bedIndex": 2, "slotIndex": 0, "crop": "cabbage", "bedTitle": "Luống 3 · Bắp cải tím", "exerciseBadge": "Câu 6 · Cộng phân số khác mẫu", "title": "Cộng phân số khác mẫu", "subtitle": "Tính và viết kết quả dưới dạng phân số tối giản:", "subQuestions": [{"label": "Kết quả", "promptTokens": [{"kind": "frac", "num": "2", "den": "5"}, {"kind": "op", "value": "+"}, {"kind": "frac", "num": "1", "den": "10"}], "expectedAnswer": "1/2", "acceptedNumeric": 0.5, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "1", "den": "2"}], "placeholder": ""}], "worldPos": [-3.2, 0.42, 4.2]}, {"id": "cabbage-2", "bedIndex": 2, "slotIndex": 1, "crop": "cabbage", "bedTitle": "Luống 3 · Bắp cải tím", "exerciseBadge": "Câu 7 · Bài toán thực tế", "title": "Bài toán thực tế", "subtitle": "Một tấm vải dài 4/5 m, cắt đi 1/2 m để may túi. Phần vải còn lại dài bao nhiêu mét? (Tối giản)", "subQuestions": [{"label": "Phần còn lại", "promptTokens": [{"kind": "frac", "num": "4", "den": "5"}, {"kind": "op", "value": "−"}, {"kind": "frac", "num": "1", "den": "2"}], "expectedAnswer": "3/10", "acceptedNumeric": 0.3, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "3", "den": "10"}], "placeholder": ""}], "worldPos": [0, 0.42, 4.2]}, {"id": "cabbage-3", "bedIndex": 2, "slotIndex": 2, "crop": "cabbage", "bedTitle": "Luống 3 · Bắp cải tím", "exerciseBadge": "Câu 8 · Thử thách cuối", "title": "Thử thách cuối", "subtitle": "Một bình nước chứa 5/6 bình, dùng hết 1/4 bình. Lượng nước còn lại bằng bao nhiêu phần bình? (Tối giản)", "subQuestions": [{"label": "Lượng nước còn lại", "promptTokens": [{"kind": "frac", "num": "5", "den": "6"}, {"kind": "op", "value": "−"}, {"kind": "frac", "num": "1", "den": "4"}], "expectedAnswer": "7/12", "acceptedNumeric": 0.5833333333333334, "requireReduced": true, "answerTokens": [{"kind": "frac", "num": "7", "den": "12"}], "placeholder": ""}], "worldPos": [3.2, 0.42, 4.2]}];
     const CLASSMATE_PALETTES = [{"id":0,"themeName":"Hoa Hồng Đào","hexCss":"#f43f5e","flowerPrimary":16007006,"flowerSecondary":16622767,"flowerCenter":16638023,"cropColor":14753096,"fenceColor":13204313,"padColor":8900956},{"id":1,"themeName":"Hoa Oải Hương","hexCss":"#8b5cf6","flowerPrimary":9133302,"flowerSecondary":12891645,"flowerCenter":16707722,"cropColor":8141549,"fenceColor":14074533,"padColor":8572771},{"id":2,"themeName":"Hoa Cẩm Tú Cầu","hexCss":"#0284c7","flowerPrimary":959977,"flowerSecondary":8246268,"flowerCenter":16775149,"cropColor":2450411,"fenceColor":10915444,"padColor":8047716},{"id":3,"themeName":"Hoa Cúc Vàng","hexCss":"#eab308","flowerPrimary":16436245,"flowerSecondary":16707722,"flowerCenter":9584654,"cropColor":16096779,"fenceColor":12090180,"padColor":9360469},{"id":4,"themeName":"Hoa Anh Đào","hexCss":"#ec4899","flowerPrimary":15485081,"flowerSecondary":16502760,"flowerCenter":16639626,"cropColor":16478597,"fenceColor":14264450,"padColor":8835424},{"id":5,"themeName":"Hoa Ngọc Bích","hexCss":"#14b8a6","flowerPrimary":1357990,"flowerSecondary":10090212,"flowerCenter":16707722,"cropColor":1096065,"fenceColor":9725506,"padColor":8309096},{"id":6,"themeName":"Hoa Cúc Cam","hexCss":"#f97316","flowerPrimary":16347926,"flowerSecondary":16701354,"flowerCenter":7877903,"cropColor":15357964,"fenceColor":8868142,"padColor":9163096},{"id":7,"themeName":"Hoa Lan Đỏ","hexCss":"#dc2626","flowerPrimary":15680580,"flowerSecondary":16557477,"flowerCenter":16436245,"cropColor":12131356,"fenceColor":10245943,"padColor":8703068},{"id":8,"themeName":"Hoa Giấy Tím Hồng","hexCss":"#d946ef","flowerPrimary":14239471,"flowerSecondary":16109822,"flowerCenter":16710083,"cropColor":12592851,"fenceColor":12227952,"padColor":8834914},{"id":9,"themeName":"Hoa Bách Hợp Trắng","hexCss":"#65a30d","flowerPrimary":16317180,"flowerSecondary":14870768,"flowerCenter":16436245,"cropColor":8702998,"fenceColor":8295523,"padColor":9163609}];
     const CLASSMATE_PLOT_SLOTS = [{"x":-13.4,"z":4.8,"rotY":1.5707963267948966},{"x":-13.4,"z":-2.8,"rotY":1.5707963267948966},{"x":-4.2,"z":-12.4,"rotY":0},{"x":3.8,"z":-12.4,"rotY":0},{"x":-4.2,"z":12.4,"rotY":3.141592653589793},{"x":3.8,"z":12.4,"rotY":3.141592653589793},{"x":-13.4,"z":11.8,"rotY":2.1362830044410597},{"x":12.6,"z":1.6,"rotY":-1.5707963267948966},{"x":12.6,"z":8.4,"rotY":-1.5707963267948966},{"x":-20.2,"z":1.0,"rotY":1.5707963267948966}];
     const MAX_CLASSMATE_GARDENS = 10;
@@ -1381,42 +1405,71 @@
     const qModal = document.getElementById('q-modal');
     function openQuestion(plant) {
       playTone([523, 659], 0.16);
-      document.getElementById('q-meta').textContent = plant.bedTitle + ' · ' + plant.exerciseBadge;
-      document.getElementById('q-title').textContent = plant.title;
+      const qMeta = document.getElementById('q-meta');
+      const qTitle = document.getElementById('q-title');
+      if (qMeta) qMeta.textContent = '';
+      if (qTitle) qTitle.textContent = '';
       const body = document.getElementById('q-body');
       let localWrong = 0;
+      const isMulti = plant.subQuestions.length > 1;
+
+      const promptHtml = isMulti
+        ? '<div class="frac-ans-wrap">' + plant.subQuestions.map(sq => renderTokensHtml(sq.promptTokens)).join('<span style="width:12px"></span>') + '</div>'
+        : plant.subQuestions.map(sq => renderTokensHtml(sq.promptTokens)).join('');
+
+      const inputsHtml =
+        '<div class="frac-ans-wrap">' +
+        plant.subQuestions.map((sq, i) =>
+          '<div class="frac-ans-item">' +
+            (isMulti ? renderTokensHtml(sq.promptTokens, true) + '<span style="font-size:1.35rem;font-weight:800;color:#3a2314">=</span>' : '') +
+            '<div class="frac-input-box" data-box="' + i + '">' +
+              '<input class="frac-num" type="text" inputmode="numeric" autocomplete="off" data-idx="' + i + '" aria-label="Tử số" />' +
+              '<div class="frac-bar"></div>' +
+              '<input class="frac-den" type="text" inputmode="numeric" autocomplete="off" data-idx="' + i + '" aria-label="Mẫu số" />' +
+            '</div>' +
+          '</div>'
+        ).join('') +
+        '</div>';
 
       body.innerHTML =
         '<div class="formula-box">' +
-        plant.subQuestions.map(sq => '<div><div style="font-size:0.9rem;color:#9a4b16;font-weight:700;margin-bottom:6px">' + sq.label + '</div>' + renderTokensHtml(sq.promptTokens) + '</div>').join('') +
+          promptHtml +
+          (plant.bedIndex === 2 && plant.slotIndex >= 1 ? '<div style="font-size:0.95rem;font-weight:600;color:#5e4026;line-height:1.5;max-width:560px">' + plant.subtitle.replace(' (Tối giản)', '') + '</div>' : '') +
         '</div>' +
-        '<div class="field-grid">' +
-        plant.subQuestions.map((sq, i) => '<input class="ans-input" data-idx="' + i + '" placeholder="' + sq.label + ' — ' + sq.placeholder + '" />').join('') +
-        '</div>' +
-        '<div id="q-feedback" style="display:none;padding:10px 14px;border-radius:12px;font-size:0.9rem;font-weight:700"></div>' +
+        inputsHtml +
+        '<div id="q-feedback" style="display:none;padding:10px 14px;border-radius:12px;font-size:0.9rem;font-weight:700;text-align:center"></div>' +
         '<div class="action-row">' +
-        '<button class="btn active" id="btn-check">💧 Kiểm tra đáp án & Tưới cây</button>' +
+          '<button class="btn active" id="btn-check">💧 Kiểm tra đáp án & Tưới cây</button>' +
         '</div>';
 
-      body.querySelector('#btn-check').onclick = () => {
-        const inputEls = [...body.querySelectorAll('.ans-input')];
-        const inputs = inputEls.map(el => el.value.trim());
+      const handleCheck = () => {
+        const boxes = [...body.querySelectorAll('.frac-input-box')];
+        const rawPairs = boxes.map(box => {
+          const num = box.querySelector('.frac-num').value.trim();
+          const den = box.querySelector('.frac-den').value.trim();
+          return { num, den };
+        });
+        const inputs = rawPairs.map(p => (p.num !== '' && p.den !== '') ? (p.num + '/' + p.den) : '');
         const fb = body.querySelector('#q-feedback');
 
-        if (inputs.some(v => !v)) {
+        if (rawPairs.some(p => p.num === '' || p.den === '')) {
           playTone([280, 220], 0.18, 'sine');
-          inputEls.forEach((el, i) => { el.style.borderColor = inputs[i] ? '#dfc39a' : '#dc2626'; });
+          boxes.forEach((box, i) => {
+            const incomplete = rawPairs[i].num === '' || rawPairs[i].den === '';
+            box.classList.remove('ok', 'err');
+            if (incomplete) box.classList.add('err');
+          });
           fb.style.display = 'block';
           fb.style.background = '#fee2e2'; fb.style.color = '#991b1b';
-          fb.textContent = 'Em hãy nhập đầy đủ đáp án trước khi kiểm tra nhé!';
+          fb.textContent = 'Em hãy nhập đầy đủ tử số và mẫu số trước khi kiểm tra nhé!';
           return;
         }
 
         const evals = plant.subQuestions.map((sq, i) => evaluateAns(inputs[i], sq));
         const ok = evals.every(r => r.ok);
-        inputEls.forEach((el, i) => {
-          el.style.borderColor = evals[i].ok ? '#16a34a' : '#dc2626';
-          el.style.background = evals[i].ok ? '#f0fdf4' : '#fef2f2';
+        boxes.forEach((box, i) => {
+          box.classList.remove('ok', 'err');
+          box.classList.add(evals[i].ok ? 'ok' : 'err');
         });
 
         if (!ok) {
@@ -1453,7 +1506,14 @@
               : 'Đáp án chưa chính xác (lần sai thứ ' + localWrong + ')! Kết quả đã cập nhật cho giáo viên — em hãy tính lại nhé.';
         }
       };
+
+      body.querySelector('#btn-check').onclick = handleCheck;
+      body.querySelectorAll('.frac-num, .frac-den').forEach(inp => {
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleCheck(); });
+      });
       qModal.classList.add('open');
+      const firstNum = body.querySelector('.frac-num');
+      if (firstNum) setTimeout(() => firstNum.focus(), 60);
     }
 
     function waterPlant(id, bonus) {

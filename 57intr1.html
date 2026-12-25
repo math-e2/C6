@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Nông Trại Phân Số 3D — Kết Nối Firebase (gamec6-1ca83)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "Be Vietnam Pro", system-ui, sans-serif; background: #9ad8ff; color: #2f1d10; user-select: none; -webkit-user-select: none; }
+    #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    .font-display { font-family: "Baloo 2", "Be Vietnam Pro", sans-serif; }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+    /* Stacked HTML/CSS Fractions */
+    .math-expr { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 0.28em; font-weight: 700; color: #3a2314; font-size: clamp(1.35rem, 2.6vw, 2.2rem); line-height: 1.1; }
+    .math-expr.sm { font-size: clamp(1rem, 1.8vw, 1.35rem); }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.08em; }
+    .math-frac .num { padding: 0 0.24em 0.12em; border-bottom: 0.1em solid currentColor; min-width: 1.25em; text-align: center; }
+    .math-frac .den { padding: 0.14em 0.24em 0; min-width: 1.25em; text-align: center; }
+    .math-var { font-family: Georgia, serif; font-style: italic; }
+    .math-paren { font-size: 1.35em; font-weight: 600; }
+
+    /* Top HUD - Upgraded Glassmorphism */
+    .hud-top { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+    .hud-card {
+      pointer-events: auto;
+      background: rgba(255, 253, 247, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(230, 200, 154, 0.92);
+      border-radius: 20px;
+      padding: 8px 16px;
+      box-shadow: 0 10px 26px rgba(48, 30, 10, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hud-guide {
+      pointer-events: auto;
+      background: rgba(240, 249, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(125, 211, 252, 0.92);
+      border-radius: 20px;
+      padding: 8px 18px;
+      box-shadow: 0 10px 24px rgba(14, 74, 128, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      font-weight: 700; font-size: 0.9rem; color: #0c4a6e;
+    }
+    .btn {
+      border: 2px solid #e3c699;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7e8 100%);
+      color: #3a2314;
+      border-radius: 16px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 0 rgba(168, 122, 68, 0.24), 0 6px 14px rgba(68, 42, 14, 0.12);
+    }
+    .btn:hover { background: linear-gradient(180deg, #fffdf9 0%, #ffefd2 100%); transform: translateY(-1px); }
+    .btn:active { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 rgba(168, 122, 68, 0.24), 0 2px 6px rgba(68, 42, 14, 0.1); }
+    .btn.active { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); border-color: #c2410c; color: #fff; box-shadow: 0 4px 0 #9a3412, 0 8px 16px rgba(234, 88, 12, 0.28); }
+    .btn.active-water { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); border-color: #0369a1; color: #fff; box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(2, 132, 199, 0.28); }
+    .btn.active-sun { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); border-color: #b45309; color: #fff; box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(217, 119, 6, 0.28); }
+    .btn.active-harvest { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); border-color: #15803d; color: #fff; box-shadow: 0 4px 0 #166534, 0 8px 16px rgba(22, 163, 74, 0.28); }
+    .btn.active-purple { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); border-color: #6d28d9; color: #fff; box-shadow: 0 4px 0 #5b21b6, 0 8px 16px rgba(124, 58, 237, 0.28); }
+
+    /* Bottom toolbars */
+    .hud-bl { position: fixed; left: 16px; bottom: 16px; z-index: 20; display: flex; gap: 10px; }
+    .hud-br { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; gap: 10px; }
+    .tool-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 84px; padding: 10px 14px; border-radius: 20px; font-size: 0.84rem; backdrop-filter: blur(8px); }
+    .tool-icon { font-size: 1.55rem; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12)); }
+
+    /* Toast & Status Banner */
+    #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 35; background: rgba(47, 29, 16, 0.94); backdrop-filter: blur(8px); color: #fffdf7; padding: 10px 22px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.18); font-weight: 600; font-size: 0.92rem; opacity: 0; pointer-events: none; transition: opacity 0.22s; box-shadow: 0 10px 28px rgba(0,0,0,0.26); }
+    #toast.show { opacity: 1; }
+    #pause-banner { position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 30; display: none; background: #7c2d12; color: #fffdf7; border: 2px solid #fdba74; padding: 12px 24px; border-radius: 18px; font-weight: 700; box-shadow: 0 12px 28px rgba(0,0,0,0.22); }
+    #pause-banner.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(20, 34, 22, 0.56); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; background: #fffdf7; border: 2px solid #e4c79c; border-radius: 26px; box-shadow: 0 26px 64px rgba(0,0,0,0.3); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; background: linear-gradient(180deg, #fff8ec 0%, #ffefda 100%); border-bottom: 1px solid #ecd7b7; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+    .formula-box { background: #fff8ea; border: 1px solid #ebd3ab; border-radius: 18px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; }
+    .field-label { display: block; font-size: 0.78rem; font-weight: 700; color: #6c4f33; margin-bottom: 4px; }
+    .ans-input { width: 100%; padding: 10px 14px; border: 2px solid #dfc39a; border-radius: 14px; font-size: 0.98rem; font-weight: 700; font-family: inherit; background: #fff; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .action-row .btn { flex: 1; padding: 12px 16px; font-size: 0.96rem; }
+    table.lb { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; border-radius: 14px; overflow: hidden; }
+    table.lb th, table.lb td { padding: 9px 12px; border-bottom: 1px solid #f0e2c8; text-align: left; }
+    table.lb th { background: #faf4e8; color: #6c4f33; font-size: 0.8rem; }
+    .tabs { display: flex; gap: 6px; padding: 4px; background: #ede0c9; border-radius: 14px; }
+    .tab-btn { flex: 1; border: none; background: transparent; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; color: #6c5238; }
+    .tab-btn.active { background: #fff; color: #2f1d10; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .teacher-two-col { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .teacher-two-col { grid-template-columns: 1fr; } }
+    #classmates-bar { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 20; display: none; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 16px; background: rgba(255, 253, 247, 0.9); backdrop-filter: blur(10px); border: 2px solid #e6c89a; box-shadow: 0 8px 20px rgba(68, 42, 14, 0.14); max-width: 94vw; overflow-x: auto; }
+    #classmates-bar.show { display: flex; }
+    .cm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 11px; border: 1px solid #ebd6b5; background: #fff; color: #3a2314; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
+    .cm-chip.active { background: #2f1d10; color: #fff; border-color: #2f1d10; }
+    .cm-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    #lock-overlay { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(28, 36, 25, 0.86); }
+    #lock-overlay.show { display: flex; }
+    .lock-card { width: 100%; max-width: 440px; background: #fffdf7; border: 2px solid #fca5a5; border-radius: 26px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.34); display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+    @media (max-width: 640px) {
+      .hud-guide { display: none; }
+      .tool-btn { min-width: 68px; padding: 8px 10px; font-size: 0.78rem; }
+      .hud-bl, .hud-br { bottom: 12px; gap: 6px; }
+      .hud-bl { left: 10px; }
+      .hud-br { right: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div class="hud-card">
+      <strong class="font-display" style="font-size:1.15rem">Nông Trại Phân Số 3D</strong>
+      <span style="color:#c4a47c">|</span>
+      <span class="mono" id="hud-timer">00:00</span>
+      <span style="color:#c4a47c">·</span>
+      <span class="mono" id="hud-stars">★ 0</span>
+      <span style="color:#c4a47c">·</span>
+      <span class="mono" id="hud-progress">0/8</span>
+    </div>
+    <div class="hud-guide" id="hud-guide">Đang cầm Bình tưới — chạm vào cây có giọt nước (0/8)!</div>
+    <div style="display:flex; gap:8px; pointer-events:auto;">
+      <button class="btn" id="btn-room">🏫 Phòng học</button>
+      <button class="btn" id="btn-sound">🔊 Âm thanh: Bật</button>
+    </div>
+  </div>
+
+  <div id="classmates-bar"></div>
+  <div id="pause-banner">Giáo viên đang tạm dừng trò chơi!</div>
+  <div id="lock-overlay">
+    <div class="lock-card">
+      <div style="font-size:2.4rem">🔒</div>
+      <h2 class="font-display" style="font-size:1.6rem;color:#2f1d10">Phòng học đã đóng</h2>
+      <p id="lock-msg" style="font-size:0.95rem;color:#5e4026;line-height:1.55">Giáo viên đã đóng phòng học này. Đường dẫn hiện đã bị khoá.</p>
+      <div style="background:#fff5eb;border:1px solid #f5d0a9;border-radius:14px;padding:10px 14px;font-size:0.8rem;font-weight:600;color:#7a5b3e">Khi giáo viên mở lại phòng, màn hình này sẽ tự động mở khoá.</div>
+    </div>
+  </div>
+
+  <div class="hud-bl">
+    <button class="btn tool-btn active-water" id="tool-water"><span class="tool-icon">💧</span><span>Tưới</span></button>
+    <button class="btn tool-btn" id="tool-sun"><span class="tool-icon">☀️</span><span>Nắng</span></button>
+    <button class="btn tool-btn" id="tool-harvest"><span class="tool-icon">🌾</span><span>Thu hoạch</span></button>
+  </div>
+
+  <div class="hud-br">
+    <button class="btn tool-btn" id="btn-basket"><span class="tool-icon">🧺</span><span id="basket-label">Giỏ (0)</span></button>
+    <button class="btn tool-btn" id="btn-summary"><span class="tool-icon">📘</span><span>3 Bài</span></button>
+    <button class="btn tool-btn" id="btn-reset"><span class="tool-icon">🔄</span><span>Làm lại</span></button>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Question Popup Modal -->
+  <div class="modal-backdrop" id="q-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div id="q-meta" style="font-size:0.82rem; font-weight:700; color:#855832"></div>
+          <h2 id="q-title" class="font-display" style="font-size:1.4rem"></h2>
+        </div>
+        <button class="btn" id="q-close">✕</button>
+      </div>
+      <div class="modal-body" id="q-body"></div>
+    </div>
+  </div>
+
+  <!-- Summary / Basket / Firebase Room Modal -->
+  <div class="modal-backdrop" id="info-modal">
+    <div class="modal-box" style="max-width:820px">
+      <div class="modal-head">
+        <h2 id="info-title" class="font-display" style="font-size:1.4rem"></h2>
+        <button class="btn" id="info-close">✕</button>
+      </div>
+      <div class="modal-body" id="info-body"></div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import { getDatabase, ref, set, update, get, push, onValue } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js';
+
+    const FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyBr5EuUIWRmwLYAHsKpvFbFkSNUeHvqxMk",
+  "authDomain": "gamec6-1ca83.firebaseapp.com",
+  "databaseURL": "https://gamec6-1ca83-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "gamec6-1ca83",
+  "storageBucket": "gamec6-1ca83.firebasestorage.app",
+  "messagingSenderId": "730994948854",
+  "appId": "1:730994948854:web:0635a6dc9a9e44b1408ad7",
+  "measurementId": "G-1Y8TDV7R2L"
+};
+    const fbApp = initializeApp(FIREBASE_CONFIG);
+    const fbAuth = getAuth(fbApp);
+    const db = getDatabase(fbApp, FIREBASE_CONFIG.databaseURL);
+
+    const PLANTS = [{"id":"pumpkin-1","bedIndex":0,"slotIndex":0,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 1 · Rút gọn phân số","title":"Rút gọn phân số","subtitle":"Rút gọn phân số sau về dạng tối giản:","subQuestions":[{"label":"Phân số tối giản","promptTokens":[{"kind":"frac","num":"24","den":"36"}],"expectedAnswer":"2/3","acceptedNumeric":0.6666666666666666,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"2","den":"3"}],"placeholder":"VD: 2/3"}],"worldPos":[-3.2,0.42,-4.2]},{"id":"pumpkin-2","bedIndex":0,"slotIndex":1,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 2 · Quy đồng mẫu số","title":"Quy đồng mẫu số","subtitle":"Quy đồng hai phân số sau về cùng mẫu số nhỏ nhất:","subQuestions":[{"label":"Phân số 2/5","promptTokens":[{"kind":"frac","num":"2","den":"5"}],"expectedAnswer":"8/20","acceptedNumeric":0.4,"exactFraction":{"num":8,"den":20},"answerTokens":[{"kind":"frac","num":"8","den":"20"}],"placeholder":"Nhập phân số sau quy đồng (a/b)"},{"label":"Phân số 3/4","promptTokens":[{"kind":"frac","num":"3","den":"4"}],"expectedAnswer":"15/20","acceptedNumeric":0.75,"exactFraction":{"num":15,"den":20},"answerTokens":[{"kind":"frac","num":"15","den":"20"}],"placeholder":"Nhập phân số sau quy đồng (a/b)"}],"worldPos":[0,0.42,-4.2]},{"id":"pumpkin-3","bedIndex":0,"slotIndex":2,"crop":"pumpkin","bedTitle":"Luống 1 · Bí ngô","exerciseBadge":"Câu 3 · Rút gọn phân số","title":"Rút gọn phân số (tương tự)","subtitle":"Rút gọn phân số sau về dạng tối giản:","subQuestions":[{"label":"Phân số tối giản","promptTokens":[{"kind":"frac","num":"18","den":"24"}],"expectedAnswer":"3/4","acceptedNumeric":0.75,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"3","den":"4"}],"placeholder":"VD: 3/4"}],"worldPos":[3.2,0.42,-4.2]},{"id":"carrot-1","bedIndex":1,"slotIndex":0,"crop":"carrot","bedTitle":"Luống 2 · Cà rốt","exerciseBadge":"Câu 4 · Cộng phân số khác mẫu","title":"Cộng phân số khác mẫu","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"2","den":"3"},{"kind":"op","value":"+"},{"kind":"frac","num":"1","den":"6"}],"expectedAnswer":"5/6","acceptedNumeric":0.8333333333333334,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"5","den":"6"}],"placeholder":"VD: 5/6"}],"worldPos":[-2,0.42,0]},{"id":"carrot-2","bedIndex":1,"slotIndex":1,"crop":"carrot","bedTitle":"Luống 2 · Cà rốt","exerciseBadge":"Câu 5 · Trừ phân số khác mẫu","title":"Trừ phân số khác mẫu","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"7","den":"8"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"4"}],"expectedAnswer":"5/8","acceptedNumeric":0.625,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"5","den":"8"}],"placeholder":"VD: 5/8"}],"worldPos":[2,0.42,0]},{"id":"cabbage-1","bedIndex":2,"slotIndex":0,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 6 · Cộng phân số khác mẫu","title":"Cộng phân số khác mẫu (tương tự)","subtitle":"Tính và viết kết quả dưới dạng phân số tối giản:","subQuestions":[{"label":"Kết quả","promptTokens":[{"kind":"frac","num":"2","den":"5"},{"kind":"op","value":"+"},{"kind":"frac","num":"1","den":"10"}],"expectedAnswer":"1/2","acceptedNumeric":0.5,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"1","den":"2"}],"placeholder":"Nhập phân số tối giản"}],"worldPos":[-3.2,0.42,4.2]},{"id":"cabbage-2","bedIndex":2,"slotIndex":1,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 7 · Bài toán thực tế","title":"Bài toán thực tế (tương tự)","subtitle":"Một tấm vải dài 4/5 m, cắt đi 1/2 m để may túi. Phần vải còn lại dài bao nhiêu mét? (Tối giản)","subQuestions":[{"label":"Phần còn lại","promptTokens":[{"kind":"frac","num":"4","den":"5"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"2"}],"expectedAnswer":"3/10","acceptedNumeric":0.3,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"3","den":"10"}],"placeholder":"VD: 3/10"}],"worldPos":[0,0.42,4.2]},{"id":"cabbage-3","bedIndex":2,"slotIndex":2,"crop":"cabbage","bedTitle":"Luống 3 · Bắp cải tím","exerciseBadge":"Câu 8 · Thử thách cuối","title":"Thử thách cuối","subtitle":"Một bình nước chứa 5/6 bình, dùng hết 1/4 bình. Lượng nước còn lại bằng bao nhiêu phần bình? (Tối giản)","subQuestions":[{"label":"Lượng nước còn lại","promptTokens":[{"kind":"frac","num":"5","den":"6"},{"kind":"op","value":"−"},{"kind":"frac","num":"1","den":"4"}],"expectedAnswer":"7/12","acceptedNumeric":0.5833333333333334,"requireReduced":true,"answerTokens":[{"kind":"frac","num":"7","den":"12"}],"placeholder":"Nhập phân số tối giản"}],"worldPos":[3.2,0.42,4.2]}];
+    const CLASSMATE_PALETTES = [{"id":0,"themeName":"Hoa Hồng Đào","hexCss":"#f43f5e","flowerPrimary":16007006,"flowerSecondary":16622767,"flowerCenter":16638023,"cropColor":14753096,"fenceColor":13204313,"padColor":8900956},{"id":1,"themeName":"Hoa Oải Hương","hexCss":"#8b5cf6","flowerPrimary":9133302,"flowerSecondary":12891645,"flowerCenter":16707722,"cropColor":8141549,"fenceColor":14074533,"padColor":8572771},{"id":2,"themeName":"Hoa Cẩm Tú Cầu","hexCss":"#0284c7","flowerPrimary":959977,"flowerSecondary":8246268,"flowerCenter":16775149,"cropColor":2450411,"fenceColor":10915444,"padColor":8047716},{"id":3,"themeName":"Hoa Cúc Vàng","hexCss":"#eab308","flowerPrimary":16436245,"flowerSecondary":16707722,"flowerCenter":9584654,"cropColor":16096779,"fenceColor":12090180,"padColor":9360469},{"id":4,"themeName":"Hoa Anh Đào","hexCss":"#ec4899","flowerPrimary":15485081,"flowerSecondary":16502760,"flowerCenter":16639626,"cropColor":16478597,"fenceColor":14264450,"padColor":8835424},{"id":5,"themeName":"Hoa Ngọc Bích","hexCss":"#14b8a6","flowerPrimary":1357990,"flowerSecondary":10090212,"flowerCenter":16707722,"cropColor":1096065,"fenceColor":9725506,"padColor":8309096},{"id":6,"themeName":"Hoa Cúc Cam","hexCss":"#f97316","flowerPrimary":16347926,"flowerSecondary":16701354,"flowerCenter":7877903,"cropColor":15357964,"fenceColor":8868142,"padColor":9163096},{"id":7,"themeName":"Hoa Lan Đỏ","hexCss":"#dc2626","flowerPrimary":15680580,"flowerSecondary":16557477,"flowerCenter":16436245,"cropColor":12131356,"fenceColor":10245943,"padColor":8703068},{"id":8,"themeName":"Hoa Giấy Tím Hồng","hexCss":"#d946ef","flowerPrimary":14239471,"flowerSecondary":16109822,"flowerCenter":16710083,"cropColor":12592851,"fenceColor":12227952,"padColor":8834914},{"id":9,"themeName":"Hoa Bách Hợp Trắng","hexCss":"#65a30d","flowerPrimary":16317180,"flowerSecondary":14870768,"flowerCenter":16436245,"cropColor":8702998,"fenceColor":8295523,"padColor":9163609}];
+    const CLASSMATE_PLOT_SLOTS = [{"x":-12.6,"z":4,"rotY":1.5707963267948966},{"x":-12.6,"z":-2.4,"rotY":1.5707963267948966},{"x":-4.2,"z":-11.8,"rotY":0},{"x":3.4,"z":-11.8,"rotY":0},{"x":-4.2,"z":11.8,"rotY":3.141592653589793},{"x":3.2,"z":11.8,"rotY":3.141592653589793},{"x":-12.6,"z":10.6,"rotY":2.1362830044410597},{"x":11.8,"z":1.4,"rotY":-1.5707963267948966},{"x":11.8,"z":7.8,"rotY":-1.5707963267948966},{"x":-18.8,"z":0.8,"rotY":1.5707963267948966}];
+    const MAX_CLASSMATE_GARDENS = 10;
+
+    let authUid = null;
+    let authPromise = null;
+    let cachedTeacherToken = '';
+    async function ensureAuth() {
+      if (fbAuth.currentUser) {
+        authUid = fbAuth.currentUser.uid;
+        return authUid;
+      }
+      if (!authPromise) {
+        authPromise = signInAnonymously(fbAuth)
+          .then((cred) => { authUid = cred.user.uid; return authUid; })
+          .catch((err) => { authPromise = null; throw err; });
+      }
+      return authPromise;
+    }
+
+    window.FirebaseBridge = {
+      ensureAuth,
+      async setTeacherSession(token) {
+        const uid = await ensureAuth();
+        await set(ref(db, 'teacherSessions/' + uid), String(token || '').trim());
+        cachedTeacherToken = String(token || '').trim();
+        return uid;
+      },
+      async loadRoomMeta(code) {
+        await ensureAuth();
+        const snap = await get(ref(db, 'rooms/' + code + '/meta'));
+        return snap.exists() ? snap.val() : null;
+      },
+      db,
+      auth: fbAuth,
+    };
+
+    // Sound Synth
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freqs, dur = 0.16, type = 'triangle') {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, now + i * 0.06);
+        g.gain.setValueAtTime(0.001, now + i * 0.06);
+        g.gain.linearRampToValueAtTime(0.1, now + i * 0.06 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + i * 0.06); o.stop(now + i * 0.06 + dur + 0.02);
+      });
+    }
+
+    // Game & Firebase State
+    let activeTool = 'water';
+    let stars = 0;
+    let wrongCount = 0;
+    let lastAnswerCorrect = true;
+    let lastWrongDetail = '';
+    let seconds = 0;
+    const states = {};
+    PLANTS.forEach(p => { states[p.id] = { stage: 'needs_water', growth: 0 }; });
+
+    let session = null;
+    let roomMeta = null;
+    let roomStudents = [];
+    let roomAnswers = {};
+    let unsubFns = [];
+    let joinedAt = Date.now();
+    let roomModalOpen = false;
+    let activeRoomTab = 'student';
+    let teacherVerified = false;
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlTeacherParam = (urlParams.get('teacher') || '').trim();
+    const urlGvParam = (urlParams.get('gv') || '').trim();
+    const urlRoomParam = normRoom(urlParams.get('room') || '');
+    const studentOnlyMode = Boolean(urlRoomParam && !urlTeacherParam);
+    let activeStudentId = '';
+    let lastMirrorSig = '';
+
+    function normRoom(v) { return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''); }
+    function genTeacherRoom(prefix = '6A') { return normRoom(prefix).slice(0, 6) + '-' + Math.floor(100 + Math.random() * 900); }
+    function getTabStudentId(uid) {
+      let suf = '';
+      try {
+        suf = sessionStorage.getItem('nong-trai-tab-suffix-v1') || '';
+        if (!suf) { suf = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('nong-trai-tab-suffix-v1', suf); }
+      } catch { suf = Math.random().toString(36).slice(2, 8); }
+      return uid + '_' + suf;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function isRoomLockedForStudent() {
+      return (studentOnlyMode || (session && session.role === 'student')) && Boolean(roomMeta && (roomMeta.isLocked || roomMeta.status === 'ENDED'));
+    }
+
+    function isPausedForStudent() {
+      return session && session.role === 'student' && (isRoomLockedForStudent() || (roomMeta && roomMeta.status === 'PAUSED'));
+    }
+
+    function updatePauseBanner() {
+      const el = document.getElementById('pause-banner');
+      const lockEl = document.getElementById('lock-overlay');
+      if (isRoomLockedForStudent()) {
+        el.classList.remove('show');
+        const rid = session?.roomId || urlRoomParam || '';
+        const gv = roomMeta?.teacherName || 'phụ trách';
+        const cls = roomMeta?.className ? ' (' + roomMeta.className + ')' : '';
+        document.getElementById('lock-msg').textContent = 'Giáo viên ' + gv + ' đã đóng phòng ' + rid + cls + '. Đường dẫn này hiện đã bị khoá, học sinh không thể truy cập hoặc tiếp tục làm bài.';
+        lockEl.classList.add('show');
+        document.getElementById('q-modal').classList.remove('open');
+        document.getElementById('info-modal').classList.remove('open');
+        roomModalOpen = false;
+      } else {
+        lockEl.classList.remove('show');
+        if (isPausedForStudent()) {
+          el.textContent = 'Giáo viên đang tạm dừng trò chơi — chờ tín hiệu tiếp tục nhé!';
+          el.classList.add('show');
+        } else {
+          el.classList.remove('show');
+        }
+      }
+    }
+
+    async function syncProgressToFirebase() {
+      if (!session || session.role !== 'student') return;
+      try {
+        const uid = await ensureAuth();
+        const prefSid = activeStudentId || getTabStudentId(uid);
+        const vals = Object.values(states);
+        const wateredCount = vals.filter(s => s.stage !== 'needs_water').length;
+        const harvestedCount = vals.filter(s => s.stage === 'harvested').length;
+        const makePayload = (sid) => ({
+          studentId: sid, student_id: sid, uid,
+          name: session.name, stars, wateredCount, harvestedCount,
+          wrongCount, lastAnswerCorrect, lastWrongDetail,
+          totalPlants: 8, elapsedSeconds: seconds, completed: harvestedCount === 8,
+          joinedAt, updatedAt: Date.now(), updated_at: Date.now()
+        });
+        try {
+          await update(ref(db, 'rooms/' + session.roomId + '/students/' + prefSid), makePayload(prefSid));
+          activeStudentId = prefSid;
+        } catch (err) {
+          if (prefSid !== uid && /permission[_ ]denied/i.test(String(err.message || err))) {
+            await update(ref(db, 'rooms/' + session.roomId + '/students/' + uid), makePayload(uid));
+            activeStudentId = uid;
+          }
+        }
+      } catch {}
+    }
+
+    async function logAnswerToFirebase(plant, submittedAnswers, isCorrect, mode, starsEarned) {
+      if (!session || session.role !== 'student') return;
+      try {
+        const uid = await ensureAuth();
+        const sid = activeStudentId || uid;
+        const entry = {
+          plantId: plant.id, exerciseBadge: plant.exerciseBadge, questionTitle: plant.title,
+          submittedAnswers, expectedAnswers: plant.subQuestions.map(sq => sq.expectedAnswer),
+          isCorrect, mode, starsEarned, timestamp: Date.now(), answered_at: Date.now()
+        };
+        try { await push(ref(db, 'rooms/' + session.roomId + '/answers/' + sid), entry); }
+        catch { if (sid !== uid) await push(ref(db, 'rooms/' + session.roomId + '/answers/' + uid), entry); }
+      } catch {}
+    }
+
+    function mirrorPublicGardensIfTeacher(roomId) {
+      if (!session || session.role !== 'teacher') return;
+      const summary = [...roomStudents]
+        .sort((a, b) => ((a.joinedAt || 0) - (b.joinedAt || 0)) || String(a.studentId).localeCompare(String(b.studentId)))
+        .slice(0, 12)
+        .map(s => ({ studentId: s.studentId, name: s.name, stars: s.stars || 0, wateredCount: s.wateredCount || 0, harvestedCount: s.harvestedCount || 0, joinedAt: s.joinedAt || 0, updatedAt: s.updatedAt || Date.now() }));
+      const sig = JSON.stringify(summary);
+      if (sig === lastMirrorSig) return;
+      lastMirrorSig = sig;
+      set(ref(db, 'rooms/' + roomId + '/meta/publicGardens'), summary).catch(() => {});
+    }
+
+    function subscribeRoom(roomId) {
+      unsubFns.forEach(fn => fn());
+      unsubFns = [];
+      if (!roomId) return;
+
+      ensureAuth().then(() => {
+        unsubFns.push(onValue(ref(db, 'rooms/' + roomId + '/meta'), (snap) => {
+          roomMeta = snap.exists() ? snap.val() : null;
+          updateHud();
+          updatePauseBanner();
+          renderClassmatesBar();
+          if (roomModalOpen) renderRoomModal();
+        }));
+
+        unsubFns.push(onValue(ref(db, 'rooms/' + roomId + '/students'), (snap) => {
+          const raw = snap.exists() ? snap.val() : {};
+          roomStudents = Object.entries(raw)
+            .filter(([, item]) => item && typeof item === 'object')
+            .map(([key, item]) => ({ ...item, studentId: item.studentId || item.student_id || key }))
+            .sort((a, b) => ((b.harvestedCount || 0) - (a.harvestedCount || 0)) || ((b.stars || 0) - (a.stars || 0)) || ((a.elapsedSeconds || 0) - (b.elapsedSeconds || 0)));
+          mirrorPublicGardensIfTeacher(roomId);
+          renderClassmatesBar();
+          if (roomModalOpen) renderRoomModal();
+        }, () => {}));
+
+        if (!studentOnlyMode && (!session || session.role === 'teacher')) {
+          unsubFns.push(onValue(ref(db, 'rooms/' + roomId + '/answers'), (snap) => {
+            const raw = snap.exists() ? snap.val() : {};
+            const parsed = {};
+            Object.entries(raw).forEach(([sid, obj]) => {
+              parsed[sid] = Object.values(obj || {}).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            });
+            roomAnswers = parsed;
+            if (roomModalOpen) renderRoomModal();
+          }, () => {}));
+        }
+      }).catch((err) => {
+        showToast('Lỗi xác thực Firebase: ' + (err.message || err));
+      });
+    }
+
+    function exportCsv() {
+      if (!session) return;
+      const esc = (v) => { const s = String(v ?? ''); return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      const rows = [['Mã phòng', 'Lớp', 'Họ tên học sinh', 'Tổng sao', 'Đã tưới (/8)', 'Thu hoạch (/8)', 'Thời gian (giây)', 'Câu hỏi', 'Đáp án HS', 'Đáp án chuẩn', 'Kết quả', 'Thời điểm']];
+      roomStudents.forEach(st => {
+        const logs = roomAnswers[st.studentId] || [];
+        if (!logs.length) {
+          rows.push([session.roomId, roomMeta?.className || '', st.name, st.stars, st.wateredCount, st.harvestedCount, st.elapsedSeconds, '(Chưa nộp)', '', '', '', new Date(st.updatedAt).toLocaleString('vi-VN')]);
+        } else {
+          logs.forEach(lg => rows.push([session.roomId, roomMeta?.className || '', st.name, st.stars, st.wateredCount, st.harvestedCount, st.elapsedSeconds, lg.exerciseBadge + ' - ' + lg.questionTitle, (lg.submittedAnswers || []).join(' ; '), (lg.expectedAnswers || []).join(' ; '), lg.isCorrect ? 'Đúng' : 'Sai', new Date(lg.timestamp).toLocaleString('vi-VN')]));
+        }
+      });
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'bao-cao-nong-trai-phan-so-' + session.roomId + '.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function renderTokensHtml(tokens, small = false) {
+      const renderList = (arr) => arr.map(tk => {
+        if (tk.kind === 'frac') return '<span class="math-frac"><span class="num">' + tk.num + '</span><span class="den">' + tk.den + '</span></span>';
+        if (tk.kind === 'var') return '<span class="math-var">' + tk.value + '</span>';
+        if (tk.kind === 'paren') return '<span class="math-paren">' + tk.value + '</span>';
+        if (tk.kind === 'op') return '<span>' + tk.value + '</span>';
+        return '<span>' + (tk.value || '') + '</span>';
+      }).join('');
+      return '<span class="math-expr ' + (small ? 'sm' : '') + '">' + renderList(tokens) + '</span>';
+    }
+
+    function gcdInt(a, b) {
+      let x = Math.abs(Math.trunc(a));
+      let y = Math.abs(Math.trunc(b));
+      while (y !== 0) { const t = x % y; x = y; y = t; }
+      return x || 1;
+    }
+
+    function evaluateAns(str, sq) {
+      const s = String(str || '').trim().replace(/\s+/g, '').replace(',', '.').replace(/−/g, '-');
+      if (!s) return { ok: false, reason: 'empty' };
+
+      if (sq.exactFraction) {
+        if (!s.includes('/')) return { ok: false, reason: 'wrong_denominator' };
+        const parts = s.split('/');
+        if (parts.length !== 2) return { ok: false, reason: 'wrong' };
+        const a = Number(parts[0]), b = Number(parts[1]);
+        if (!Number.isInteger(a) || !Number.isInteger(b) || b <= 0) return { ok: false, reason: 'wrong' };
+        if (a === sq.exactFraction.num && b === sq.exactFraction.den) return { ok: true, reason: 'ok' };
+        if (Math.abs(a / b - sq.acceptedNumeric) < 1e-6) return { ok: false, reason: 'wrong_denominator' };
+        return { ok: false, reason: 'wrong' };
+      }
+
+      if (s.includes('/')) {
+        const parts = s.split('/');
+        if (parts.length !== 2) return { ok: false, reason: 'wrong' };
+        const a = Number(parts[0]), b = Number(parts[1]);
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) return { ok: false, reason: 'wrong' };
+        if (Math.abs(a / b - sq.acceptedNumeric) >= 1e-6) return { ok: false, reason: 'wrong' };
+        if (sq.requireReduced) {
+          if (!Number.isInteger(a) || !Number.isInteger(b) || b < 0 || gcdInt(a, b) !== 1) {
+            return { ok: false, reason: 'not_reduced' };
+          }
+        }
+        return { ok: true, reason: 'ok' };
+      }
+
+      const v = Number(s);
+      if (!Number.isFinite(v)) return { ok: false, reason: 'wrong' };
+      return Math.abs(v - sq.acceptedNumeric) < 1e-6 ? { ok: true, reason: 'ok' } : { ok: false, reason: 'wrong' };
+    }
+
+    function updateHud() {
+      const vals = Object.values(states);
+      const watered = vals.filter(s => s.stage !== 'needs_water').length;
+      const harvested = vals.filter(s => s.stage === 'harvested').length;
+      const ready = vals.filter(s => s.stage === 'ready').length;
+      const growing = vals.filter(s => s.stage === 'growing').length;
+      document.getElementById('hud-stars').textContent = '★ ' + stars;
+      document.getElementById('hud-progress').textContent = watered + '/8 tưới · ' + harvested + '/8 thu';
+      document.getElementById('basket-label').textContent = 'Giỏ (' + harvested + ')';
+      const roomBtn = document.getElementById('btn-room');
+      if (session && session.role === 'student') {
+        const gv = roomMeta?.teacherName ? ' · GV ' + roomMeta.teacherName : '';
+        roomBtn.textContent = '🏫 Phòng ' + session.roomId + gv + ' · ' + session.name;
+        roomBtn.className = 'btn active-water';
+        roomBtn.style.cursor = 'default';
+      } else {
+        roomBtn.textContent = session ? '🏫 Phòng ' + session.roomId : '🏫 Phòng học';
+        roomBtn.className = 'btn' + (session ? ' active-water' : '');
+        roomBtn.style.cursor = 'pointer';
+      }
+
+      const guide = document.getElementById('hud-guide');
+      if (harvested === 8) guide.textContent = 'Chúc mừng! Em đã thu hoạch đủ 8/8 cây nông sản!';
+      else if (activeTool === 'water') guide.textContent = 'Đang cầm Bình tưới — chạm vào cây có giọt nước (' + watered + '/8)!';
+      else if (activeTool === 'sun') guide.textContent = 'Đang cầm Mặt trời — chạm vào luống để chiếu nắng giúp cây lớn nhanh (' + growing + ' đang lớn)!';
+      else guide.textContent = 'Đang cầm Liềm — chạm vào cây đã chín phát sáng để thu hoạch (' + ready + ' sẵn sàng)!';
+    }
+
+    setInterval(() => {
+      const harvested = Object.values(states).filter(s => s.stage === 'harvested').length;
+      if (harvested < 8 && !isPausedForStudent()) {
+        seconds++;
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        document.getElementById('hud-timer').textContent = m + ':' + s;
+        if (seconds % 5 === 0) syncProgressToFirebase();
+      }
+    }, 1000);
+
+    // =========================================================================
+    // UPGRADED THREE.JS PROCEDURAL TEXTURES & 3D FARM SCENE
+    // =========================================================================
+    function createGrassTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#75bf4e'; ctx.fillRect(0, 0, 512, 512);
+      // Soft painterly patches
+      for (let i = 0; i < 65; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 48;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(138, 212, 86, 0.28)' : 'rgba(84, 152, 56, 0.22)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // Subtle grass blade strokes
+      for (let i = 0; i < 900; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(166, 224, 102, 0.45)' : 'rgba(68, 128, 44, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 4, y - 5 - Math.random() * 7); ctx.stroke();
+      }
+      // Tiny meadow daisies
+      for (let i = 0; i < 36; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512;
+        ctx.fillStyle = i % 4 === 0 ? 'rgba(255, 240, 145, 0.8)' : 'rgba(255, 255, 255, 0.72)';
+        ctx.beginPath(); ctx.arc(x, y, 1.8 + Math.random() * 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(18, 18);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createWoodTexture(base = '#b37442', dark = '#804c25') {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 256);
+      // Plank seams
+      for (let y = 0; y < 256; y += 64) {
+        ctx.fillStyle = 'rgba(0,0,0,0.06)';
+        if ((y / 64) % 2 === 1) ctx.fillRect(0, y, 256, 64);
+        ctx.fillStyle = dark; ctx.fillRect(0, y, 256, 3);
+      }
+      // Grain lines
+      for (let i = 0; i < 120; i++) {
+        const y = Math.random() * 256;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(72, 38, 14, 0.16)' : 'rgba(255, 224, 184, 0.12)';
+        ctx.lineWidth = 1 + Math.random() * 2;
+        ctx.beginPath(); ctx.moveTo(0, y);
+        ctx.bezierCurveTo(85, y + (Math.random() - 0.5) * 6, 170, y + (Math.random() - 0.5) * 6, 256, y);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSoilTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#6c4529'; ctx.fillRect(0, 0, 256, 256);
+      // Furrows
+      for (let y = 0; y < 256; y += 28) {
+        const grad = ctx.createLinearGradient(0, y, 0, y + 28);
+        grad.addColorStop(0, 'rgba(42, 24, 12, 0.42)');
+        grad.addColorStop(0.5, 'rgba(130, 86, 52, 0.28)');
+        grad.addColorStop(1, 'rgba(42, 24, 12, 0.42)');
+        ctx.fillStyle = grad; ctx.fillRect(0, y, 256, 28);
+      }
+      // Soil crumbs
+      for (let i = 0; i < 700; i++) {
+        const x = Math.random() * 256, y = Math.random() * 256, r = 0.8 + Math.random() * 2.2;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(160, 114, 76, 0.42)' : 'rgba(38, 22, 10, 0.45)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createBedSignTexture(title, accent) {
+      const c = document.createElement('canvas'); c.width = 320; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff9ec';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 308, 84, 22);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3a2314';
+      ctx.font = '800 32px "Baloo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(title, 160, 50);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xbce6ff);
+    scene.fog = new THREE.FogExp2(0xdcf1ff, 0.0068);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.2, 260);
+    const defaultCamPos = new THREE.Vector3(14.8, 12.6, 16.5);
+    const defaultTarget = new THREE.Vector3(-0.6, 0.6, 0);
+    camera.position.copy(defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    wrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(defaultTarget);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = true;
+    controls.minDistance = 8.5;
+    controls.maxDistance = 42;
+    controls.minPolarAngle = Math.PI / 6.2;
+    controls.maxPolarAngle = Math.PI / 2.28;
+
+    let camGliding = false;
+    const glideCamGoal = defaultCamPos.clone();
+    const glideTargetGoal = defaultTarget.clone();
+    controls.addEventListener('start', () => { camGliding = false; });
+
+    // Sky Dome Gradient Shader
+    const skyGeo = new THREE.SphereGeometry(180, 32, 20);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        topColor: { value: new THREE.Color(0x4ba3ef) },
+        midColor: { value: new THREE.Color(0xa6ddff) },
+        bottomColor: { value: new THREE.Color(0xfff4dc) }
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 midColor;
+        uniform vec3 bottomColor;
+        varying vec3 vWorldPos;
+        void main() {
+          float h = normalize(vWorldPos).y;
+          vec3 col = mix(bottomColor, midColor, smoothstep(-0.08, 0.25, h));
+          col = mix(col, topColor, smoothstep(0.22, 0.85, h));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    // Glowing Sun Disc in sky
+    const sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(4.6, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+    );
+    sunDisc.position.set(52, 56, -68);
+    scene.add(sunDisc);
+    const sunHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(7.2, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: 0.28 })
+    );
+    sunHalo.position.copy(sunDisc.position);
+    scene.add(sunHalo);
+
+    // Three-point outdoor lighting
+    scene.add(new THREE.HemisphereLight(0xc2ecff, 0x6ea844, 0.95));
+    const sun = new THREE.DirectionalLight(0xfff2cf, 2.05);
+    sun.position.set(16, 24, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 2;
+    sun.shadow.camera.far = 90;
+    sun.shadow.camera.left = -28;
+    sun.shadow.camera.right = 28;
+    sun.shadow.camera.top = 28;
+    sun.shadow.camera.bottom = -28;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const rimLight = new THREE.DirectionalLight(0xaad9ff, 0.55);
+    rimLight.position.set(-18, 12, -16);
+    scene.add(rimLight);
+
+    // Textures & Shared Materials
+    const grassTex = createGrassTexture();
+    const woodTex = createWoodTexture('#b87842', '#7d4a22');
+    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x704221, roughness: 0.85 });
+    const soilTex = createSoilTexture();
+    const soilMat = new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.96 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xc8c0b4, roughness: 0.88 });
+    const stoneLightMat = new THREE.MeshStandardMaterial({ color: 0xe3d8c6, roughness: 0.92 });
+    const creamMat = new THREE.MeshStandardMaterial({ color: 0xfff8eb, roughness: 0.72 });
+
+    // Ground Meadow
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(150, 64),
+      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Rolling Distant Hills
+    const hillColors = [0x6bb847, 0x5ea83f, 0x77c454];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.18;
+      const dist = 48 + (i % 3) * 14;
+      const hill = new THREE.Mesh(
+        new THREE.SphereGeometry(14 + (i % 4) * 5, 18, 12),
+        new THREE.MeshStandardMaterial({ color: hillColors[i % hillColors.length], roughness: 0.95 })
+      );
+      hill.scale.set(1.6, 0.36 + (i % 3) * 0.08, 1.2);
+      hill.position.set(Math.cos(a) * dist, -2.5, Math.sin(a) * dist);
+      hill.receiveShadow = true;
+      scene.add(hill);
+    }
+
+    // Central Cobblestone Stepping Stones
+    const pathStones = [
+      [-1.5,-2.1],[0,-2.15],[1.5,-2.1],[-2.8,-2.1],[2.8,-2.1],
+      [-1.5,2.1],[0,2.15],[1.5,2.1],[-2.8,2.1],[2.8,2.1],
+      [-5.6,-2.1],[-6.1,-0.9],[-6.1,0.5],[-6.1,2.1],
+      [5.5,-2.1],[6.0,-0.8],[6.0,0.6],[6.0,2.0],
+      [0,-6.6],[0.2,-8.0],[0.6,-9.4],[5.2,-6.5],[6.8,-7.6],[8.3,-8.9]
+    ];
+    pathStones.forEach(([sx, sz], i) => {
+      const st = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46 + (i % 3) * 0.09, 0.54 + (i % 3) * 0.09, 0.1, 7),
+        i % 2 === 0 ? stoneLightMat : stoneMat
+      );
+      st.position.set(sx, 0.04, sz);
+      st.rotation.y = i * 0.9;
+      st.receiveShadow = true;
+      scene.add(st);
+    });
+
+    // Raised Wooden Garden Beds (with corner posts, double rails, signposts)
+    const bedMeta = [
+      { z: -4.2, w: 9.4, label: '🎃 Bí ngô', color: '#ea580c' },
+      { z: 0,    w: 7.6, label: '🥕 Cà rốt', color: '#f97316' },
+      { z: 4.2,  w: 9.4, label: '🥬 Bắp cải', color: '#7e22ce' }
+    ];
+    bedMeta.forEach(({ z, w, label, color }) => {
+      const bed = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w, 0.46, 2.55), woodMat);
+      box.position.y = 0.23; box.castShadow = true; box.receiveShadow = true;
+      bed.add(box);
+      // Top wooden rim lip
+      const rimF = new THREE.Mesh(new THREE.BoxGeometry(w + 0.18, 0.09, 0.18), darkWoodMat);
+      rimF.position.set(0, 0.54, 1.24); rimF.castShadow = true; bed.add(rimF);
+      const rimB = rimF.clone(); rimB.position.z = -1.24; bed.add(rimB);
+      const rimL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 2.66), darkWoodMat);
+      rimL.position.set(-w / 2 - 0.02, 0.54, 0); rimL.castShadow = true; bed.add(rimL);
+      const rimR = rimL.clone(); rimR.position.x = w / 2 + 0.02; bed.add(rimR);
+      // Corner posts
+      [[-w/2, -1.26], [w/2, -1.26], [-w/2, 1.26], [w/2, 1.26]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.68, 0.26), darkWoodMat);
+        post.position.set(px, 0.34, pz); post.castShadow = true; bed.add(post);
+      });
+      // Tilled soil (raised cleanly above wood box top to prevent Z-fighting)
+      const soil = new THREE.Mesh(new THREE.BoxGeometry(w - 0.32, 0.48, 2.18), soilMat);
+      soil.position.y = 0.29; soil.receiveShadow = true;
+      bed.add(soil);
+      // Wooden signpost on the left corner
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.92, 8), darkWoodMat);
+      pole.position.set(-w/2 - 0.48, 0.46, 0.9); pole.castShadow = true; bed.add(pole);
+      const signBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.48, 0.46, 0.08),
+        new THREE.MeshStandardMaterial({ map: createBedSignTexture(label, color), roughness: 0.6 })
+      );
+      signBoard.position.set(-w/2 - 0.48, 0.92, 0.92); signBoard.rotation.y = 0.28; signBoard.castShadow = true; bed.add(signBoard);
+
+      bed.position.set(0, 0, z);
+      scene.add(bed);
+    });
+
+    // Cozy Red Barn (background right-rear)
+    function buildBarn(x, z, rotY) {
+      const g = new THREE.Group();
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.72 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x5c3424, roughness: 0.78 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.2, 5.4), redMat);
+      body.position.y = 2.1; body.castShadow = true; body.receiveShadow = true; g.add(body);
+      // Pitched roof prism
+      const roofL = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.3, 3.6), roofMat);
+      roofL.position.set(0, 5.05, -1.35); roofL.rotation.x = 0.56; roofL.castShadow = true; g.add(roofL);
+      const roofR = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.3, 3.6), roofMat);
+      roofR.position.set(0, 5.05, 1.35); roofR.rotation.x = -0.56; roofR.castShadow = true; g.add(roofR);
+      // Gable triangles
+      const gableGeo = new THREE.ConeGeometry(3.82, 2.25, 4);
+      const gable = new THREE.Mesh(gableGeo, redMat);
+      gable.scale.set(1.34, 1, 1); gable.rotation.y = Math.PI / 4; gable.position.y = 5.2; gable.castShadow = true;
+      // Use simpler gable boxes instead for crisp look
+      const gableWallL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.0, 3.4), redMat);
+      gableWallL.position.set(-3.45, 4.8, 0); gableWallL.rotation.x = Math.PI / 4; gableWallL.scale.set(1, 0.75, 0.75); g.add(gableWallL);
+      const gableWallR = gableWallL.clone(); gableWallR.position.x = 3.45; g.add(gableWallR);
+      // Double barn door + white X braces
+      const door = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.5, 0.14), new THREE.MeshStandardMaterial({ color: 0x8f2419, roughness: 0.75 }));
+      door.position.set(0, 1.25, 2.72); g.add(door);
+      const frameT = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.18, 0.18), creamMat);
+      frameT.position.set(0, 2.52, 2.75); g.add(frameT);
+      const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.6, 0.18), creamMat);
+      frameL.position.set(-1.34, 1.3, 2.75); g.add(frameL);
+      const frameR = frameL.clone(); frameR.position.x = 1.34; g.add(frameR);
+      const bar1 = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.14, 0.16), creamMat);
+      bar1.position.set(0, 1.25, 2.79); bar1.rotation.z = 0.68; g.add(bar1);
+      const bar2 = bar1.clone(); bar2.rotation.z = -0.68; g.add(bar2);
+      // Loft window
+      const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.16), new THREE.MeshStandardMaterial({ color: 0xffe8a3, emissive: 0xffb703, emissiveIntensity: 0.25 }));
+      win.position.set(0, 3.65, 2.72); g.add(win);
+      // Hay bales beside barn
+      const hayMat = new THREE.MeshStandardMaterial({ color: 0xe6b84c, roughness: 0.95 });
+      [[4.6, 0.55, 0.8], [4.6, 0.55, -0.5], [4.6, 1.55, 0.15]].forEach(([hx, hy, hz]) => {
+        const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.15, 14), hayMat);
+        bale.rotation.z = Math.PI / 2; bale.position.set(hx, hy, hz); bale.castShadow = true; bale.receiveShadow = true; g.add(bale);
+      });
+      g.position.set(x, 0, z); g.rotation.y = rotY;
+      scene.add(g);
+    }
+    buildBarn(12.2, -13.5, -0.52);
+
+    // Spinning Windmill (background left-rear)
+    let windmillBlades = null;
+    function buildWindmill(x, z) {
+      const g = new THREE.Group();
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.8, 7.6, 8), creamMat);
+      tower.position.y = 3.8; tower.castShadow = true; tower.receiveShadow = true; g.add(tower);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.22, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.68 }));
+      cap.position.y = 8.45; cap.castShadow = true; g.add(cap);
+      windmillBlades = new THREE.Group();
+      windmillBlades.position.set(0, 6.8, 1.05);
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), darkWoodMat);
+      windmillBlades.add(hub);
+      for (let i = 0; i < 4; i++) {
+        const arm = new THREE.Group();
+        arm.rotation.z = (i * Math.PI) / 2;
+        const spar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.6, 0.12), darkWoodMat);
+        spar.position.y = 1.85; arm.add(spar);
+        const sail = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.7, 0.05), new THREE.MeshStandardMaterial({ color: 0xfff5db, roughness: 0.85 }));
+        sail.position.set(0.38, 2.15, 0.05); sail.castShadow = true; arm.add(sail);
+        windmillBlades.add(arm);
+      }
+      g.add(windmillBlades);
+      g.position.set(x, 0, z); g.rotation.y = 0.55;
+      scene.add(g);
+    }
+    buildWindmill(-13.8, -14.2);
+
+    // Stone Water Well
+    function buildWell(x, z) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.24, 1.05, 12), stoneMat);
+      base.position.y = 0.525; base.castShadow = true; base.receiveShadow = true; g.add(base);
+      const water = new THREE.Mesh(new THREE.CircleGeometry(0.86, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.15 }));
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.96; g.add(water);
+      [-0.95, 0.95].forEach(px => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 0.16), darkWoodMat);
+        post.position.set(px, 1.9, 0); post.castShadow = true; g.add(post);
+      });
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.14, 1.25), new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.8 }));
+      r1.position.set(0, 3.05, -0.45); r1.rotation.x = 0.58; r1.castShadow = true; g.add(r1);
+      const r2 = r1.clone(); r2.position.z = 0.45; r2.rotation.x = -0.58; g.add(r2);
+      g.position.set(x, 0, z);
+      scene.add(g);
+    }
+    buildWell(8.4, -4.6);
+
+    // Stylized Swaying Trees
+    const trees = [];
+    function addTree(x, z, scale = 1, type = 'leafy') {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.7, 8), darkWoodMat);
+      trunk.position.y = 0.85; trunk.castShadow = true; trunk.receiveShadow = true; g.add(trunk);
+      const crown = new THREE.Group();
+      if (type === 'pine') {
+        [0x2d7a36, 0x38943f, 0x48b048].forEach((c, i) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(1.45 - i * 0.28, 1.75 - i * 0.15, 8), new THREE.MeshStandardMaterial({ color: c, roughness: 0.82 }));
+          cone.position.y = 1.85 + i * 0.92; cone.castShadow = true; crown.add(cone);
+        });
+      } else {
+        const fMat = new THREE.MeshStandardMaterial({ color: 0x48b048, roughness: 0.78 });
+        const fMat2 = new THREE.MeshStandardMaterial({ color: 0x67cc4e, roughness: 0.78 });
+        [[0, 2.35, 0, 1.25, fMat], [-0.75, 2.0, 0.45, 0.85, fMat2], [0.72, 2.05, -0.38, 0.9, fMat2], [0.15, 2.95, 0.2, 0.82, fMat2]].forEach(([tx, ty, tz, r, m]) => {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), m);
+          puff.position.set(tx, ty, tz); puff.castShadow = true; crown.add(puff);
+        });
+      }
+      g.add(crown);
+      g.position.set(x, 0, z); g.scale.setScalar(scale);
+      scene.add(g);
+      trees.push({ crown, phase: Math.random() * Math.PI * 2 });
+    }
+    [
+      [-19, -11, 1.25, 'leafy'], [-21, 7, 1.15, 'pine'], [-18, 16, 1.2, 'leafy'],
+      [-8, -19, 1.3, 'pine'], [3, -20, 1.1, 'leafy'], [18, -12, 1.25, 'pine'],
+      [19, 0, 1.15, 'leafy'], [18, 13, 1.3, 'leafy'], [9, 18, 1.15, 'pine'],
+      [-7, 19, 1.2, 'leafy'], [22, -4, 1.05, 'pine'], [-23, -3, 1.1, 'leafy']
+    ].forEach(([tx, tz, sc, tp]) => addTree(tx, tz, sc, tp));
+
+    // Decorative Wildflowers around central garden
+    const flowerPalette = [0xff6b9d, 0xffd43b, 0xfff8e7, 0xa78bfa, 0xfb923c];
+    for (let i = 0; i < 38; i++) {
+      const a = (i / 38) * Math.PI * 2;
+      const dist = 6.2 + (i % 4) * 1.15;
+      const fx = Math.cos(a) * dist * 1.12;
+      const fz = Math.sin(a) * dist * 0.92;
+      if (Math.abs(fx) < 5.2 && Math.abs(fz) < 5.5) continue;
+      const fg = new THREE.Group();
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.36, 5), new THREE.MeshStandardMaterial({ color: 0x3b8e36 }));
+      stem.position.y = 0.18; fg.add(stem);
+      const bloom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), new THREE.MeshStandardMaterial({ color: flowerPalette[i % flowerPalette.length], roughness: 0.5 }));
+      bloom.position.y = 0.38; fg.add(bloom);
+      fg.position.set(fx, 0, fz);
+      scene.add(fg);
+    }
+
+    // Fluffy Drifting Clouds
+    const clouds = [];
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, emissive: 0xdff2ff, emissiveIntensity: 0.15 });
+    for (let i = 0; i < 10; i++) {
+      const cg = new THREE.Group();
+      const n = 3 + (i % 2);
+      for (let j = 0; j < n; j++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(2.1 + (j === 1 ? 1.1 : 0), 12, 10), cloudMat);
+        puff.scale.set(1.2, 0.68, 0.95);
+        puff.position.set((j - 1) * 2.2, j === 1 ? 0.5 : 0, (j % 2) * 0.5);
+        cg.add(puff);
+      }
+      cg.position.set(-55 + i * 13, 21 + (i % 3) * 4, -36 + (i % 4) * 18);
+      scene.add(cg);
+      clouds.push({ group: cg, speed: 0.55 + (i % 3) * 0.22 });
+    }
+
+    // Fluttering Butterflies
+    const butterflies = [];
+    const bfColors = [0xffd43b, 0xff85c0, 0x7dd3fc];
+    for (let i = 0; i < 5; i++) {
+      const bfg = new THREE.Group();
+      const wMat = new THREE.MeshStandardMaterial({ color: bfColors[i % bfColors.length], side: THREE.DoubleSide, roughness: 0.4 });
+      const wGeo = new THREE.CircleGeometry(0.14, 6);
+      const wL = new THREE.Mesh(wGeo, wMat); wL.position.x = -0.11; bfg.add(wL);
+      const wR = new THREE.Mesh(wGeo, wMat); wR.position.x = 0.11; bfg.add(wR);
+      scene.add(bfg);
+      butterflies.push({
+        group: bfg, wL, wR,
+        center: new THREE.Vector3((i - 2) * 2.8, 2.2 + (i % 2) * 0.7, (i % 3 - 1) * 3.5),
+        radius: 1.5 + (i % 2) * 0.8,
+        speed: 0.8 + i * 0.15,
+        phase: i * 1.4
+      });
+    }
+
+    // 3D Burst Particles (water splashes, sun sparkles, harvest confetti)
+    const particles = [];
+    const pGeo = new THREE.SphereGeometry(0.1, 6, 6);
+    function spawnBurst(pos, colorHex, count = 18, speed = 3.2) {
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(pGeo, mat);
+        m.position.set(pos[0], pos[1] + 0.85, pos[2]);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = speed * (0.45 + Math.random() * 0.7);
+        const vy = 2.6 + Math.random() * 3.4;
+        scene.add(m);
+        particles.push({
+          mesh: m,
+          vel: new THREE.Vector3(Math.cos(ang) * spd, vy, Math.sin(ang) * spd),
+          life: 0,
+          maxLife: 0.65 + Math.random() * 0.45
+        });
+      }
+    }
+
+    // Upgraded Crop 3D Models
+    const rigs = {};
+    const hitMeshes = [];
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3fa33b, roughness: 0.68 });
+    const dropMat = new THREE.MeshStandardMaterial({ color: 0x22b8ff, emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.18 });
+    const starMat = new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xf59e0b, emissiveIntensity: 0.65, roughness: 0.25 });
+
+    PLANTS.forEach(p => {
+      const root = new THREE.Group();
+      root.position.set(...p.worldPos);
+      const crop = new THREE.Group();
+      crop.position.y = 0.08;
+
+      if (p.crop === 'pumpkin') {
+        const pm = new THREE.MeshStandardMaterial({ color: 0xf57c1f, roughness: 0.4, metalness: 0.04 });
+        const pmAlt = new THREE.MeshStandardMaterial({ color: 0xe66a12, roughness: 0.45 });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 12), i % 2 === 0 ? pm : pmAlt);
+          lobe.scale.set(0.68, 0.84, 0.94);
+          lobe.position.set(Math.cos(a) * 0.23, 0.36, Math.sin(a) * 0.23);
+          lobe.castShadow = true; lobe.receiveShadow = true;
+          crop.add(lobe);
+        }
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.09, 0.44, 8), new THREE.MeshStandardMaterial({ color: 0x4b7a2c, roughness: 0.78 }));
+        stem.position.set(0.04, 0.8, 0); stem.rotation.z = -0.22; crop.add(stem);
+        // Ground leaves
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.4;
+          const lf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), leafMat);
+          lf.scale.set(1.2, 0.16, 0.9);
+          lf.position.set(Math.cos(a) * 0.56, 0.1, Math.sin(a) * 0.56);
+          lf.rotation.y = -a;
+          crop.add(lf);
+        }
+      } else if (p.crop === 'carrot') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.11, 0.7, 16), new THREE.MeshStandardMaterial({ color: 0xff6b1a, roughness: 0.38 }));
+        body.position.y = 0.28; body.castShadow = true; crop.add(body);
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), new THREE.MeshStandardMaterial({ color: 0xff7b29, roughness: 0.38 }));
+        shoulder.scale.set(1, 0.45, 1); shoulder.position.y = 0.58; crop.add(shoulder);
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.82, 7), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x2ea034 : 0x46bd42, roughness: 0.7 }));
+          frond.position.set(Math.cos(a) * 0.13, 0.96, Math.sin(a) * 0.13);
+          frond.rotation.z = -0.36; frond.rotation.y = -a;
+          frond.castShadow = true;
+          crop.add(frond);
+        }
+      } else {
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 12), new THREE.MeshStandardMaterial({ color: 0x9333ea, roughness: 0.42 }));
+        core.position.y = 0.42; core.castShadow = true; crop.add(core);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const lf = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 8), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x7e22ce : 0x6b21a8, roughness: 0.6 }));
+          lf.scale.set(1.12, 0.76, 0.24);
+          lf.position.set(Math.cos(a) * 0.46, 0.3, Math.sin(a) * 0.46);
+          lf.rotation.y = -a + Math.PI / 2; lf.rotation.x = 0.65;
+          lf.castShadow = true;
+          crop.add(lf);
+        }
+      }
+      crop.scale.setScalar(0.44);
+      root.add(crop);
+
+      // Glossy teardrop indicator
+      const drop = new THREE.Group();
+      const dTop = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.36, 12), dropMat);
+      dTop.position.y = 0.18; drop.add(dTop);
+      const dBot = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), dropMat);
+      drop.add(dBot);
+      drop.position.y = 1.48;
+      root.add(drop);
+
+      // Glowing pulsing ground ring
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.58, 0.74, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.68, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.145;
+      root.add(ring);
+
+      // Ready-to-harvest golden star
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), starMat);
+      star.position.y = 1.56; star.visible = false;
+      root.add(star);
+
+      const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.3, 10), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.y = 1.05; hit.userData.plantId = p.id;
+      root.add(hit);
+      hitMeshes.push(hit);
+
+      scene.add(root);
+      rigs[p.id] = { root, crop, drop, star, ring, curScale: 0.44 };
+    });
+
+    // Up to 10 3D Classmate Gardens
+    let focusedClassmateIdx = null;
+    const classmateRigs = new Map();
+
+    function getVisibleClassmates() {
+      const merged = new Map();
+      if (Array.isArray(roomMeta?.publicGardens)) {
+        roomMeta.publicGardens.forEach(g => { if (g?.studentId) merged.set(g.studentId, g); });
+      }
+      roomStudents.forEach(st => { if (st?.studentId) merged.set(st.studentId, st); });
+      const mySid = activeStudentId || authUid;
+      return Array.from(merged.values())
+        .filter(st => !(session && session.role === 'student' && st.studentId === mySid))
+        .sort((a, b) => ((a.joinedAt || 0) - (b.joinedAt || 0)) || String(a.studentId).localeCompare(String(b.studentId)))
+        .slice(0, MAX_CLASSMATE_GARDENS);
+    }
+
+    function focusGarden(slotIdx) {
+      focusedClassmateIdx = slotIdx;
+      if (slotIdx === null || slotIdx < 0) {
+        glideCamGoal.copy(defaultCamPos);
+        glideTargetGoal.copy(defaultTarget);
+      } else {
+        const slot = CLASSMATE_PLOT_SLOTS[slotIdx % CLASSMATE_PLOT_SLOTS.length];
+        const len = Math.hypot(slot.x, slot.z) || 1;
+        glideTargetGoal.set(slot.x, 0.7, slot.z);
+        glideCamGoal.set(slot.x + (slot.x / len) * 8.2 + 2.4, 8.6, slot.z + (slot.z / len) * 8.2 + 3.4);
+      }
+      camGliding = true;
+      renderClassmatesBar();
+    }
+
+    function renderClassmatesBar() {
+      const bar = document.getElementById('classmates-bar');
+      if (!session) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+        return;
+      }
+      const list = getVisibleClassmates();
+      bar.classList.add('show');
+      if (!list.length) {
+        bar.innerHTML = '<span style="font-size:0.78rem;font-weight:800;color:#5e4126;white-space:nowrap;padding:0 4px">Vườn bạn (0/' + MAX_CLASSMATE_GARDENS + '): Đang chờ bạn cùng lớp vào phòng ' + session.roomId + '...</span>';
+        return;
+      }
+      bar.innerHTML =
+        '<span style="font-size:0.78rem;font-weight:800;color:#5e4126;white-space:nowrap;padding:0 4px">Vườn bạn (' + list.length + '/' + MAX_CLASSMATE_GARDENS + '):</span>' +
+        '<button class="cm-chip ' + (focusedClassmateIdx === null ? 'active' : '') + '" data-cm="-1">Vườn của em</button>' +
+        list.map((cm, idx) => {
+          const pal = CLASSMATE_PALETTES[idx % CLASSMATE_PALETTES.length];
+          return '<button class="cm-chip ' + (focusedClassmateIdx === idx ? 'active' : '') + '" data-cm="' + idx + '">' +
+            '<span class="cm-dot" style="background:' + pal.hexCss + '"></span>' +
+            '<span>' + cm.name + '</span>' +
+            '<span class="mono" style="opacity:0.75">' + (cm.harvestedCount || 0) + '/8</span></button>';
+        }).join('');
+      bar.querySelectorAll('[data-cm]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.cm);
+          focusGarden(idx < 0 ? null : idx);
+        };
+      });
+    }
+
+    function drawCmLabel(canvas, st, pal) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height, r = 26;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,253,247,0.96)';
+      ctx.beginPath();
+      ctx.roundRect(8, 8, w - 16, h - 16, r);
+      ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = pal.hexCss; ctx.stroke();
+      ctx.fillStyle = pal.hexCss; ctx.beginPath(); ctx.arc(46, 56, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(46, 56, 6, 0, Math.PI * 2); ctx.fill();
+      const nm = String(st.name || 'Bạn cùng lớp');
+      ctx.fillStyle = '#2f1d10'; ctx.font = '800 34px "Baloo 2", sans-serif'; ctx.textBaseline = 'middle';
+      ctx.fillText(nm.length > 18 ? nm.slice(0, 17) + '…' : nm, 74, 58);
+      ctx.fillStyle = '#5e4026'; ctx.font = '700 26px "JetBrains Mono", monospace';
+      ctx.fillText('💧 ' + (st.wateredCount || 0) + '/8   🧺 ' + (st.harvestedCount || 0) + '/8   ★ ' + (st.stars || 0), 34, 118);
+    }
+
+    function buildClassmateRig(st, slotIndex) {
+      const pal = CLASSMATE_PALETTES[slotIndex % CLASSMATE_PALETTES.length];
+      const slot = CLASSMATE_PLOT_SLOTS[slotIndex % CLASSMATE_PLOT_SLOTS.length];
+      const root = new THREE.Group();
+      root.position.set(slot.x, 0, slot.z);
+      root.rotation.y = slot.rotY;
+
+      const fenceMat = new THREE.MeshStandardMaterial({ color: pal.fenceColor, roughness: 0.78 });
+      const padMat = new THREE.MeshStandardMaterial({ color: pal.padColor, roughness: 0.92 });
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x3fa33b, roughness: 0.72 });
+      const petalMatA = new THREE.MeshStandardMaterial({ color: pal.flowerPrimary, roughness: 0.42 });
+      const petalMatB = new THREE.MeshStandardMaterial({ color: pal.flowerSecondary, roughness: 0.48 });
+      const centerMat = new THREE.MeshStandardMaterial({ color: pal.flowerCenter, roughness: 0.5 });
+      const cropMat = new THREE.MeshStandardMaterial({ color: pal.cropColor, roughness: 0.44 });
+      const cmStarMat = new THREE.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xf59f00, emissiveIntensity: 0.45 });
+
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.05, 4.4), padMat);
+      pad.position.y = 0.025; pad.receiveShadow = true; root.add(pad);
+
+      [[-2.65,-2.05],[0,-2.05],[2.65,-2.05],[-2.65,0],[2.65,0],[-2.65,2.05],[2.65,2.05]].forEach(([cx,cz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.75, 0.16), fenceMat);
+        post.position.set(cx, 0.375, cz); post.castShadow = true; root.add(post);
+      });
+      [0.28, 0.56].forEach(ry => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.09, 0.07), fenceMat); b.position.set(0, ry, -2.05); root.add(b);
+        const l = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 4.1), fenceMat); l.position.set(-2.65, ry, 0); root.add(l);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 4.1), fenceMat); r.position.set(2.65, ry, 0); root.add(r);
+      });
+
+      const miniPlants = [];
+      [-0.82, 0.82].forEach(bz => {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.28, 1.25), fenceMat); frame.position.set(0, 0.16, bz); frame.castShadow = true; root.add(frame);
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(4.06, 0.24, 1.02), soilMat); sl.position.set(0, 0.21, bz); root.add(sl);
+        [-1.45, -0.48, 0.48, 1.45].forEach(px => {
+          const cg = new THREE.Group(); cg.position.set(px, 0.34, bz);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), cropMat); bulb.position.y = 0.18; bulb.castShadow = true; cg.add(bulb);
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 6), stemMat); leaf.position.y = 0.44; cg.add(leaf);
+          cg.scale.setScalar(0.35); root.add(cg);
+          const sm = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), cmStarMat); sm.position.set(px, 0.82, bz); sm.visible = false; root.add(sm);
+          miniPlants.push({ cg, sm, curScale: 0.35 });
+        });
+      });
+
+      const flowers = [];
+      [[-2.4,-1.8,1.05],[-1.4,-1.9,0.9],[1.4,-1.9,0.95],[2.4,-1.8,1.08],[-2.45,0,0.95],[2.45,0,1.0],[-2.35,1.85,1.1],[-1.25,1.92,0.88],[1.25,1.92,0.92],[2.35,1.85,1.08]].forEach(([fx,fz,sc], i) => {
+        const fg = new THREE.Group();
+        const stm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.048, 0.72, 6), stemMat); stm.position.y = 0.36; fg.add(stm);
+        const hd = new THREE.Group(); hd.position.set(0, 0.76, 0);
+        hd.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), centerMat));
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const pt = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), k % 2 === 0 ? petalMatA : petalMatB);
+          pt.scale.set(0.75, 0.36, 1.25); pt.position.set(Math.cos(a) * 0.17, 0.01, Math.sin(a) * 0.17); pt.rotation.y = -a + Math.PI / 2;
+          hd.add(pt);
+        }
+        fg.add(hd); fg.position.set(fx, 0.04, fz); fg.scale.setScalar(sc); root.add(fg);
+        flowers.push({ group: fg, phase: slotIndex * 1.1 + i * 0.65 });
+      });
+
+      const labelCanvas = document.createElement('canvas');
+      labelCanvas.width = 512; labelCanvas.height = 160;
+      drawCmLabel(labelCanvas, st, pal);
+      const labelTex = new THREE.CanvasTexture(labelCanvas);
+      labelTex.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, transparent: true }));
+      sprite.position.set(0, 2.85, 0); sprite.scale.set(4.5, 1.4, 1); root.add(sprite);
+
+      return { slotIndex, pal, root, miniPlants, flowers, labelCanvas, labelTex, lastKey: '' };
+    }
+
+    // Question Modal
+    const qModal = document.getElementById('q-modal');
+    function openQuestion(plant) {
+      playTone([523, 659], 0.16);
+      document.getElementById('q-meta').textContent = plant.bedTitle + ' · ' + plant.exerciseBadge;
+      document.getElementById('q-title').textContent = plant.title;
+      const body = document.getElementById('q-body');
+      let localWrong = 0;
+
+      body.innerHTML =
+        '<div class="formula-box">' +
+        plant.subQuestions.map(sq => '<div><div style="font-size:0.9rem;color:#9a4b16;font-weight:700;margin-bottom:6px">' + sq.label + '</div>' + renderTokensHtml(sq.promptTokens) + '</div>').join('') +
+        '</div>' +
+        '<div class="field-grid">' +
+        plant.subQuestions.map((sq, i) => '<input class="ans-input" data-idx="' + i + '" placeholder="' + sq.label + ' — ' + sq.placeholder + '" />').join('') +
+        '</div>' +
+        '<div id="q-feedback" style="display:none;padding:10px 14px;border-radius:12px;font-size:0.9rem;font-weight:700"></div>' +
+        '<div class="action-row">' +
+        '<button class="btn active" id="btn-check">💧 Kiểm tra đáp án & Tưới cây</button>' +
+        '</div>';
+
+      body.querySelector('#btn-check').onclick = () => {
+        const inputEls = [...body.querySelectorAll('.ans-input')];
+        const inputs = inputEls.map(el => el.value.trim());
+        const fb = body.querySelector('#q-feedback');
+
+        if (inputs.some(v => !v)) {
+          playTone([280, 220], 0.18, 'sine');
+          inputEls.forEach((el, i) => { el.style.borderColor = inputs[i] ? '#dfc39a' : '#dc2626'; });
+          fb.style.display = 'block';
+          fb.style.background = '#fee2e2'; fb.style.color = '#991b1b';
+          fb.textContent = 'Em hãy nhập đầy đủ đáp án trước khi kiểm tra nhé!';
+          return;
+        }
+
+        const evals = plant.subQuestions.map((sq, i) => evaluateAns(inputs[i], sq));
+        const ok = evals.every(r => r.ok);
+        inputEls.forEach((el, i) => {
+          el.style.borderColor = evals[i].ok ? '#16a34a' : '#dc2626';
+          el.style.background = evals[i].ok ? '#f0fdf4' : '#fef2f2';
+        });
+
+        if (!ok) {
+          wrongCount++;
+          localWrong++;
+          lastAnswerCorrect = false;
+          lastWrongDetail = plant.exerciseBadge + ': nhập "' + inputs.join(' ; ') + '"';
+        } else {
+          lastAnswerCorrect = true;
+        }
+
+        logAnswerToFirebase(plant, inputs, ok, 'input', ok ? 15 : 0);
+        syncProgressToFirebase();
+
+        if (ok) {
+          playTone([523, 659, 784, 1046], 0.22);
+          fb.style.display = 'block';
+          fb.style.background = '#dcfce7'; fb.style.color = '#166534';
+          fb.textContent = 'Chính xác tuyệt đối! Cây đang được tưới nước (+15 sao).';
+          setTimeout(() => {
+            waterPlant(plant.id, 15);
+            qModal.classList.remove('open');
+          }, 550);
+        } else {
+          playTone([280, 220], 0.18, 'sine');
+          const hasNotReduced = evals.some(r => r.reason === 'not_reduced');
+          const hasWrongDen = evals.some(r => r.reason === 'wrong_denominator');
+          fb.style.display = 'block';
+          fb.style.background = '#fee2e2'; fb.style.color = '#991b1b';
+          fb.textContent = hasNotReduced
+            ? 'Phân số chưa ở dạng tối giản! Em hãy rút gọn tiếp rồi kiểm tra lại nhé (lần sai thứ ' + localWrong + ').'
+            : hasWrongDen
+              ? 'Hãy quy đồng đúng hai phân số về cùng mẫu số nhỏ nhất nhé (lần sai thứ ' + localWrong + ').'
+              : 'Đáp án chưa chính xác (lần sai thứ ' + localWrong + ')! Kết quả đã cập nhật cho giáo viên — em hãy tính lại nhé.';
+        }
+      };
+      qModal.classList.add('open');
+    }
+
+    function waterPlant(id, bonus) {
+      const plant = PLANTS.find(p => p.id === id);
+      if (states[id].stage === 'needs_water') {
+        states[id].stage = 'growing';
+        states[id].growth = 0.08;
+        stars += bonus;
+        if (plant) spawnBurst(plant.worldPos, 0x38bdf8, 22, 3.0);
+      }
+      updateHud();
+      syncProgressToFirebase();
+    }
+
+    // Room Modal
+    function renderRoomModal() {
+      roomModalOpen = true;
+      const hideTeacher = studentOnlyMode || (session && session.role === 'student');
+      if (hideTeacher) activeRoomTab = 'student';
+      const isTeacherDash = !hideTeacher && activeRoomTab === 'teacher' && teacherVerified;
+      const modalBox = document.querySelector('#info-modal .modal-box');
+      if (modalBox) modalBox.style.maxWidth = isTeacherDash ? '1120px' : '680px';
+
+      document.getElementById('info-title').textContent = hideTeacher ? '🎓 Học sinh vào phòng' : '';
+      const body = document.getElementById('info-body');
+      const statusText = roomMeta ? roomMeta.status : 'Chưa mở';
+
+      let html = '';
+      if (!hideTeacher) {
+        html +=
+          '<div class="tabs">' +
+          '<button class="tab-btn ' + (activeRoomTab === 'student' ? 'active' : '') + '" id="tab-stu">🎓 Học sinh vào phòng</button>' +
+          '<button class="tab-btn ' + (activeRoomTab === 'teacher' ? 'active' : '') + '" id="tab-tea">🔑 Giáo viên quản lý</button>' +
+          '</div>';
+      }
+
+      if (session && !hideTeacher) {
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#f0f9ff;border:1px solid #bae6fd;padding:10px 14px;border-radius:14px;font-size:0.9rem">' +
+          '<span>Đang kết nối phòng <strong class="mono">' + session.roomId + '</strong> (' + (session.role === 'teacher' ? 'Giáo viên' : session.name) + ') · Trạng thái: <strong>' + statusText + '</strong></span>' +
+          '<button class="btn" id="btn-leave" style="padding:5px 12px;font-size:0.8rem">Rời phòng</button></div>';
+      }
+
+      if (activeRoomTab === 'student') {
+        html +=
+          '<div class="formula-box" style="align-items:stretch;text-align:left">' +
+          '<div class="field-grid">' +
+          '<div><label class="field-label">Mã phòng giáo viên cung cấp</label><input class="ans-input" id="stu-room" value="' + (session?.roomId || urlRoomParam || '6A2') + '" placeholder="VD: 6A2" /></div>' +
+          '<div><label class="field-label">Họ tên học sinh</label><input class="ans-input" id="stu-name" value="' + (session?.name || '') + '" placeholder="VD: Nguyễn Minh Anh" /></div>' +
+          '</div>' +
+          '<button class="btn active-water" id="btn-stu-join">Vào phòng học</button>' +
+          '</div>';
+      } else if (!teacherVerified) {
+        const savedGv = urlGvParam || localStorage.getItem('nong-trai-teacher-name-v1') || '';
+        const defaultRm = session?.roomId || urlRoomParam || genTeacherRoom('6A');
+        html +=
+          '<div class="formula-box" style="align-items:stretch;text-align:left">' +
+          '<div class="field-grid">' +
+          '<div><label class="field-label">Tên giáo viên phụ trách</label><input class="ans-input" id="tea-name" value="' + savedGv + '" placeholder="VD: Cô Lan / Thầy Minh" /></div>' +
+          '<div><label class="field-label">Khóa giáo viên (teacherLinkKey)</label><input type="password" class="ans-input" id="tea-key" value="' + (urlTeacherParam || '') + '" placeholder="VD: GV6A1" /></div>' +
+          '<div><label class="field-label">Mã phòng riêng (roomId)</label><div style="display:flex;gap:6px"><input class="ans-input" id="tea-room" value="' + defaultRm + '" /><button class="btn" id="btn-gen-room" type="button" style="white-space:nowrap">+ Mới</button></div></div>' +
+          '<div><label class="field-label">Tên lớp</label><input class="ans-input" id="tea-class" value="' + (roomMeta?.className || ('Lớp ' + defaultRm)) + '" /></div>' +
+          '<div style="grid-column:1/-1"><label class="field-label">Chủ đề bài học</label><input class="ans-input" id="tea-topic" value="' + (roomMeta?.topic || 'Ôn tập Rút gọn, Quy đồng & Cộng Trừ phân số') + '" /></div>' +
+          '</div>' +
+          '<button class="btn active" id="btn-tea-verify">Xác thực teacherLinkKey & Mở phòng</button>' +
+          '</div>';
+      } else {
+        const isLockedNow = Boolean(roomMeta && (roomMeta.isLocked || roomMeta.status === 'ENDED'));
+        const nameMap = {};
+        roomStudents.forEach(s => { nameMap[s.studentId] = s.name; });
+        const wrongFeed = [];
+        let totalAns = 0, correctAns = 0;
+        Object.entries(roomAnswers).forEach(([sid, logs]) => {
+          (logs || []).forEach(lg => {
+            totalAns++;
+            if (lg.isCorrect) correctAns++;
+            else wrongFeed.push({ name: nameMap[sid] || sid, badge: lg.exerciseBadge, title: lg.questionTitle, sub: (lg.submittedAnswers || []).join(' ; '), exp: (lg.expectedAnswers || []).join(' ; '), ts: lg.timestamp || 0 });
+          });
+        });
+        wrongFeed.sort((a, b) => b.ts - a.ts);
+
+        html +=
+          '<div class="teacher-two-col">' +
+            '<div class="formula-box" style="align-items:stretch;text-align:left;gap:12px">' +
+              '<strong style="font-size:1rem">Thông tin & Điều khiển phòng</strong>' +
+              '<div style="font-size:0.86rem;color:#5e4026">GV: <strong>' + (roomMeta?.teacherName || session?.name || 'Giáo viên') + '</strong><br/>Phòng: <strong class="mono">' + (session?.roomId || '') + '</strong> · ' + (roomMeta?.className || '') + '<br/>Trạng thái: <strong style="color:' + (isLockedNow ? '#dc2626' : '#15803d') + '">' + (isLockedNow ? 'Đã đóng · Link HS bị khoá' : statusText) + '</strong></div>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+                '<button class="btn ' + (statusText === 'WAITING' && !isLockedNow ? 'active-sun' : '') + '" data-st="WAITING">Chờ</button>' +
+                '<button class="btn ' + (statusText === 'RACING' && !isLockedNow ? 'active-harvest' : '') + '" data-st="RACING">▶ Bắt đầu</button>' +
+                '<button class="btn ' + (statusText === 'PAUSED' && !isLockedNow ? 'active' : '') + '" data-st="PAUSED">⏸ Tạm dừng</button>' +
+                '<button class="btn ' + (statusText === 'ENDED' ? 'active-purple' : '') + '" data-st="ENDED">⏹ Kết thúc</button>' +
+              '</div>' +
+              '<button class="btn" id="btn-toggle-lock" style="background:' + (isLockedNow ? '#16a34a' : '#dc2626') + ';border-color:' + (isLockedNow ? '#15803d' : '#b91c1c') + ';color:#fff">' + (isLockedNow ? '🔓 Mở lại phòng (Mở khoá link HS)' : '🔒 Đóng phòng & Khoá link HS') + '</button>' +
+              '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">' +
+                '<div style="background:#fff;border:1px solid #ead6b6;border-radius:10px;padding:6px"><div style="font-size:0.72rem;color:#7a5b3e">Sĩ số</div><div class="mono" style="font-weight:800">' + roomStudents.length + '</div></div>' +
+                '<div style="background:#fff;border:1px solid #ead6b6;border-radius:10px;padding:6px"><div style="font-size:0.72rem;color:#7a5b3e">Đúng</div><div class="mono" style="font-weight:800;color:#15803d">' + correctAns + '/' + totalAns + '</div></div>' +
+                '<div style="background:#fff;border:1px solid #ead6b6;border-radius:10px;padding:6px"><div style="font-size:0.72rem;color:#7a5b3e">Lượt sai</div><div class="mono" style="font-weight:800;color:#dc2626">' + wrongFeed.length + '</div></div>' +
+              '</div>' +
+              '<button class="btn active-water" id="btn-copy-link">🔗 Copy link HS (?room=' + (session?.roomId || '') + ')</button>' +
+              '<button class="btn active-harvest" id="btn-csv">⬇ Xuất Excel (.CSV)</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:12px;min-width:0">' +
+              '<div style="background:#fff;border:1px solid #ead6b6;border-radius:18px;overflow:hidden">' +
+                '<div style="padding:10px 14px;background:#faf4e8;border-bottom:1px solid #efe0c6;font-weight:800">🏆 Cập nhật trạng thái học sinh (' + roomStudents.length + ' HS)</div>' +
+                (roomStudents.length
+                  ? '<div style="overflow-x:auto"><table class="lb"><thead><tr><th>#</th><th>Học sinh</th><th>Tưới</th><th>Thu hoạch</th><th>Nhập sai</th><th>Sao</th><th>Thời gian</th></tr></thead><tbody>' +
+                    roomStudents.map((s, i) => {
+                      const loggedW = (roomAnswers[s.studentId] || []).filter(l => !l.isCorrect).length;
+                      const w = Math.max(s.wrongCount || 0, loggedW);
+                      return '<tr><td class="mono">#' + (i + 1) + '</td><td><strong>' + s.name + '</strong>' + (s.lastWrongDetail && s.lastAnswerCorrect === false ? '<div style="font-size:0.78rem;color:#b91c1c">Vừa sai: ' + s.lastWrongDetail + '</div>' : '') + '</td><td class="mono">' + s.wateredCount + '/8</td><td class="mono">' + s.harvestedCount + '/8</td><td class="mono" style="color:' + (w > 0 ? '#dc2626' : '#16a34a') + ';font-weight:700">' + (w > 0 ? w + ' lần' : '0') + '</td><td class="mono">' + s.stars + '</td><td class="mono">' + s.elapsedSeconds + 's</td></tr>';
+                    }).join('') +
+                    '</tbody></table></div>'
+                  : '<div style="text-align:center;color:#7a5b3e;padding:20px">Chưa có học sinh nào tham gia phòng này.</div>') +
+              '</div>' +
+              '<div style="border:1px solid #fca5a5;border-radius:16px;overflow:hidden;background:#fff">' +
+                '<div style="background:#fef2f2;color:#991b1b;padding:8px 14px;font-weight:700;font-size:0.86rem">⚠ Cập nhật câu trả lời sai trực tiếp (' + wrongFeed.length + ' lượt)</div>' +
+                (wrongFeed.length
+                  ? wrongFeed.slice(0, 20).map(item => '<div style="padding:7px 14px;border-top:1px solid #fee2e2;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.84rem"><span><strong>' + item.name + '</strong> · ' + item.badge + ' (' + item.title + ')</span><span class="mono"><span style="color:#dc2626;font-weight:700">HS: ' + item.sub + '</span> · <span style="color:#15803d;font-weight:700">Đúng: ' + item.exp + '</span></span></div>').join('')
+                  : '<div style="padding:10px 14px;font-size:0.84rem;color:#7a5b3e">Chưa có học sinh nào nhập sai đáp án.</div>') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      body.innerHTML = html;
+      const genBtn = body.querySelector('#btn-gen-room');
+      if (genBtn) genBtn.onclick = () => {
+        const fresh = genTeacherRoom('6A');
+        body.querySelector('#tea-room').value = fresh;
+        body.querySelector('#tea-class').value = 'Lớp ' + fresh;
+      };
+      const tabStu = body.querySelector('#tab-stu');
+      const tabTea = body.querySelector('#tab-tea');
+      if (tabStu) tabStu.onclick = () => { activeRoomTab = 'student'; renderRoomModal(); };
+      if (tabTea) tabTea.onclick = () => { activeRoomTab = 'teacher'; renderRoomModal(); };
+      const leaveBtn = body.querySelector('#btn-leave');
+      if (leaveBtn) leaveBtn.onclick = () => {
+        session = null; teacherVerified = false; roomMeta = null; roomStudents = []; roomAnswers = {};
+        unsubFns.forEach(fn => fn()); unsubFns = [];
+        updateHud(); updatePauseBanner(); renderClassmatesBar(); renderRoomModal();
+      };
+
+      const stuJoin = body.querySelector('#btn-stu-join');
+      if (stuJoin) stuJoin.onclick = async () => {
+        const rid = normRoom(body.querySelector('#stu-room').value);
+        const nm = body.querySelector('#stu-name').value.trim();
+        if (!rid || !nm) { showToast('Hãy nhập đủ Mã phòng và Họ tên!'); return; }
+        try {
+          const uid = await ensureAuth();
+          const snap = await get(ref(db, 'rooms/' + rid + '/meta')).catch(() => null);
+          const metaVal = snap && snap.exists() ? snap.val() : null;
+          if (metaVal && (metaVal.isLocked || metaVal.status === 'ENDED')) {
+            roomMeta = metaVal;
+            updatePauseBanner();
+            showToast('Phòng ' + rid + ' đã bị giáo viên đóng và khoá đường dẫn!');
+            return;
+          }
+          joinedAt = Date.now();
+          activeStudentId = getTabStudentId(uid);
+          session = { role: 'student', roomId: rid, name: nm };
+          await syncProgressToFirebase();
+          try { sessionStorage.setItem('nong-trai-student-session-v1', JSON.stringify({ roomId: rid, studentName: nm, studentId: activeStudentId })); } catch {}
+          subscribeRoom(rid);
+          updateHud();
+          renderClassmatesBar();
+          showToast('Đã vào phòng ' + rid + ' (' + nm + ')!');
+          document.getElementById('info-modal').classList.remove('open');
+          roomModalOpen = false;
+        } catch (err) {
+          showToast('Lỗi kết nối Firebase: ' + (err.message || err));
+        }
+      };
+
+      const teaVerify = body.querySelector('#btn-tea-verify');
+      if (teaVerify) teaVerify.onclick = async () => {
+        const gvName = (body.querySelector('#tea-name')?.value || '').trim() || 'Giáo viên';
+        const keyInput = body.querySelector('#tea-key').value.trim();
+        const rid = normRoom(body.querySelector('#tea-room').value) || genTeacherRoom('6A');
+        const cls = body.querySelector('#tea-class').value.trim() || ('Lớp ' + rid);
+        const topic = body.querySelector('#tea-topic').value.trim() || 'Ôn tập Rút gọn, Quy đồng & Cộng Trừ phân số';
+        if (!keyInput) { showToast('Vui lòng nhập teacherLinkKey!'); return; }
+        try {
+          const uid = await ensureAuth();
+          await set(ref(db, 'teacherSessions/' + uid), keyInput);
+          cachedTeacherToken = keyInput;
+          try { localStorage.setItem('nong-trai-teacher-name-v1', gvName); } catch {}
+          await set(ref(db, 'rooms/' + rid + '/meta'), {
+            roomId: rid, room_id: rid, className: cls, topic, teacherName: gvName,
+            status: 'RACING', isLocked: false, closedAt: 0,
+            createdBy: uid, created_by: uid, createdAt: Date.now(), updatedAt: Date.now(),
+            questions: PLANTS.map(p => ({ id: p.id, exerciseBadge: p.exerciseBadge, title: p.title, expectedAnswers: p.subQuestions.map(sq => sq.expectedAnswer) }))
+          });
+          teacherVerified = true;
+          session = { role: 'teacher', roomId: rid, name: gvName };
+          subscribeRoom(rid);
+          updateHud();
+          showToast('Đã mở phòng ' + rid + ' (GV: ' + gvName + ') thành công!');
+          renderRoomModal();
+        } catch (err) {
+          const m = String(err.message || err);
+          showToast(/permission[_ ]denied/i.test(m)
+            ? 'Sai khóa teacherLinkKey hoặc chưa bật Anonymous Auth trên Firebase!'
+            : 'Lỗi Firebase: ' + m);
+        }
+      };
+
+      body.querySelectorAll('[data-st]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!session) return;
+          try {
+            const uid = await ensureAuth();
+            if (cachedTeacherToken) await set(ref(db, 'teacherSessions/' + uid), cachedTeacherToken);
+            const st = btn.dataset.st;
+            const locked = st === 'ENDED';
+            await set(ref(db, 'rooms/' + session.roomId + '/meta/status'), st);
+            await update(ref(db, 'rooms/' + session.roomId + '/meta'), { isLocked: locked, closedAt: locked ? Date.now() : 0, updatedAt: Date.now() }).catch(() => {});
+            showToast(locked ? 'Đã đóng phòng và khoá link học sinh!' : 'Đã đổi trạng thái phòng sang ' + st);
+          } catch (err) {
+            showToast('Lỗi cập nhật trạng thái: ' + (err.message || err));
+          }
+        };
+      });
+
+      const lockBtn = body.querySelector('#btn-toggle-lock');
+      if (lockBtn) lockBtn.onclick = async () => {
+        if (!session) return;
+        const currentlyLocked = Boolean(roomMeta && (roomMeta.isLocked || roomMeta.status === 'ENDED'));
+        try {
+          const uid = await ensureAuth();
+          if (cachedTeacherToken) await set(ref(db, 'teacherSessions/' + uid), cachedTeacherToken);
+          const nextSt = currentlyLocked ? 'RACING' : 'ENDED';
+          const nextLock = !currentlyLocked;
+          await set(ref(db, 'rooms/' + session.roomId + '/meta/status'), nextSt);
+          await update(ref(db, 'rooms/' + session.roomId + '/meta'), { isLocked: nextLock, closedAt: nextLock ? Date.now() : 0, updatedAt: Date.now() }).catch(() => {});
+          showToast(nextLock ? 'Đã đóng phòng và khoá link học sinh!' : 'Đã mở lại phòng học!');
+        } catch (err) {
+          showToast('Lỗi đóng/mở phòng: ' + (err.message || err));
+        }
+      };
+
+      const copyLinkBtn = body.querySelector('#btn-copy-link');
+      if (copyLinkBtn) copyLinkBtn.onclick = async () => {
+        if (!session) return;
+        const u = new URL(window.location.href);
+        u.searchParams.delete('teacher');
+        u.searchParams.delete('gv');
+        u.searchParams.set('room', session.roomId);
+        const shareStr = u.toString();
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareStr);
+            copied = true;
+          }
+        } catch {}
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = shareStr; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, shareStr.length);
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {}
+        }
+        showToast(copied ? 'Đã sao chép link học sinh: ' + shareStr : 'Link học sinh: ' + shareStr);
+      };
+
+      const csvBtn = body.querySelector('#btn-csv');
+      if (csvBtn) csvBtn.onclick = exportCsv;
+
+      document.getElementById('info-modal').classList.add('open');
+    }
+
+    // Raycasting click
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let downPt = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', e => { downPt = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 9) return;
+      if (isPausedForStudent()) { showToast('Trò chơi đang tạm dừng bởi giáo viên.'); return; }
+      ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      if (!hits.length) {
+        if (activeTool === 'sun') {
+          let boosted = 0;
+          PLANTS.forEach(p => {
+            const st = states[p.id];
+            if (st.stage === 'growing') { st.growth = 1; st.stage = 'ready'; boosted++; spawnBurst(p.worldPos, 0xffd43b, 18, 2.8); }
+          });
+          playTone([440, 554, 659, 880], 0.28, 'sine');
+          showToast(boosted ? 'Ánh nắng ấm áp giúp ' + boosted + ' cây chín ngay!' : 'Hãy tưới nước cho cây trước để đón ánh nắng!');
+          updateHud();
+        }
+        return;
+      }
+      const id = hits[0].object.userData.plantId;
+      const plant = PLANTS.find(p => p.id === id);
+      const st = states[id];
+      if (activeTool === 'water') {
+        if (st.stage === 'harvested') showToast('Cây này đã được thu hoạch rồi!');
+        else if (st.stage === 'growing') showToast('Cây này đã được tưới nước rồi! Hãy dùng Mặt trời để chiếu nắng cho cây lớn nhanh.');
+        else if (st.stage === 'ready') showToast('Cây này đã chín phát sáng rồi! Hãy cầm Liềm để thu hoạch.');
+        else openQuestion(plant);
+      } else if (activeTool === 'sun') {
+        let boosted = 0;
+        PLANTS.forEach(p => {
+          const s = states[p.id];
+          if (s.stage === 'growing') { s.growth = 1; s.stage = 'ready'; boosted++; spawnBurst(p.worldPos, 0xffd43b, 18, 2.8); }
+        });
+        playTone([440, 554, 659, 880], 0.28, 'sine');
+        showToast(boosted ? 'Tia nắng rực rỡ giúp cây lớn nhanh và chín vàng!' : 'Cây cần được tưới nước trước khi chiếu nắng nhé!');
+        updateHud();
+      } else if (activeTool === 'harvest') {
+        if (st.stage === 'ready') {
+          st.stage = 'harvested';
+          stars += 10;
+          spawnBurst(plant.worldPos, 0xfacc15, 24, 3.8);
+          playTone([587, 740, 880, 1175], 0.22);
+          showToast('Đã thu hoạch ' + plant.bedTitle + ' vào giỏ (+10 sao)!');
+          updateHud();
+          syncProgressToFirebase();
+        } else if (st.stage === 'needs_water') showToast('Cây còn khát nước! Chọn Bình tưới trước nhé.');
+        else if (st.stage === 'growing') showToast('Cây đang lớn, dùng Mặt trời để chín nhanh hơn!');
+      }
+    });
+
+    // Buttons
+    function setTool(t) {
+      activeTool = t;
+      playTone([560], 0.08, 'sine');
+      document.getElementById('tool-water').className = 'btn tool-btn' + (t === 'water' ? ' active-water' : '');
+      document.getElementById('tool-sun').className = 'btn tool-btn' + (t === 'sun' ? ' active-sun' : '');
+      document.getElementById('tool-harvest').className = 'btn tool-btn' + (t === 'harvest' ? ' active-harvest' : '');
+      updateHud();
+    }
+    document.getElementById('tool-water').onclick = () => setTool('water');
+    document.getElementById('tool-sun').onclick = () => setTool('sun');
+    document.getElementById('tool-harvest').onclick = () => setTool('harvest');
+    document.getElementById('q-close').onclick = () => qModal.classList.remove('open');
+    document.getElementById('info-close').onclick = () => { roomModalOpen = false; document.getElementById('info-modal').classList.remove('open'); };
+    document.getElementById('btn-room').onclick = () => {
+      if (session && session.role === 'student') return;
+      renderRoomModal();
+    };
+    document.getElementById('btn-sound').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = (soundOn ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt');
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      PLANTS.forEach(p => { states[p.id] = { stage: 'needs_water', growth: 0 }; });
+      stars = 0; wrongCount = 0; lastAnswerCorrect = true; lastWrongDetail = ''; seconds = 0;
+      document.getElementById('hud-timer').textContent = '00:00';
+      setTool('water');
+      syncProgressToFirebase();
+      showToast('Đã làm mới nông trại!');
+    };
+    document.getElementById('btn-basket').onclick = () => {
+      roomModalOpen = false;
+      const counts = { pumpkin: 0, carrot: 0, cabbage: 0 };
+      PLANTS.forEach(p => { if (states[p.id].stage === 'harvested') counts[p.crop]++; });
+      document.getElementById('info-title').textContent = 'Giỏ Nông Sản Thu Hoạch';
+      document.getElementById('info-body').innerHTML =
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">' +
+        '<div class="formula-box"><strong>🎃 Bí ngô</strong><div class="mono" style="font-size:1.5rem">' + counts.pumpkin + '/3</div></div>' +
+        '<div class="formula-box"><strong>🥕 Cà rốt</strong><div class="mono" style="font-size:1.5rem">' + counts.carrot + '/2</div></div>' +
+        '<div class="formula-box"><strong>🥬 Bắp cải</strong><div class="mono" style="font-size:1.5rem">' + counts.cabbage + '/3</div></div>' +
+        '</div>';
+      document.getElementById('info-modal').classList.add('open');
+    };
+    document.getElementById('btn-summary').onclick = () => {
+      roomModalOpen = false;
+      document.getElementById('info-title').textContent = 'Tổng Hợp 3 Bài Ôn Tập Phân Số';
+      document.getElementById('info-body').innerHTML =
+        '<div class="formula-box"><strong>Luống 1 · Rút gọn & Quy đồng phân số</strong>' +
+        renderTokensHtml([{kind:'frac',num:'24',den:'36'},{kind:'op',value:'='},{kind:'frac',num:'2',den:'3'}], true) +
+        renderTokensHtml([{kind:'frac',num:'2',den:'5'},{kind:'op',value:'='},{kind:'frac',num:'8',den:'20'},{kind:'text',value:' và '},{kind:'frac',num:'3',den:'4'},{kind:'op',value:'='},{kind:'frac',num:'15',den:'20'}], true) +
+        renderTokensHtml([{kind:'frac',num:'18',den:'24'},{kind:'op',value:'='},{kind:'frac',num:'3',den:'4'}], true) +
+        '</div>' +
+        '<div class="formula-box"><strong>Luống 2 · Cộng & Trừ phân số khác mẫu</strong>' +
+        renderTokensHtml([{kind:'frac',num:'2',den:'3'},{kind:'op',value:'+'},{kind:'frac',num:'1',den:'6'},{kind:'op',value:'='},{kind:'frac',num:'5',den:'6'}], true) +
+        renderTokensHtml([{kind:'frac',num:'7',den:'8'},{kind:'op',value:'−'},{kind:'frac',num:'1',den:'4'},{kind:'op',value:'='},{kind:'frac',num:'5',den:'8'}], true) +
+        '</div>' +
+        '<div class="formula-box"><strong>Luống 3 · Luyện tập & Thử thách cuối</strong>' +
+        renderTokensHtml([{kind:'frac',num:'2',den:'5'},{kind:'op',value:'+'},{kind:'frac',num:'1',den:'10'},{kind:'op',value:'='},{kind:'frac',num:'1',den:'2'}], true) +
+        renderTokensHtml([{kind:'text',value:'Tấm vải: '},{kind:'frac',num:'4',den:'5'},{kind:'op',value:'−'},{kind:'frac',num:'1',den:'2'},{kind:'op',value:'='},{kind:'frac',num:'3',den:'10'}], true) +
+        renderTokensHtml([{kind:'text',value:'Bình nước: '},{kind:'frac',num:'5',den:'6'},{kind:'op',value:'−'},{kind:'frac',num:'1',den:'4'},{kind:'op',value:'='},{kind:'frac',num:'7',den:'12'}], true) +
+        '</div>';
+      document.getElementById('info-modal').classList.add('open');
+    };
+
+    // Main loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const t = clock.getElapsedTime();
+
+      if (camGliding) {
+        const k = Math.min(1, dt * 5);
+        camera.position.lerp(glideCamGoal, k);
+        controls.target.lerp(glideTargetGoal, k);
+        if (camera.position.distanceTo(glideCamGoal) < 0.08 && controls.target.distanceTo(glideTargetGoal) < 0.08) camGliding = false;
+      }
+
+      // Environment animations
+      if (windmillBlades) windmillBlades.rotation.z -= dt * 0.65;
+      trees.forEach(tr => { tr.crown.rotation.z = Math.sin(t * 1.15 + tr.phase) * 0.025; });
+      clouds.forEach(cl => {
+        cl.group.position.x += cl.speed * dt;
+        if (cl.group.position.x > 75) cl.group.position.x = -75;
+      });
+      butterflies.forEach(bf => {
+        const a = t * bf.speed + bf.phase;
+        bf.group.position.set(
+          bf.center.x + Math.cos(a) * bf.radius,
+          bf.center.y + Math.sin(a * 2.2) * 0.35,
+          bf.center.z + Math.sin(a * 0.85) * bf.radius
+        );
+        bf.group.rotation.y = -a;
+        const flap = Math.sin(t * 18 + bf.phase) * 0.85;
+        bf.wL.rotation.y = flap;
+        bf.wR.rotation.y = -flap;
+      });
+
+      // Update burst particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life += dt;
+        pt.vel.y -= 9.5 * dt;
+        pt.mesh.position.addScaledVector(pt.vel, dt);
+        const s = Math.max(0.01, 1 - pt.life / pt.maxLife);
+        pt.mesh.scale.setScalar(s);
+        if (pt.life >= pt.maxLife) {
+          scene.remove(pt.mesh);
+          particles.splice(i, 1);
+        }
+      }
+
+      // Sync & animate up to 10 classmate gardens
+      const visCm = getVisibleClassmates();
+      const activeIds = new Set();
+      visCm.forEach((st, idx) => {
+        activeIds.add(st.studentId);
+        let crig = classmateRigs.get(st.studentId);
+        if (!crig || crig.slotIndex !== idx) {
+          if (crig) { scene.remove(crig.root); crig.labelTex.dispose(); }
+          crig = buildClassmateRig(st, idx);
+          scene.add(crig.root);
+          classmateRigs.set(st.studentId, crig);
+        }
+        crig.flowers.forEach(f => { f.group.rotation.z = Math.sin(t * 1.8 + f.phase) * 0.07; });
+        const w = Math.max(0, Math.min(8, st.wateredCount || 0));
+        const h = Math.max(0, Math.min(8, st.harvestedCount || 0));
+        crig.miniPlants.forEach((mp, mi) => {
+          const tgt = mi < h ? 1.05 : mi < w ? 0.92 + Math.sin(t * 2.5 + mi) * 0.04 : 0.36;
+          mp.curScale += (tgt - mp.curScale) * Math.min(1, dt * 6);
+          mp.cg.scale.setScalar(mp.curScale);
+          mp.sm.visible = mi < h;
+          if (mi < h) mp.sm.rotation.y = t * 2 + mi;
+        });
+        const lk = st.name + '|' + w + '|' + h + '|' + (st.stars || 0);
+        if (lk !== crig.lastKey) {
+          crig.lastKey = lk;
+          drawCmLabel(crig.labelCanvas, st, crig.pal);
+          crig.labelTex.needsUpdate = true;
+        }
+      });
+      for (const [sid, crig] of classmateRigs.entries()) {
+        if (!activeIds.has(sid)) { scene.remove(crig.root); crig.labelTex.dispose(); classmateRigs.delete(sid); }
+      }
+
+      let changed = false;
+      PLANTS.forEach((p, idx) => {
+        const st = states[p.id];
+        const rig = rigs[p.id];
+        if (st.stage === 'growing') {
+          st.growth += dt * 0.22;
+          if (st.growth >= 1) { st.growth = 1; st.stage = 'ready'; changed = true; spawnBurst(p.worldPos, 0xffd43b, 14, 2.5); }
+        }
+        const target = st.stage === 'needs_water' ? 0.44 : st.stage === 'growing' ? 0.46 + st.growth * 0.58 : st.stage === 'ready' ? 1.08 + Math.sin(t * 3 + idx) * 0.035 : 0.001;
+        rig.curScale += (target - rig.curScale) * Math.min(1, dt * 8);
+        rig.crop.scale.setScalar(rig.curScale);
+        rig.crop.visible = rig.curScale > 0.03;
+
+        rig.drop.visible = st.stage === 'needs_water';
+        rig.drop.position.y = 1.44 + Math.sin(t * 3.2 + idx) * 0.14;
+        rig.drop.rotation.y = t * 1.4 + idx;
+
+        rig.star.visible = st.stage === 'ready';
+        rig.star.position.y = 1.56 + Math.sin(t * 3.5 + idx) * 0.12;
+        rig.star.rotation.y = t * 2.2;
+
+        if (st.stage === 'needs_water') {
+          rig.ring.visible = true;
+          rig.ring.material.color.setHex(0x38bdf8);
+          rig.ring.scale.setScalar(0.95 + Math.sin(t * 3 + idx) * 0.1);
+        } else if (st.stage === 'ready') {
+          rig.ring.visible = true;
+          rig.ring.material.color.setHex(0xfacc15);
+          rig.ring.scale.setScalar(1.0 + Math.sin(t * 4 + idx) * 0.12);
+        } else {
+          rig.ring.visible = false;
+        }
+      });
+      if (changed) updateHud();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    if (urlTeacherParam) {
+      activeRoomTab = 'teacher';
+      renderRoomModal();
+    } else if (urlRoomParam) {
+      activeRoomTab = 'student';
+      subscribeRoom(urlRoomParam);
+      let restored = false;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('nong-trai-student-session-v1') || 'null');
+        if (saved && saved.roomId === urlRoomParam && saved.studentName) {
+          restored = true;
+          activeStudentId = saved.studentId || '';
+          session = { role: 'student', roomId: urlRoomParam, name: saved.studentName };
+          syncProgressToFirebase();
+          updateHud();
+          renderClassmatesBar();
+        }
+      } catch {}
+      if (!restored) renderRoomModal();
+    }
+
+    updateHud();
+    animate();
+  </script>
+</body>
+</html>
